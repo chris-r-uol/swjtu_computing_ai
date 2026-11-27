@@ -123,6 +123,19 @@ python -m http.server 8111 --directory docs
 
 Open <http://localhost:8111>. There is no build step — it is plain files.
 
+### How the site is published
+
+GitHub Pages serves `docs/` directly from the `main` branch. Push to `main`
+and the site updates a minute or so later; there is no deployment workflow,
+because there is nothing to build.
+
+`docs/.nojekyll` stops GitHub running Jekyll over the folder, which would
+otherwise hide anything beginning with an underscore.
+
+The one generated file, `docs/data/exercises.json`, is built by
+`python tools/build.py` and committed. CI fails if it is out of date, which
+is what stops a stale answer reaching students.
+
 ### Adding an exercise
 
 1. Add an entry to the right file in `content/exercises/`. The fields are

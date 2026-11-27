@@ -62,6 +62,10 @@ jobs:
         run: python tools/build.py
 
       - name: The site data must be committed
+        # GitHub Pages serves docs/ straight from this branch, so whatever is
+        # committed here is what students see. There is no build step between
+        # the two, which makes this check the only thing standing between a
+        # stale answer and a published one.
         run: |
           git diff --exit-code -- docs/data/exercises.json \
             || (echo "::error::docs/data/exercises.json is out of date — run: python tools/build.py" && exit 1)
