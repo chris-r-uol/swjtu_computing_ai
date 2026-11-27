@@ -20,6 +20,7 @@ permissions:
   contents: read
   pages: write
   id-token: write
+  actions: read     # deploy-pages lists this run's artifacts
 
 concurrency:
   group: pages
@@ -41,15 +42,37 @@ jobs:
             || (echo "::error::docs/data/exercises.json is missing — run: python tools/build.py" && exit 1)
           python -c "import json; d=json.load(open('docs/data/exercises.json')); print(f\"{d['exercise_count']} exercises\")"
 
-      # The Pages actions are pinned to this combination on purpose.
-      # upload-pages-artifact@v5 with deploy-pages@v5 produced no artifact
-      # for the deploy step to find, so the deployment failed. These three
-      # versions are known to work together; do not bump one on its own.
       - uses: actions/configure-pages@v5
 
       - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
+
+      # deploy-pages asks the artifacts API for the upload it depends on, and
+      # that API is eventually consistent. On a fast runner the two calls can
+      # be a quarter of a second apart, the artifact is not visible yet, and
+      # the deployment fails with "No artifacts named github-pages were
+      # found" — even though the upload step reported success moments before.
+      #
+      # This waits until the artifact is actually there, so the deployment no
+      # longer depends on how quickly the runner happened to get through the
+      # earlier steps.
+      - name: Wait until the artifact is visible
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          for attempt in $(seq 1 30); do
+            found=$(gh api \
+              "repos/${{ github.repository }}/actions/runs/${{ github.run_id }}/artifacts" \
+              --jq '[.artifacts[] | select(.name == "github-pages")] | length')
+            if [ "${found:-0}" -ge 1 ]; then
+              echo "artifact visible after ${attempt} attempt(s)"
+              exit 0
+            fi
+            sleep 2
+          done
+          echo "::error::the github-pages artifact never became visible"
+          exit 1
 
       - id: deployment
         uses: actions/deploy-pages@v4
