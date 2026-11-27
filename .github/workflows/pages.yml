@@ -41,11 +41,15 @@ jobs:
             || (echo "::error::docs/data/exercises.json is missing — run: python tools/build.py" && exit 1)
           python -c "import json; d=json.load(open('docs/data/exercises.json')); print(f\"{d['exercise_count']} exercises\")"
 
-      - uses: actions/configure-pages@v6
+      # The Pages actions are pinned to this combination on purpose.
+      # upload-pages-artifact@v5 with deploy-pages@v5 produced no artifact
+      # for the deploy step to find, so the deployment failed. These three
+      # versions are known to work together; do not bump one on its own.
+      - uses: actions/configure-pages@v5
 
-      - uses: actions/upload-pages-artifact@v5
+      - uses: actions/upload-pages-artifact@v3
         with:
           path: docs
 
       - id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@v4
