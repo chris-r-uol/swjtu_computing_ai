@@ -1,0 +1,241 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Watch a loop run — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .code-lines { font-family: var(--mono); font-size: 0.88rem; line-height: 1.9;
+                background: var(--code-bg); border: 1px solid var(--panel-edge);
+                border-radius: var(--radius); padding: 0.8rem 0; overflow-x: auto; }
+  .code-lines div { padding: 0 1rem; white-space: pre; }
+  .code-lines div.on { background: var(--accent-soft);
+                       border-left: 3px solid var(--accent);
+                       padding-left: calc(1rem - 3px); }
+  .vars { width: 100%; font-family: var(--mono); font-size: 0.85rem; }
+  .vars td { padding: 0.25rem 0.5rem; }
+  .vars .changed { color: var(--accent); font-weight: 600; }
+  .bus { display: inline-block; padding: 0.15rem 0.45rem; margin: 0.12rem;
+         border-radius: 4px; font-family: var(--mono); font-size: 0.8rem;
+         border: 1px solid var(--panel-edge); }
+  .bus.now { border-color: var(--accent); background: var(--accent-soft);
+             color: var(--accent); font-weight: 600; }
+  .bus.late { background: var(--warn-soft); color: var(--warn); }
+  .bus.done { opacity: 0.45; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Watch a loop run</h1>
+  <p class="lede">
+    A loop does the same few lines over and over, with a different value each
+    time. That is easy to say and oddly hard to picture. So press
+    <strong>Step</strong> and watch one happen, one line at a time.
+  </p>
+
+  <div class="widget">
+    <h3>Counting the late buses</h3>
+    <p style="font-size:0.9rem;color:var(--ink-soft);margin-top:0">
+      A bus counts as late if its delay is more than 5 minutes.
+    </p>
+
+    <div class="code-lines" id="code"></div>
+
+    <div class="controls" style="margin:1rem 0 0.8rem">
+      <button id="step">Step</button>
+      <button id="run">Run to the end</button>
+      <button id="reset">Start again</button>
+    </div>
+
+    <div style="display:grid;gap:1rem;grid-template-columns:1fr">
+      <div>
+        <div style="font-size:0.8rem;color:var(--ink-faint);
+                    text-transform:uppercase;letter-spacing:0.06em;
+                    margin-bottom:0.3rem">The list</div>
+        <div id="buses"></div>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--ink-faint);
+                    text-transform:uppercase;letter-spacing:0.06em;
+                    margin-bottom:0.3rem">Variables right now</div>
+        <table class="vars"><tbody id="vars"></tbody></table>
+      </div>
+      <div>
+        <div style="font-size:0.8rem;color:var(--ink-faint);
+                    text-transform:uppercase;letter-spacing:0.06em;
+                    margin-bottom:0.3rem">What has been printed</div>
+        <div class="readout" id="out">(nothing yet)</div>
+      </div>
+    </div>
+
+    <p id="say" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+  </div>
+
+  <h2>What to notice</h2>
+
+  <h3>The counter is set up <em>before</em> the loop</h3>
+  <p>
+    Line 2 runs once. Lines 4 to 6 run eight times. That difference is the
+    whole idea, and it is what the indentation is telling you.
+  </p>
+  <p>
+    Move <code>late_count = 0</code> inside the loop and it resets every time
+    round, so the answer is always 0 or 1. That is the most common loop bug
+    there is. If a counter gives you a suspiciously small answer, check where
+    you started it.
+  </p>
+
+  <h3>The <code>if</code> does not run every time</h3>
+  <p>
+    Step through slowly and watch. Line 5 is tested on every bus. Line 6 only
+    runs for the late ones. Most buses skip straight past it.
+  </p>
+
+  <h3>The loop variable changes meaning each round</h3>
+  <p>
+    <code>delay</code> is not one value. It is 1.5, then 3.2, then -0.8, and
+    so on. By the end of the loop it holds the last value in the list, which
+    catches people out when they use it afterwards.
+  </p>
+
+  <div class="note">
+    <strong>Then try it yourself.</strong>
+    <a href="../exercise.html?id=t1-04-count-late-buses">Count the late
+    buses</a> is this exact program, with the loop missing. You can write and
+    run it in the browser.
+  </div>
+
+  <h2>The same loop, as one line</h2>
+  <p>
+    Once this makes sense, you will meet the short form. It does the same
+    thing:
+  </p>
+  <pre><code>late_count = len([d for d in delays if d &gt; 5])</code></pre>
+  <p>
+    Read it from the middle outwards: <code>for d in delays</code> is the
+    loop, <code>if d &gt; 5</code> throws things away, and the front says what
+    to keep. Use the short form while it stays short — once it needs two
+    conditions and a calculation, the long version is kinder to whoever reads
+    it next.
+  </p>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const DELAYS = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3];
+
+const LINES = [
+  "delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]",
+  "late_count = 0",
+  "",
+  "for delay in delays:",
+  "    if delay > 5:",
+  "        late_count += 1",
+  "",
+  "print(late_count)",
+];
+
+/* Build the whole trace up front. Stepping is then just moving an index,
+   which keeps the drawing code simple and makes "run to the end" trivial. */
+function buildTrace() {
+  const steps = [];
+  let lateCount = null;
+  let index = null;
+
+  steps.push({ line: 0, lateCount, index, out: [],
+               say: "Make the list of delays." });
+  lateCount = 0;
+  steps.push({ line: 1, lateCount, index, out: [],
+               say: "Set the counter to 0. This happens once, before the loop." });
+
+  for (let i = 0; i < DELAYS.length; i += 1) {
+    index = i;
+    steps.push({ line: 3, lateCount, index, out: [],
+                 say: `Take the next delay: ${DELAYS[i]}.` });
+    const late = DELAYS[i] > 5;
+    steps.push({ line: 4, lateCount, index, out: [],
+                 say: `Is ${DELAYS[i]} more than 5? ${late ? "Yes." : "No — skip line 6."}` });
+    if (late) {
+      lateCount += 1;
+      steps.push({ line: 5, lateCount, index, out: [],
+                   say: `Late, so add 1. The counter is now ${lateCount}.` });
+    }
+  }
+
+  steps.push({ line: 3, lateCount, index: DELAYS.length, out: [],
+               say: "No delays left, so the loop ends." });
+  steps.push({ line: 7, lateCount, index: DELAYS.length, out: [String(lateCount)],
+               say: `Print the answer: ${lateCount} buses were late out of ${DELAYS.length}.` });
+  return steps;
+}
+
+const TRACE = buildTrace();
+let at = -1;
+
+const codeHost = document.getElementById("code");
+const busHost = document.getElementById("buses");
+const varHost = document.getElementById("vars");
+const outHost = document.getElementById("out");
+const sayHost = document.getElementById("say");
+const stepButton = document.getElementById("step");
+
+function paint() {
+  const state = at >= 0 ? TRACE[at] : null;
+
+  codeHost.innerHTML = LINES.map((text, number) => {
+    const on = state && state.line === number ? " class=\"on\"" : "";
+    const label = String(number + 1).padStart(2, " ");
+    return `<div${on}>${label}  ${text || " "}</div>`;
+  }).join("");
+
+  busHost.innerHTML = DELAYS.map((delay, i) => {
+    let cls = "bus";
+    if (state && i === state.index) cls += " now";
+    else if (state && state.index !== null && i < state.index) {
+      cls += delay > 5 ? " late done" : " done";
+    }
+    return `<span class="${cls}">${delay}</span>`;
+  }).join("");
+
+  const previous = at > 0 ? TRACE[at - 1] : null;
+  const rows = [
+    ["delays", `a list of ${DELAYS.length} numbers`, false],
+    ["late_count", state && state.lateCount !== null ? state.lateCount : "not set yet",
+     Boolean(previous && state && previous.lateCount !== state.lateCount)],
+    ["delay", state && state.index !== null && state.index < DELAYS.length
+      ? DELAYS[state.index] : "not set yet",
+     Boolean(previous && state && previous.index !== state.index)],
+  ];
+  varHost.innerHTML = rows.map(([name, value, changed]) =>
+    `<tr><td style="color:var(--ink-faint)">${name}</td>
+         <td class="${changed ? "changed" : ""}">${value}</td></tr>`).join("");
+
+  const printed = state && state.out.length ? state.out.join("\n") : "";
+  outHost.textContent = printed || "(nothing yet)";
+
+  sayHost.textContent = state ? state.say : "Press Step to begin.";
+  stepButton.disabled = at >= TRACE.length - 1;
+}
+
+document.getElementById("step").addEventListener("click", () => {
+  if (at < TRACE.length - 1) { at += 1; paint(); }
+});
+document.getElementById("run").addEventListener("click", () => {
+  at = TRACE.length - 1; paint();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  at = -1; paint();
+});
+
+paint();
+</script>
+</body>
+</html>

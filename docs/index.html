@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Computing with AI</title>
+<meta name="description" content="An introduction to Python, AI-assisted coding and machine learning, through transport data. Southwest Jiaotong University and ITS Leeds.">
+<link rel="stylesheet" href="assets/css/style.css">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>&#128663;</text></svg>">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <h1>Computing with AI</h1>
+  <p class="lede">
+    An introduction to programming, AI-assisted development and machine
+    learning — taught through transport data from Chengdu, Leeds and
+    Sheffield. You need no Python before you start.
+  </p>
+
+  <div class="note accent">
+    <strong>Everything is open from day one.</strong>
+    Nothing is released week by week. If you already know Python, skip ahead.
+    If you have never programmed, take the time you need. You keep access to
+    all of this after the module ends.
+  </div>
+
+  <h2>The five sessions</h2>
+
+  <div class="grid">
+    <a class="card" href="exercises.html?session=tutorial-1">
+      <div class="meta">Tutorial 1 &middot; 2 hours</div>
+      <h3>Python foundations</h3>
+      <p>Variables through to pandas, then debugging, testing and modules.
+         Ends with you finding a bug that no error message would have shown
+         you.</p>
+    </a>
+    <a class="card" href="exercises.html?session=tutorial-2">
+      <div class="meta">Tutorial 2 &middot; 2 hours</div>
+      <h3>Working with AI</h3>
+      <p>Autocomplete, chat and agents. How they fail, how to ask well, and
+         how to check what comes back without reading every line.</p>
+    </a>
+    <a class="card" href="exercises.html?session=tutorial-3">
+      <div class="meta">Tutorial 3 &middot; 2 hours</div>
+      <h3>Neural networks</h3>
+      <p>Tensors, gradients and a training loop you write yourself. Then
+         convolutions, and an honest look at when a network is not worth
+         it.</p>
+    </a>
+    <a class="card" href="exercises.html?session=studio-a">
+      <div class="meta">Studio A &middot; 3 hours</div>
+      <h3>Build something</h3>
+      <p>Choose a question, scope it so it can be finished, and get a rough
+         version working end to end.</p>
+    </a>
+    <a class="card" href="exercises.html?session=studio-b">
+      <div class="meta">Studio B &middot; 3 hours</div>
+      <h3>Make it good</h3>
+      <p>Improve it one change at a time, find out where it is wrong, and
+         write down what it cannot tell anyone.</p>
+    </a>
+    <a class="card" href="ideas.html">
+      <div class="meta">After the module</div>
+      <h3>Where next</h3>
+      <p>Reinforcement learning for traffic signals, vision models that know
+         when they cannot see, and spatial analysis.</p>
+    </a>
+  </div>
+
+  <h2>Two places to learn, on purpose</h2>
+
+  <div class="two-col">
+    <div class="prose">
+      <p>
+        <strong>The notebooks</strong>, in your Codespace, are where you
+        write code and break things. They have the data, the full Python
+        environment, and automatic checking.
+      </p>
+      <p>
+        <strong>This website</strong> explains the ideas a different way,
+        with diagrams and small widgets you can poke at without writing
+        anything. It also holds every hint and every answer.
+      </p>
+      <p>
+        They are not copies of each other. If something does not click in one
+        place, try the other.
+      </p>
+      <p>
+        The hints and answers <em>are</em> the same — not kept in step by
+        hand, but read from one set of files by both. If you ever find them
+        disagreeing, that is a bug and we would like to know.
+      </p>
+    </div>
+    <div>
+      <div class="note">
+        <strong>Start here</strong>
+        <ol style="margin-bottom:0">
+          <li><a href="setup.html">Open your Codespace</a> (a few minutes,
+              once)</li>
+          <li>Run <code>notebooks/00_start_here.ipynb</code></li>
+          <li>Work through <code>01_python_foundations.ipynb</code></li>
+          <li>Come back here when you get stuck</li>
+        </ol>
+      </div>
+      <div class="note">
+        <strong>Already know Python?</strong>
+        Go straight to
+        <a href="exercises.html?session=tutorial-2">Tutorial 2</a>.
+        Use <a href="exercises.html?difficulty=3">the stretch exercises</a>
+        to find your level.
+      </div>
+    </div>
+  </div>
+
+  <h2>Explainers</h2>
+  <p class="lede" style="font-size:1rem">
+    Short interactive pages for the ideas that people most often get stuck
+    on. Each one does something the notebooks cannot.
+  </p>
+
+  <div class="grid">
+    <a class="card" href="pages/loops.html">
+      <div class="meta">Tutorial 1</div>
+      <h3>Watch a loop run</h3>
+      <p>Step through a loop one line at a time and see the counter change.
+         For when loops have not clicked yet.</p>
+    </a>
+    <a class="card" href="pages/averages.html">
+      <div class="meta">Tutorial 2</div>
+      <h3>Which average?</h3>
+      <p>Why the average speed on a road is 25% higher than the speed anybody
+         actually experiences. Drag the traffic and watch.</p>
+    </a>
+    <a class="card" href="pages/joins.html">
+      <div class="meta">Tutorial 2</div>
+      <h3>The join that counts twice</h3>
+      <p>See rows multiply, and see an average quietly become an average of
+         something else.</p>
+    </a>
+    <a class="card" href="pages/gradient-descent.html">
+      <div class="meta">Tutorial 3</div>
+      <h3>Learning rate</h3>
+      <p>Too small and nothing happens. Too large and it explodes. Move the
+         slider and watch both failures.</p>
+    </a>
+    <a class="card" href="pages/shapes.html">
+      <div class="meta">Tutorial 3</div>
+      <h3>Shapes and broadcasting</h3>
+      <p>The silent bug that stops a model learning, shown as a picture
+         rather than an error message.</p>
+    </a>
+    <a class="card" href="pages/convolution.html">
+      <div class="meta">Tutorial 3</div>
+      <h3>Why convolutions exist</h3>
+      <p>Move a sign around the frame and watch a flat model fall apart while
+         a filter keeps finding it.</p>
+    </a>
+  </div>
+
+  <h2>The thread running through all of it</h2>
+  <div class="prose">
+    <p>
+      Every session has one of these in it:
+    </p>
+    <ul>
+      <li>The metro looks slow — until you notice people use it for long
+          trips.</li>
+      <li>The average road speed is 25% too high — because every quiet moment
+          counts as much as every busy one.</li>
+      <li>The join looks harmless — and quietly counts some collisions four
+          times.</li>
+      <li>The neural network does not beat linear regression — and saying so
+          is the right answer.</li>
+      <li>The classifier is 89% accurate — and every mistake it makes is
+          confusing <em>stop</em> with a speed limit.</li>
+    </ul>
+    <p>
+      The code was correct every time. <strong>Correct code can still give
+      you the wrong answer, and noticing is the job.</strong> That is the part
+      the tools cannot do for you.
+    </p>
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

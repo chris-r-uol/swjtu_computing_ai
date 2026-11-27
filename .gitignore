@@ -1,0 +1,29 @@
+# Python
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.egg-info/
+.pytest_cache/
+.ipynb_checkpoints/
+
+# Notebook outputs are stripped before commit (see tools/strip_outputs.py)
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Student scratch space — never committed
+scratch/
+data/student/
+*.local.*
+
+# Model artefacts
+*.pt
+*.pth
+*.keras
+*.h5
+runs/
+
+# Local preview config for the Claude Code tooling
+.claude/

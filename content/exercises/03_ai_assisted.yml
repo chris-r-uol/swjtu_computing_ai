@@ -1,0 +1,508 @@
+# Tutorial 2, first half: working with AI coding tools, and checking them.
+
+exercises:
+
+  - id: t2-01-average-of-averages
+    title: The answer looks right and is not
+    session: tutorial-2
+    notebook: 03_ai_assisted_coding.ipynb
+    skills: [ai-review, pandas, statistics, transport]
+    difficulty: 3
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      Somebody asked an AI assistant: *"what is the average speed on our road
+      network?"*
+
+      This is what it wrote. It runs. It has a docstring. It is careful about
+      missing data. **The number it gives is about 25% too high.**
+
+      Work out why, then produce `driver_speed` — the average speed an actual
+      driver experiences.
+
+      A hint about where to look: the detectors report every 15 minutes, all
+      day and all night. Ask yourself whether every one of those readings
+      should count the same amount.
+    starter: |
+      from transport_ai import clean, data
+
+      sensors = clean.clean_sensors(data.load_road_sensors())
+      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
+      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+
+
+      def network_average_speed(trusted):
+          """Return the average speed across the network in km/h."""
+          return trusted["speed_kph"].mean()
+
+
+      ai_answer = network_average_speed(trusted)
+      print(f"AI answer: {ai_answer:.2f} km/h")
+
+      # Your turn: work out driver_speed.
+    hints:
+      - There are 10,162 readings and they all count equally. But a 15 minute slot at 3am with eleven cars on the road counts exactly as much as a 15 minute slot at 8am with six hundred. Which of those describes what drivers experience?
+      - "Speed and traffic are linked: the road is slowest exactly when the most vehicles are on it. So the quiet, fast readings are over-represented in a plain average, and the busy, slow ones are drowned out."
+      - "Weight each reading by how many vehicles it represents: multiply speed by flow, add those up, and divide by the total flow. In pandas that is `(t['speed_kph'] * t['flow_vehicles']).sum() / t['flow_vehicles'].sum()`."
+    solution: |
+      from transport_ai import clean, data
+
+      sensors = clean.clean_sensors(data.load_road_sensors())
+      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
+      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+
+
+      def network_average_speed(trusted):
+          """Return the average speed across the network in km/h."""
+          return trusted["speed_kph"].mean()
+
+
+      def driver_average_speed(trusted):
+          """Average speed weighted by how many vehicles were there.
+
+          A plain average treats every 15 minute slot alike. This one treats
+          every vehicle alike, which is the figure that describes what people
+          driving on the road actually experience.
+          """
+          weighted_total = (trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
+          return weighted_total / trusted["flow_vehicles"].sum()
+
+
+      ai_answer = network_average_speed(trusted)
+      driver_speed = driver_average_speed(trusted)
+
+      print(f"Average of detector readings: {ai_answer:.2f} km/h")
+      print(f"What a driver experiences:    {driver_speed:.2f} km/h")
+      print(f"The AI overstates it by:      {ai_answer - driver_speed:.2f} km/h "
+            f"({(ai_answer - driver_speed) / driver_speed * 100:.0f}%)")
+    walkthrough: |
+      The AI gives **46.4 km/h**. A driver experiences **37.2 km/h**.
+      The AI is 25% too optimistic.
+
+      ### What went wrong
+
+      The detectors record every 15 minutes, day and night. A plain average
+      gives every one of those slots the same weight.
+
+      But the slots are not alike. At 3am the road is empty and fast. At 8am
+      it is full and slow. A plain average counts the empty 3am road as
+      heavily as the jammed 8am one — and there are far more quiet slots in a
+      day than busy ones.
+
+      Worse, the two things are **linked**. Roads are slow precisely because
+      a lot of vehicles are on them. So the readings that describe most
+      people's journeys are exactly the readings that a plain average
+      under-counts.
+
+      Weighting by flow fixes it. Then every *vehicle* counts once, instead of
+      every *quarter of an hour* counting once.
+
+      ### Why this matters beyond the arithmetic
+
+      This exact mistake, made at scale, is how a network can be reported as
+      performing well while the people using it are stuck in traffic. The
+      figure is not a lie, and nobody has done anything dishonest. It simply
+      answers a question nobody asked: *what would the road be like at a
+      randomly chosen moment?* rather than *what is it like for the people on
+      it?*
+
+      Transport is full of this. The same idea explains why the average bus
+      is less crowded than the bus the average passenger is on, and why the
+      average class size is smaller than the class the average student sits
+      in. Whenever you average over time slots, vehicles, or services, stop
+      and ask what the thing being counted once actually is.
+
+      ### Why the AI could not have known
+
+      Nothing in `trusted["speed_kph"].mean()` is wrong as code. It computes
+      exactly what it says. The error is in the gap between the question and
+      the code: the request said "average speed", the code answered "mean of
+      detector readings", and only somebody who knows how traffic behaves can
+      tell those apart.
+
+      **This is the central lesson of the session.** AI tools are good at
+      writing code that does what it says. They cannot tell that what it says
+      is not what you needed. That judgement is yours, and it is the part of
+      the job that does not get automated.
+
+      ### What to ask for instead
+
+      > *Work out the average speed on the network. Say explicitly whether
+      > you are weighting by time period or by vehicle, explain which one
+      > describes driver experience, and give me both numbers.*
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      expected = ((trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
+                  / trusted["flow_vehicles"].sum())
+      assert abs(driver_speed - expected) < 0.01
+      # The weighted figure must be clearly lower than the naive one.
+      assert driver_speed < ai_answer - 5
+      assert 30 < driver_speed < 45
+    discussion: |
+      Which of the two numbers would you put in a report for a city transport
+      department, and what one sentence would you write beside it so nobody
+      misreads it?
+
+  - id: t2-02-missing-data-ruins-the-mean
+    title: The AI forgot to look at the data first
+    session: tutorial-2
+    notebook: 03_ai_assisted_coding.ipynb
+    skills: [ai-review, data-cleaning, pandas]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      A different request: *"what is the average speed recorded by each
+      detector?"*
+
+      The AI produced the code below. It runs and gives a tidy table.
+
+      There are **two** separate problems with the answer. Find both, then
+      produce `correct_speeds`, a Series of honest mean speeds per sensor.
+
+      You already have the tools for this in `transport_ai.clean`.
+    starter: |
+      from transport_ai import data
+
+      sensors = data.load_road_sensors()
+
+
+      def mean_speed_by_sensor(sensors):
+          """Return the mean recorded speed for each sensor."""
+          return sensors.groupby("sensor_id")["speed_kph"].mean()
+
+
+      ai_answer = mean_speed_by_sensor(sensors)
+      print(ai_answer.round(1))
+
+      # Your turn: build correct_speeds.
+    hints:
+      - "Before averaging anything, look at the values themselves. Try `sensors[\"speed_kph\"].describe()` and then `sensors[\"speed_kph\"].min()` and `.max()`. Do those numbers make sense for a road?"
+      - "There is a -1 in there, which the old system used to mean \"no reading\", and there are speeds above 200 km/h from stuck detectors. Both are being treated as real speeds and both drag the average the wrong way."
+      - "`clean.replace_sentinels` turns the -1 values into proper missing values, and `clean.flag_impossible_speeds` marks the stuck ones. Clean first, then filter out the flagged rows, then group and take the mean."
+    solution: |
+      from transport_ai import clean, data
+
+      sensors = data.load_road_sensors()
+
+
+      def mean_speed_by_sensor(sensors):
+          """Return the mean recorded speed for each sensor."""
+          return sensors.groupby("sensor_id")["speed_kph"].mean()
+
+
+      def honest_mean_speed_by_sensor(sensors):
+          """Mean speed per sensor, using only readings we trust.
+
+          Two things have to happen before the average means anything:
+          the -1 "no reading" code must become a missing value, and the
+          impossible speeds from stuck detectors must be dropped.
+          """
+          tidy = clean.replace_sentinels(sensors)
+          tidy = clean.flag_impossible_speeds(tidy)
+          trusted = tidy[~tidy["speed_suspect"]]
+          return trusted.groupby("sensor_id")["speed_kph"].mean()
+
+
+      ai_answer = mean_speed_by_sensor(sensors)
+      correct_speeds = honest_mean_speed_by_sensor(sensors)
+
+      comparison = (correct_speeds - ai_answer).round(2)
+      print("How far wrong the AI was, per sensor:")
+      print(comparison)
+    walkthrough: |
+      The two problems:
+
+      1. **The -1 values.** The old system wrote -1 to mean "no reading".
+         Treated as a speed, each one pulls the average down.
+      2. **The impossible speeds.** Stuck detectors report 180 to 260 km/h.
+         Each one pulls the average up, and much harder, because they are so
+         far from the real values.
+
+      The two errors point in opposite directions, which is the nastiest
+      part. They partly cancel out, so the AI's answer looks reasonable.
+      Nothing is obviously broken — the numbers are just quietly wrong, by
+      different amounts for different sensors.
+
+      ### Why the AI could not have known
+
+      It never saw the data. It was given a question and a column name, and
+      it wrote the code that answers that question for clean data.
+
+      Nothing in `sensors.groupby("sensor_id")["speed_kph"].mean()` is
+      incorrect Python. The problem is an assumption that was never checked:
+      that every value in the column is a real speed.
+
+      ### The habit this should build
+
+      Before you average anything, look at it:
+
+      ```python
+      sensors["speed_kph"].describe()
+      sensors["speed_kph"].min(), sensors["speed_kph"].max()
+      clean.missing_data_report(sensors)
+      ```
+
+      Three lines, ten seconds. A minimum speed of -1 and a maximum of 260
+      tell you immediately that something is wrong, and no amount of reading
+      the code would have.
+
+      **An AI assistant will not do this step for you, because it cannot see
+      your data.** It is your job, every time, and it is the cheapest useful
+      thing you will ever do.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      from transport_ai import clean, data
+      sensors = data.load_road_sensors()
+      tidy = clean.flag_impossible_speeds(clean.replace_sentinels(sensors))
+      expected = tidy[~tidy["speed_suspect"]].groupby("sensor_id")["speed_kph"].mean()
+      assert len(correct_speeds) == 8
+      assert (correct_speeds - expected).abs().max() < 0.01
+      # Every honest average must be a plausible road speed.
+      assert correct_speeds.min() > 5
+      assert correct_speeds.max() < 100
+
+  - id: t2-03-prompt-that-gets-good-code
+    title: Turn a vague request into a good one
+    session: tutorial-2
+    notebook: 03_ai_assisted_coding.ipynb
+    skills: [prompting, specification, communication]
+    difficulty: 2
+    time_minutes: 10
+    runtime: browser
+    brief: |
+      Here is a real request, of the kind people type all day:
+
+      > *"analyse the bus data and tell me which routes are bad"*
+
+      Rewrite it as a prompt that would get you code you could actually use.
+
+      Write your answer as a comment block in the cell. There is no single
+      right answer, so compare yours with ours afterwards.
+    rubric:
+      - Says which file or function loads the data
+      - Defines "bad" as a measurable quantity, with a number
+      - Says what shape the answer should take (a table? a chart? a sentence?)
+      - Says what to do about missing or odd values
+      - Asks for something you can check, such as a test or a stated assumption
+    starter: |
+      # Rewrite this request:
+      #
+      #   "analyse the bus data and tell me which routes are bad"
+      #
+      # Your version:
+      #
+      #
+      prompt = """
+      ...
+      """
+      print(prompt)
+    hints:
+      - "The word doing the damage is \"bad\". Late? Unreliable? Crowded? Each one is a different calculation, and the AI will pick one without telling you which."
+      - Add the three things any programmer would have to ask you: where the data is, what counts as bad, and what the output should look like.
+      - "Finish by asking it to make its assumptions visible: \"state any assumption you make about the data, and write one test for the main function\". That turns an answer you must trust into one you can check."
+    solution: |
+      prompt = """
+      Using the bus punctuality data in this repository, loaded with
+      transport_ai.data.load_bus_punctuality(), rank the four routes by
+      punctuality.
+
+      Define punctuality as the percentage of arrivals with a delay between
+      -1 and +5 minutes inclusive, which is the standard window used in the
+      course module transport_ai.metrics.
+
+      Return a pandas DataFrame with one row per route and these columns:
+      route_id, arrivals, on_time_percent, mean_delay, p95_delay.
+      Sort it worst first.
+
+      Before you write the function:
+      - tell me how many rows have a missing delay_minutes value, and say
+        how you will handle them
+      - state any other assumption you are making about the data
+
+      After the function, write two pytest tests for it: one with a small
+      hand-made DataFrame where you state the expected answer, and one that
+      checks the behaviour when a route has no arrivals at all.
+
+      Do not change anything in src/transport_ai/.
+      """
+      print(prompt)
+    walkthrough: |
+      Compare the two.
+
+      > *"analyse the bus data and tell me which routes are bad"*
+
+      The AI has to guess four things: which data, what "bad" means, what
+      form the answer takes, and what to do with awkward values. It will
+      guess all four, confidently, and will not tell you that it guessed.
+
+      The rewritten version answers all four, and adds two things that are
+      worth more than the rest put together:
+
+      **"State any assumption you are making."** This turns the AI's silent
+      guesses into a list you can read. Most of the time one of them is
+      wrong, and you can see which before any harm is done.
+
+      **"Write two tests, including one for a route with no arrivals."** Now
+      you have something that fails loudly if the code is wrong, rather than
+      a number you have to believe.
+
+      ### The thing worth remembering
+
+      A good prompt is a **specification**, and writing a specification is a
+      skill that has nothing to do with AI. It is the same skill you need to
+      hand work to a colleague, to write a ticket, or to come back to your
+      own code in three months.
+
+      People often say "AI makes programming easier". What it really does is
+      move the difficulty. Typing the code gets easier. Knowing exactly what
+      you want gets *more* important, because now it is the only step left
+      where you can go wrong.
+    discussion: |
+      Your prompt said what to do with missing values. How would you have
+      known there were any, before asking?
+
+  - id: t2-04-test-the-ai-code
+    title: Write the test that catches it
+    session: tutorial-2
+    notebook: 03_ai_assisted_coding.ipynb
+    skills: [testing, ai-review, verification]
+    difficulty: 3
+    time_minutes: 15
+    runtime: browser
+    brief: |
+      This is AI-written code for working out the gap between buses — the
+      **headway**, which is what a passenger at a stop actually experiences.
+
+      It passes the obvious test. It is still wrong.
+
+      Your job is **not** to fix it. Your job is to write a test that
+      **fails** on this code, and would pass on a correct one. Call it
+      `test_headways_from_three_buses`.
+
+      Think about what the function should return before you look at what it
+      does return.
+    starter: |
+      def headways(arrival_times_minutes):
+          """Return the gaps in minutes between buses arriving at a stop."""
+          gaps = []
+          for i in range(len(arrival_times_minutes)):
+              gaps.append(arrival_times_minutes[i] - arrival_times_minutes[i - 1])
+          return gaps
+
+
+      # This looks fine:
+      print(headways([0, 10, 20]))
+
+
+      def test_headways_from_three_buses():
+          ...
+    hints:
+      - Three buses have two gaps between them, not three. Count the printed list.
+      - "Look at what happens on the first turn of the loop, when `i` is 0. The code asks for `arrival_times_minutes[-1]`, and in Python that means the *last* item, not \"nothing\"."
+      - "So the first gap is computed from the last bus of the day, which gives a large negative number. Your test should assert the exact list you expect: `assert headways([0, 10, 20]) == [10, 10]`."
+    solution: |
+      def headways(arrival_times_minutes):
+          """Return the gaps in minutes between buses arriving at a stop."""
+          gaps = []
+          for i in range(len(arrival_times_minutes)):
+              gaps.append(arrival_times_minutes[i] - arrival_times_minutes[i - 1])
+          return gaps
+
+
+      def test_headways_from_three_buses():
+          # Three buses at 0, 10 and 20 minutes give TWO gaps of 10 minutes.
+          assert headways([0, 10, 20]) == [10, 10]
+
+
+      def test_headways_are_never_negative():
+          # Buses arrive in order, so no gap can be negative. This catches
+          # the same bug from a different direction.
+          result = headways([0, 7, 19, 24])
+          assert all(gap > 0 for gap in result), f"got {result}"
+
+
+      def test_two_buses_give_one_gap():
+          assert headways([0, 12]) == [12]
+
+
+      # Run them and watch the first one fail, which is the point.
+      for test in (test_headways_from_three_buses,
+                   test_headways_are_never_negative,
+                   test_two_buses_give_one_gap):
+          try:
+              test()
+              print(f"{test.__name__}: passed")
+          except AssertionError as error:
+              print(f"{test.__name__}: FAILED — {error}")
+    walkthrough: |
+      `headways([0, 10, 20])` returns `[-20, 10, 10]`.
+
+      Three buses, three gaps — and the first one is **minus twenty minutes**.
+
+      ### Why it happens
+
+      On the first turn of the loop `i` is 0, so the code asks for
+      `arrival_times_minutes[-1]`. In most languages that would be an error.
+      In Python, `-1` means the last item. So the first "gap" is measured
+      from the last bus of the day backwards, and comes out negative.
+
+      This is the classic off-by-one bug wearing a Python-specific disguise,
+      and it is one AI assistants produce regularly, because
+      `for i in range(len(x))` is such a common shape that it gets written
+      almost automatically.
+
+      ### Why the printed output did not reveal it
+
+      It did, actually. `[-20, 10, 10]` was printed on screen. The two tens
+      at the end look right, and people read what they expect to see.
+
+      Had anyone asked "how many gaps should three buses have?" before
+      running it, the bug would have been obvious in a second. That question
+      — **what should the answer be?** — is the whole of testing.
+
+      ### The correct version
+
+      ```python
+      def headways(arrival_times_minutes):
+          """Return the gaps in minutes between buses arriving at a stop."""
+          return [second - first
+                  for first, second in zip(arrival_times_minutes[:-1],
+                                           arrival_times_minutes[1:])]
+      ```
+
+      Or more simply, start the loop at 1 rather than 0.
+
+      ### Why we asked for a failing test first
+
+      Because a test written *after* a fix only proves the fix did
+      something. A test written against the broken code proves the test can
+      detect the bug. If you ever write a test and it passes first time
+      against code you believe is broken, the test is wrong.
+
+      This is also the most useful thing you can do with AI-written code in
+      general: **do not read it looking for mistakes. Write the test you
+      would want if a stranger had written it.** You will find more, faster,
+      and you will still have the test afterwards.
+    check: |
+      caught = False
+      try:
+          test_headways_from_three_buses()
+      except AssertionError:
+          caught = True
+      assert caught, (
+          "your test passes on the broken code, so it would not catch the bug"
+      )
+
+      # And it must pass on a correct implementation.
+      def correct_headways(times):
+          return [b - a for a, b in zip(times[:-1], times[1:])]
+
+      original = headways
+      try:
+          headways = correct_headways
+          test_headways_from_three_buses()
+      finally:
+          headways = original

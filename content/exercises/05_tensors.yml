@@ -1,0 +1,513 @@
+# Tutorial 3, first part: tensors and automatic differentiation.
+
+exercises:
+
+  - id: t3-01-make-some-tensors
+    title: Shapes are everything
+    session: tutorial-3
+    notebook: 05_tensors_and_autograd.ipynb
+    skills: [pytorch, tensors, shapes]
+    difficulty: 1
+    time_minutes: 8
+    runtime: notebook
+    brief: |
+      Almost every error you will hit in PyTorch is a shape error. So start
+      by getting comfortable with shapes.
+
+      Build these four tensors:
+
+      - `delays` — the eight delays below, as a 1-dimensional float tensor
+      - `as_column` — the same numbers shaped as 8 rows and 1 column
+      - `week` — a tensor of zeros with 7 rows and 24 columns
+      - `total` — the sum of all the delays, as a single number tensor
+
+      Print the shape of each one.
+    starter: |
+      import torch
+
+      values = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      # Your turn.
+    hints:
+      - "`torch.tensor(values)` makes a tensor from a list. `torch.zeros(rows, columns)` makes a block of zeros. Every tensor has a `.shape`."
+      - "To turn 8 numbers into 8 rows of 1 column, use `.reshape(8, 1)`. The total number of items must stay the same — 8 times 1 is 8, so this works."
+      - "`.sum()` adds everything up and gives you back a tensor with shape `torch.Size([])`, which means a single number. Use `.item()` if you want it as a normal Python float."
+    solution: |
+      import torch
+
+      values = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      delays = torch.tensor(values)
+      as_column = delays.reshape(8, 1)
+      week = torch.zeros(7, 24)
+      total = delays.sum()
+
+      print("delays    ", delays.shape, delays.dtype)
+      print("as_column ", as_column.shape)
+      print("week      ", week.shape)
+      print("total     ", total.shape, "value:", total.item())
+    walkthrough: |
+      The shapes are `[8]`, `[8, 1]`, `[7, 24]` and `[]`.
+
+      **`[8]` and `[8, 1]` are not the same thing**, even though they hold
+      the same eight numbers. The first is a list of eight. The second is a
+      table with eight rows and one column. PyTorch treats them differently,
+      and mixing them up is the single most common beginner error.
+
+      You can use `-1` to mean "work it out for me":
+      `delays.reshape(-1, 1)` gives the same result without you counting.
+      That is safer, because it still works when the data changes size.
+
+      **`[]` means a single number.** Not a list with one item — a scalar. A
+      loss value has this shape, which matters later: `.backward()` only
+      works on a scalar.
+
+      **On dtype.** `torch.tensor([1.5, 3.2])` gives `float32`, but
+      `torch.tensor([1, 2])` gives `int64`, because the list held whole
+      numbers. Models need floats, so if you ever see an error mentioning
+      `Long`, that is what happened. Fix it with `.float()`.
+    check: |
+      import torch
+      assert delays.shape == torch.Size([8])
+      assert as_column.shape == torch.Size([8, 1])
+      assert week.shape == torch.Size([7, 24])
+      assert total.shape == torch.Size([])
+      assert abs(total.item() - 30.3) < 1e-4
+      assert delays.dtype == torch.float32
+
+  - id: t3-02-dataframe-to-tensor
+    title: Get real data into a model
+    session: tutorial-3
+    notebook: 05_tensors_and_autograd.ipynb
+    skills: [pytorch, pandas, preprocessing]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      A model cannot read a DataFrame. It needs numbers in a tensor, of the
+      right type, in the right shape.
+
+      Using `data.bus_delay_features()`:
+
+      1. Build `X`, a float32 tensor of every column except `delay_minutes`.
+      2. Build `y`, a float32 tensor of `delay_minutes`, shaped as a column.
+      3. Print both shapes.
+
+      Getting `y` into a column is not fussiness. If you leave it flat, the
+      loss function will silently compute something wrong, and we will see
+      exactly how in the next notebook.
+    starter: |
+      import torch
+
+      from transport_ai import data
+
+      features = data.bus_delay_features()
+      print(features.shape)
+      features.head()
+
+      # Your turn: build X and y.
+    hints:
+      - "Split the DataFrame first: `features.drop(columns=[\"delay_minutes\"])` for the inputs, and `features[\"delay_minutes\"]` for the thing you want to predict."
+      - "`torch.tensor(frame.values)` converts a DataFrame, but you must say what type you want: add `dtype=torch.float32`. Without it you may get float64, which PyTorch layers will refuse."
+      - "For the shape of `y`, use `.reshape(-1, 1)`. The -1 means \"as many rows as there are\", so it keeps working if the data changes size."
+    solution: |
+      import torch
+
+      from transport_ai import data
+
+      features = data.bus_delay_features()
+
+      feature_columns = features.drop(columns=["delay_minutes"])
+      X = torch.tensor(feature_columns.values, dtype=torch.float32)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      print("X", X.shape, X.dtype)
+      print("y", y.shape, y.dtype)
+      print()
+      print("Columns going in:", list(feature_columns.columns))
+    walkthrough: |
+      `X` is `[4032, 10]` and `y` is `[4032, 1]`.
+
+      Read that as: 4,032 examples, each described by 10 numbers, each with
+      one answer.
+
+      **Why float32 and not float64?** PyTorch layers use float32 by default.
+      Pandas gives you float64. If you do not convert, you get an error that
+      says something about `Double` and `Float` and does not obviously mean
+      "add dtype=torch.float32". Now you know.
+
+      **Why `y` as a column?** Because of broadcasting. If `y` has shape
+      `[4032]` and the model predicts `[4032, 1]`, PyTorch will quietly
+      stretch both into a `[4032, 4032]` grid and compute the loss between
+      every prediction and every target. The result is a number, it is
+      wrong, and nothing warns you. You get a model that will not learn, and
+      no clue why.
+
+      Recent versions of PyTorch do warn about this. Older ones do not, and
+      plenty of code is still written against older ones.
+
+      **One thing still missing.** Look at the ranges: `stop_seq` runs 1 to
+      12, `passengers_boarding` runs 0 to about 40, and `rain` is 0 or 1.
+      Those scales are very different, and that makes training harder than it
+      needs to be. We fix it in the next exercise.
+    check: |
+      import sys, torch
+      sys.path.insert(0, "src")
+      assert X.shape == torch.Size([4032, 10])
+      assert y.shape == torch.Size([4032, 1])
+      assert X.dtype == torch.float32
+      assert y.dtype == torch.float32
+      assert not torch.isnan(X).any()
+      assert not torch.isnan(y).any()
+
+  - id: t3-03-scale-the-features
+    title: Put the columns on the same scale
+    session: tutorial-3
+    notebook: 05_tensors_and_autograd.ipynb
+    skills: [pytorch, preprocessing, standardisation]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      Your columns have very different ranges. `rain` is 0 or 1.
+      `passengers_boarding` goes up to about 40.
+
+      Standardise `X` so every column has mean 0 and standard deviation 1,
+      and call the result `X_scaled`.
+
+      Then print the mean and standard deviation of a couple of columns to
+      prove it worked.
+
+      Careful with the direction: you want the statistics **of each column**,
+      not of the whole tensor.
+    starter: |
+      import torch
+
+      # X comes from the previous exercise.
+      print("Before scaling:")
+      print("  means:", X.mean(dim=0).round(decimals=2))
+      print("  sds:  ", X.std(dim=0).round(decimals=2))
+
+      # Your turn: build X_scaled.
+    hints:
+      - "Standardising means subtracting the mean and dividing by the standard deviation. The question is which mean — you want one per column."
+      - "`X.mean(dim=0)` averages down the rows, giving one number per column. That is the one you want. `dim=1` would average across each row, which is meaningless here."
+      - "`X_scaled = (X - X.mean(dim=0)) / X.std(dim=0)`. One column is constant in some datasets, which would divide by zero — adding a tiny number like `1e-8` to the divisor protects against that."
+    solution: |
+      import torch
+
+      from transport_ai import data
+
+      # Rebuilt here so this cell runs on its own.
+      features = data.bus_delay_features()
+      X = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                       dtype=torch.float32)
+
+      means = X.mean(dim=0)
+      sds = X.std(dim=0)
+
+      # The small number stops a division by zero if a column never varies.
+      X_scaled = (X - means) / (sds + 1e-8)
+
+      print("After scaling:")
+      print("  means:", X_scaled.mean(dim=0).round(decimals=4))
+      print("  sds:  ", X_scaled.std(dim=0).round(decimals=4))
+    walkthrough: |
+      Every column now has mean 0 and standard deviation 1.
+
+      ### Why this matters
+
+      Training adjusts every weight by the same learning rate. If one input
+      runs 0 to 1 and another runs 0 to 40, the second one produces gradients
+      about forty times larger. A learning rate small enough to be safe for
+      that column is far too small for the others, so those weights barely
+      move. The model trains slowly, or not at all, and nothing tells you
+      why.
+
+      Scaling removes the problem entirely. It is one line, and it is the
+      most common reason a model that "should work" does not.
+
+      ### `dim=0` versus `dim=1`
+
+      `dim` says which direction to collapse.
+
+      - `dim=0` collapses the rows, leaving one number per **column**.
+      - `dim=1` collapses the columns, leaving one number per **row**.
+
+      For statistics about a feature you always want `dim=0`. Getting this
+      backwards gives you numbers that look fine and mean nothing, which is
+      the usual character of tensor bugs.
+
+      ### A warning you will need for your project
+
+      We used statistics from the whole dataset here, which is fine for a
+      first look. For real work it is wrong: the mean and standard deviation
+      must be calculated from the **training data only**, and then applied
+      unchanged to the validation and test data.
+
+      Otherwise information from the test set leaks into training. Your
+      reported accuracy comes out better than the model really is, which is
+      the worst kind of error — it makes you confident instead of careful.
+      `sklearn.preprocessing.StandardScaler` handles this properly with
+      `fit` on train and `transform` on both.
+    check: |
+      import sys, torch
+      sys.path.insert(0, "src")
+      assert X_scaled.shape == X.shape
+      assert torch.allclose(X_scaled.mean(dim=0), torch.zeros(X.shape[1]), atol=1e-4)
+      sds = X_scaled.std(dim=0)
+      assert torch.allclose(sds, torch.ones(X.shape[1]), atol=1e-3)
+      assert not torch.isnan(X_scaled).any()
+
+  - id: t3-04-gradients-by-autograd
+    title: Check PyTorch against your own calculus
+    session: tutorial-3
+    notebook: 05_tensors_and_autograd.ipynb
+    skills: [pytorch, autograd, calculus]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      This is the piece of machinery that makes deep learning work. It is
+      worth seeing it do something you can check by hand.
+
+      Take the function:
+
+      $$y = 3x^2 + 2x + 1$$
+
+      By calculus, the gradient is $6x + 2$. At $x = 4$ that is **26**.
+
+      Make PyTorch work it out. Build `x` as a tensor holding 4.0 with
+      `requires_grad=True`, compute `y`, call `.backward()`, and read
+      `x.grad`.
+
+      Store the gradient in `gradient_at_4`.
+    starter: |
+      import torch
+
+      # Your turn.
+    hints:
+      - "Create the input with `torch.tensor(4.0, requires_grad=True)`. That flag tells PyTorch to remember every operation done to this tensor."
+      - "Write `y` as ordinary arithmetic: `y = 3 * x**2 + 2 * x + 1`. PyTorch records the steps as you go."
+      - "`y.backward()` works the gradient out and stores it in `x.grad`. Read it with `x.grad.item()`."
+    solution: |
+      import torch
+
+      x = torch.tensor(4.0, requires_grad=True)
+
+      y = 3 * x**2 + 2 * x + 1
+      y.backward()
+
+      gradient_at_4 = x.grad.item()
+
+      print(f"y at x=4:            {y.item()}")
+      print(f"PyTorch gradient:    {gradient_at_4}")
+      print(f"Calculus says 6x+2:  {6 * 4 + 2}")
+    walkthrough: |
+      Both give **26**. PyTorch did the calculus for you, and it was right.
+
+      ### What actually happened
+
+      When you set `requires_grad=True`, PyTorch starts recording. Every
+      operation you perform on that tensor is added to a graph: multiply by
+      3, square, add, and so on.
+
+      `y.backward()` walks that graph backwards, applying the chain rule at
+      each step, and leaves the answer in `x.grad`.
+
+      That is all **automatic differentiation** is. It is not an
+      approximation, and it is not symbolic algebra. It is the chain rule,
+      applied mechanically to a recorded list of operations.
+
+      ### Why it matters
+
+      A neural network is a very large function with millions of inputs —
+      its weights. To train it you need the gradient of the loss with respect
+      to every single one of them. Nobody could do that by hand.
+
+      `backward()` does exactly that, in one call, for a function of any
+      size. Everything else in deep learning is details on top of this.
+
+      ### Two things that will catch you out
+
+      **Gradients add up.** Call `backward()` twice without clearing and
+      `x.grad` becomes 52, not 26. That is why every training loop you will
+      ever read contains `optimizer.zero_grad()`. Forget it and your model
+      behaves strangely in a way that is very hard to diagnose.
+
+      **`backward()` needs a single number.** It works on a scalar, which is
+      why the loss is always reduced to one value before you call it. Try it
+      on a tensor with several values and PyTorch will tell you it only
+      works on scalar outputs.
+    check: |
+      import torch
+      assert abs(gradient_at_4 - 26.0) < 1e-5
+      # Check the machinery rather than the number: it must work elsewhere too.
+      x2 = torch.tensor(-1.5, requires_grad=True)
+      y2 = 3 * x2**2 + 2 * x2 + 1
+      y2.backward()
+      assert abs(x2.grad.item() - (6 * -1.5 + 2)) < 1e-5
+
+  - id: t3-05-gradient-descent-by-hand
+    title: Train something, without a framework
+    session: tutorial-3
+    notebook: 05_tensors_and_autograd.ipynb
+    skills: [pytorch, autograd, optimisation, training]
+    difficulty: 3
+    time_minutes: 18
+    runtime: notebook
+    brief: |
+      Everything a training loop does, in fifteen lines and no magic.
+
+      We have a straight-line relationship: journey time is roughly
+      `2.5 × distance + 6`. We are going to recover those two numbers from
+      the data, starting from a guess.
+
+      Write a loop that runs 2,000 times and each time:
+
+      1. predicts `y` from `x` using the current `weight` and `bias`
+      2. computes the mean squared error against the true `y`
+      3. calls `.backward()`
+      4. nudges `weight` and `bias` downhill
+      5. clears the gradients
+
+      Use a learning rate of 0.005 and keep each loss in the list `losses`.
+
+      Those numbers are not arbitrary — try 0.02 afterwards and watch what
+      happens.
+    starter: |
+      import torch
+
+      torch.manual_seed(0)
+
+      # Fake journey data: time = 2.5 * distance + 6, plus noise.
+      distance = torch.linspace(1, 20, 60).reshape(-1, 1)
+      true_time = 2.5 * distance + 6 + torch.randn(60, 1) * 1.5
+
+      weight = torch.tensor([[0.0]], requires_grad=True)
+      bias = torch.tensor([[0.0]], requires_grad=True)
+
+      learning_rate = 0.005
+      losses = []
+
+      # Your loop here.
+
+      print(f"weight {weight.item():.3f} (should be near 2.5)")
+      print(f"bias   {bias.item():.3f} (should be near 6)")
+    hints:
+      - "The prediction is `distance @ weight + bias`, where `@` means matrix multiplication. The loss is `((prediction - true_time) ** 2).mean()`."
+      - "To update the parameters you must step outside the gradient recording, or PyTorch will try to differentiate your update. Wrap the two update lines in `with torch.no_grad():`."
+      - "Each update is `weight -= learning_rate * weight.grad`. Afterwards, clear both gradients with `weight.grad.zero_()` and `bias.grad.zero_()`, or they will add up from one round to the next."
+    solution: |
+      import torch
+
+      torch.manual_seed(0)
+
+      distance = torch.linspace(1, 20, 60).reshape(-1, 1)
+      true_time = 2.5 * distance + 6 + torch.randn(60, 1) * 1.5
+
+      weight = torch.tensor([[0.0]], requires_grad=True)
+      bias = torch.tensor([[0.0]], requires_grad=True)
+
+      learning_rate = 0.005
+      losses = []
+
+      for step in range(2000):
+          # 1. Predict
+          prediction = distance @ weight + bias
+
+          # 2. How wrong are we?
+          loss = ((prediction - true_time) ** 2).mean()
+          losses.append(loss.item())
+
+          # 3. Which way is downhill?
+          loss.backward()
+
+          # 4. Take a small step that way
+          with torch.no_grad():
+              weight -= learning_rate * weight.grad
+              bias -= learning_rate * bias.grad
+
+          # 5. Clear the gradients, or they add up
+          weight.grad.zero_()
+          bias.grad.zero_()
+
+          if step % 500 == 0:
+              print(f"step {step:4d}  loss {loss.item():8.3f}  "
+                    f"weight {weight.item():.3f}  bias {bias.item():.3f}")
+
+      print()
+      print(f"weight {weight.item():.3f} (should be near 2.5)")
+      print(f"bias   {bias.item():.3f} (should be near 6)")
+    walkthrough: |
+      The loss falls from about 1,246 to about 1.83. The weight lands at
+      roughly 2.53, close to the true 2.5, and the bias reaches about 5.7 on
+      its way to 6.
+
+      **You have just trained a model.** Everything in the next notebook —
+      layers, optimisers, `nn.Module` — is a more convenient way of writing
+      these same five steps. There is nothing else going on underneath.
+
+      ### The five steps, which never change
+
+      | Step | Code | What it means |
+      |---|---|---|
+      | Predict | `distance @ weight + bias` | guess, using what we believe now |
+      | Measure | `((pred - true) ** 2).mean()` | how wrong is the guess |
+      | Gradient | `loss.backward()` | which way is downhill for each parameter |
+      | Step | `weight -= lr * weight.grad` | move a little that way |
+      | Clear | `weight.grad.zero_()` | forget this round's gradients |
+      |
+      Every training loop you ever read is these five steps.
+
+      ### Why `torch.no_grad()`
+
+      Updating the weights is bookkeeping, not part of the model. Without
+      `no_grad`, PyTorch records the update as an operation to
+      differentiate later, the graph grows every round, and you get an error
+      about modifying a tensor needed for gradient computation.
+
+      ### Why clear the gradients
+
+      PyTorch *adds* each new gradient to whatever is already in `.grad`.
+      That is deliberate — it lets you accumulate over several batches when
+      memory is tight. But it means that if you forget to clear, round 50
+      is using the sum of fifty rounds of gradients, the steps get larger
+      and larger, and the loss explodes to `nan`.
+
+      **If your loss goes to `nan`, check two things first:** a missing
+      `zero_grad()`, and a learning rate that is too large.
+
+      ### Try it: break it on purpose
+
+      Change `learning_rate` to **0.02** and run it again. The loss becomes
+      `nan` within a few hundred steps.
+
+      That is not a mistake in the exercise — it is the real reason the last
+      exercise mattered. Our `distance` column runs from 1 to 20, so the
+      gradients are large, and a step of 0.02 overshoots the bottom of the
+      valley and lands further up the other side. Each round overshoots
+      further than the last, and within a few hundred steps the numbers are
+      too big for the computer to represent.
+
+      Now try **0.0001**. No `nan`, but after 2,000 steps the weight has
+      barely moved.
+
+      Between those two failures lies the entire practical difficulty of
+      training models. Scaling your inputs, as you did in the last exercise,
+      widens the gap between "too slow" and "explodes" enormously — which is
+      why everybody does it.
+
+      Notice too that the bias reaches about 5.7 rather than exactly 6, even
+      after 2,000 steps. The weight converges quickly and the bias crawls,
+      because the two parameters have very different gradient scales. Same
+      cause. Real optimisers such as Adam, which you meet in the next
+      notebook, handle this for you.
+    check: |
+      import torch
+      assert len(losses) == 2000
+      assert losses[-1] < losses[0] / 10, "the loss should fall a long way"
+      assert abs(weight.item() - 2.5) < 0.4, f"weight is {weight.item()}"
+      assert bias.item() > 1.0, "the bias should have moved up from zero"
+      assert not any(l != l for l in losses), "the loss became nan"

@@ -1,0 +1,35 @@
+# Core teaching stack for "Computing with AI".
+# Installed automatically in the GitHub Codespace.
+#
+# Versions are pinned on purpose. Everyone on the module gets the same
+# library versions, so an answer that works for your classmate works for you,
+# and a hint that says "you should see 86.9%" stays true.
+#
+# Students in Chengdu running this on their own machine may find PyPI slow.
+# A mirror usually helps:
+#   pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+# --- Notebook environment ---
+jupyterlab==4.6.6
+notebook==7.6.5
+ipywidgets==8.1.9
+
+# --- Data handling ---
+numpy==2.5.5
+pandas==3.1.1
+matplotlib==3.11.2
+
+# --- Classic machine learning (used before we reach deep learning) ---
+scikit-learn==1.9.1
+
+# --- Deep learning: PyTorch, CPU build ---
+# The CPU build is small and runs anywhere. No GPU is needed for this module.
+torch==2.15.0
+torchvision==0.29.2
+
+# --- Good practice tooling ---
+pytest==9.2.0
+ruff==0.17.6
+
+# --- Course tooling (exercise bank, site build) ---
+PyYAML==6.0.4

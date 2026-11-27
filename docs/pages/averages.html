@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Which average? — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .numbers { display:grid; gap:0.8rem; grid-template-columns:repeat(auto-fit,minmax(11rem,1fr));
+             margin: 1rem 0 0; }
+  .figure { background: var(--page); border:1px solid var(--panel-edge);
+            border-radius: var(--radius); padding:0.7rem 0.9rem; }
+  .figure .value { font-family: var(--mono); font-size:1.5rem; font-weight:600; }
+  .figure .label { font-size:0.78rem; color:var(--ink-faint); line-height:1.35; }
+  .figure.a .value { color: var(--brand); }
+  .figure.b .value { color: var(--accent); }
+  .figure.c .value { color: var(--warn); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Which average?</h1>
+  <p class="lede">
+    A detector measures the speed on a road every 15 minutes, all day and all
+    night. Take the average of those readings and you get a number that is
+    much too high — not by a little, by about a quarter. Here is why.
+  </p>
+
+  <div class="widget">
+    <h3>One road, one day</h3>
+
+    <div class="controls">
+      <div class="control">
+        <label for="peak">How peaked is the traffic?</label>
+        <input type="range" id="peak" min="0" max="100" value="90">
+        <output id="peak-out"></output>
+      </div>
+      <div class="control">
+        <label for="cap">How congested does it get?</label>
+        <input type="range" id="cap" min="0" max="100" value="70">
+        <output id="cap-out"></output>
+      </div>
+    </div>
+
+    <svg class="chart" id="chart" viewBox="0 0 640 260"
+         role="img" aria-label="Traffic volume and speed through the day"></svg>
+
+    <div class="numbers">
+      <div class="figure a">
+        <div class="value" id="plain">—</div>
+        <div class="label">average of the 96 readings<br>
+          <em>every quarter hour counts once</em></div>
+      </div>
+      <div class="figure b">
+        <div class="value" id="weighted">—</div>
+        <div class="label">average a driver experiences<br>
+          <em>every vehicle counts once</em></div>
+      </div>
+      <div class="figure c">
+        <div class="value" id="gap">—</div>
+        <div class="label">how much too high the<br>first number is</div>
+      </div>
+    </div>
+
+    <p id="comment" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+  </div>
+
+  <h2>What is going on</h2>
+
+  <p>
+    The orange area is how many vehicles are on the road. The blue line is
+    how fast they are going. Notice that the line dips exactly where the area
+    is tallest — roads are slow <em>because</em> a lot of vehicles are on
+    them.
+  </p>
+  <p>
+    Now count what each average counts.
+  </p>
+
+  <table>
+    <thead><tr><th></th><th>Counts once</th><th>Answers</th></tr></thead>
+    <tbody>
+      <tr>
+        <td><strong>Plain average</strong></td>
+        <td>each 15 minute slot</td>
+        <td>What would this road be like at a randomly chosen moment?</td>
+      </tr>
+      <tr>
+        <td><strong>Weighted average</strong></td>
+        <td>each vehicle</td>
+        <td>What is this road like for the people on it?</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <p>
+    There are far more quiet slots in a day than busy ones, and the quiet
+    ones are fast. So the plain average is dominated by hours when almost
+    nobody is driving.
+  </p>
+
+  <div class="note warn">
+    <strong>This is how a network gets reported as performing well while
+    everybody on it is stuck.</strong>
+    Nobody has done anything dishonest. The number is simply the answer to a
+    question nobody asked.
+  </div>
+
+  <h2>In code</h2>
+  <pre><code># What the detector saw, averaged
+plain = readings["speed_kph"].mean()
+
+# What a driver experienced
+weighted = ((readings["speed_kph"] * readings["flow_vehicles"]).sum()
+            / readings["flow_vehicles"].sum())</code></pre>
+
+  <h2>The same trap, elsewhere</h2>
+  <p>
+    Once you have seen it, you find it everywhere. In each of these the
+    second number is larger, and the second one is what people experience:
+  </p>
+  <ul>
+    <li>The average bus is less crowded than the bus the average passenger is
+        on.</li>
+    <li>The average class is smaller than the class the average student sits
+        in.</li>
+    <li>The average road is safer than the road the average journey uses.</li>
+    <li>The average delay is shorter than the delay the average passenger
+        waits.</li>
+  </ul>
+  <p>
+    The rule: <strong>whenever you average over time slots, vehicles,
+    services or groups of different sizes, stop and ask what is being counted
+    once.</strong>
+  </p>
+
+  <div class="note">
+    <strong>Then try it on real data.</strong>
+    <a href="../exercise.html?id=t2-01-average-of-averages">The answer looks
+    right and is not</a> uses the actual sensor file, where the gap is
+    46.4&nbsp;km/h against 37.2.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const chart = document.getElementById("chart");
+const peak = document.getElementById("peak");
+const cap = document.getElementById("cap");
+
+function model() {
+  const peakiness = Number(peak.value) / 100;
+  const congestion = Number(cap.value) / 100;
+
+  const slots = [];
+  for (let i = 0; i < 96; i += 1) {
+    const hour = i / 4;
+    // Two rush hours plus a flat base. Peakiness decides how sharp they are.
+    const morning = Math.exp(-((hour - 8) ** 2) / (2.4 + (1 - peakiness) * 14));
+    const evening = Math.exp(-((hour - 18) ** 2) / (2.8 + (1 - peakiness) * 14));
+    const base = 0.10 + (1 - peakiness) * 0.25;
+    const demand = Math.min(1.08, base + peakiness * (morning + 0.95 * evening));
+
+    // Speed falls as the road fills. Congestion decides how steeply.
+    const free = 62;
+    const speed = Math.max(7, free * (1 - (0.25 + congestion * 0.6)
+                                       * Math.pow(demand, 2.1)));
+    slots.push({ hour, flow: demand * 450, speed });
+  }
+  return slots;
+}
+
+function draw() {
+  const slots = model();
+
+  const plain = slots.reduce((sum, s) => sum + s.speed, 0) / slots.length;
+  const totalFlow = slots.reduce((sum, s) => sum + s.flow, 0);
+  const weighted = slots.reduce((sum, s) => sum + s.speed * s.flow, 0) / totalFlow;
+  const gapPercent = (plain - weighted) / weighted * 100;
+
+  document.getElementById("plain").textContent = plain.toFixed(1);
+  document.getElementById("weighted").textContent = weighted.toFixed(1);
+  document.getElementById("gap").textContent = `+${gapPercent.toFixed(0)}%`;
+
+  document.getElementById("peak-out").textContent =
+    Number(peak.value) < 30 ? "flat all day"
+      : Number(peak.value) < 70 ? "a gentle rush hour" : "a sharp rush hour";
+  document.getElementById("cap-out").textContent =
+    Number(cap.value) < 30 ? "barely slows" :
+    Number(cap.value) < 70 ? "slows noticeably" : "jams badly";
+
+  const comment = gapPercent < 4
+    ? "With traffic this flat the two averages nearly agree. The trap only bites when the road is busy at some times and empty at others — which is every real road."
+    : gapPercent < 15
+      ? "The gap is opening up. The plain average is being propped up by the quiet hours."
+      : "A large gap. The plain average is mostly describing the middle of the night, when almost nobody is driving.";
+  document.getElementById("comment").textContent = comment;
+
+  // ---- drawing ----
+  const W = 640, H = 260, L = 46, R = 46, T = 16, B = 32;
+  const plotW = W - L - R, plotH = H - T - B;
+  const x = (hour) => L + (hour / 24) * plotW;
+  const maxFlow = 500;
+  const yFlow = (flow) => T + plotH - (flow / maxFlow) * plotH;
+  const ySpeed = (speed) => T + plotH - (speed / 70) * plotH;
+
+  const area = slots.map((s) => `${x(s.hour).toFixed(1)},${yFlow(s.flow).toFixed(1)}`)
+                    .join(" ");
+  const line = slots.map((s, i) =>
+    `${i === 0 ? "M" : "L"}${x(s.hour).toFixed(1)},${ySpeed(s.speed).toFixed(1)}`
+  ).join(" ");
+
+  const ticks = [0, 6, 12, 18, 24].map((hour) =>
+    `<text x="${x(hour)}" y="${H - 10}" font-size="11" text-anchor="middle"
+           fill="var(--ink-faint)">${String(hour).padStart(2, "0")}:00</text>`
+  ).join("");
+
+  chart.innerHTML = `
+    <polygon points="${x(0)},${T + plotH} ${area} ${x(24)},${T + plotH}"
+             fill="var(--accent)" opacity="0.18"></polygon>
+    <path d="${line}" fill="none" stroke="var(--brand)" stroke-width="2.2"></path>
+    <line x1="${L}" y1="${ySpeed(plain)}" x2="${W - R}" y2="${ySpeed(plain)}"
+          stroke="var(--brand)" stroke-width="1.2" stroke-dasharray="5 4"></line>
+    <line x1="${L}" y1="${ySpeed(weighted)}" x2="${W - R}" y2="${ySpeed(weighted)}"
+          stroke="var(--accent)" stroke-width="1.6" stroke-dasharray="5 4"></line>
+    <text x="${W - R - 4}" y="${ySpeed(plain) - 5}" font-size="10.5"
+          text-anchor="end" fill="var(--brand)">plain average ${plain.toFixed(1)}</text>
+    <text x="${W - R - 4}" y="${ySpeed(weighted) + 13}" font-size="10.5"
+          text-anchor="end" fill="var(--accent)">driver average ${weighted.toFixed(1)}</text>
+    <text x="10" y="${T + 10}" font-size="11" fill="var(--brand)">km/h</text>
+    <text x="${W - 40}" y="${T + 10}" font-size="11" fill="var(--accent)">vehicles</text>
+    ${ticks}`;
+}
+
+peak.addEventListener("input", draw);
+cap.addEventListener("input", draw);
+draw();
+</script>
+</body>
+</html>

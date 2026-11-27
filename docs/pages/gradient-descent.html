@@ -1,0 +1,257 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Learning rate — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Learning rate</h1>
+  <p class="lede">
+    Training a model means rolling downhill. The learning rate is how big a
+    step you take. Too small and you never arrive. Too large and you fly off
+    the other side of the valley. Both failures are below — move the slider.
+  </p>
+
+  <div class="widget">
+    <h3>Rolling downhill</h3>
+
+    <div class="controls">
+      <div class="control">
+        <label for="lr">Learning rate</label>
+        <input type="range" id="lr" min="-300" max="20" value="-130">
+        <output id="lr-out"></output>
+      </div>
+      <div class="control">
+        <label for="steps">Steps</label>
+        <input type="range" id="steps" min="1" max="60" value="25">
+        <output id="steps-out"></output>
+      </div>
+      <div class="control">
+        <label for="scale">Are the inputs scaled?</label>
+        <select id="scale" style="font:inherit;font-size:0.88rem;padding:0.3rem;
+                border:1px solid var(--panel-edge);border-radius:var(--radius);
+                background:var(--page);color:var(--ink)">
+          <option value="1">yes — a round valley</option>
+          <option value="8">no — a long narrow valley</option>
+        </select>
+      </div>
+    </div>
+
+    <svg class="chart" id="chart" viewBox="0 0 640 300"
+         role="img" aria-label="Descent path on a loss surface"></svg>
+
+    <div class="readout" id="verdict" style="margin-top:0.8rem"></div>
+  </div>
+
+  <h2>The three things that happen</h2>
+
+  <h3>Too small — nothing happens</h3>
+  <p>
+    The steps are tiny, so after all your epochs the loss has barely moved.
+    The model is not broken, it is just nowhere near finished. People waste a
+    lot of time here because it <em>looks</em> like it is working.
+  </p>
+  <p><strong>Symptom:</strong> the loss falls, very slowly, and flattens far
+     above zero.</p>
+
+  <h3>Too large — it explodes</h3>
+  <p>
+    Each step overshoots the bottom and lands further up the other side. The
+    next step is bigger, and the one after that bigger still. Within a few
+    hundred rounds the numbers are too large for the computer to represent
+    and everything becomes <code>nan</code>.
+  </p>
+  <p><strong>Symptom:</strong> the loss rises, then becomes <code>nan</code>.</p>
+
+  <div class="note warn">
+    <strong>If your loss becomes <code>nan</code>, check two things first:</strong>
+    a learning rate that is too large, and a missing
+    <code>optimiser.zero_grad()</code>. Those two account for most cases.
+  </div>
+
+  <h3>About right — fast then slow</h3>
+  <p>
+    A steep drop, then a long flat tail. Nearly every real loss curve looks
+    like this. On a normal scale the tail looks like nothing is happening; on
+    a log scale you can see it is still improving.
+  </p>
+
+  <h2>Why scaling your inputs matters so much</h2>
+  <p>
+    Switch the valley to <strong>long and narrow</strong> and try to find a
+    learning rate that works. It is much harder, and the gap between
+    &ldquo;too slow&rdquo; and &ldquo;explodes&rdquo; is very small.
+  </p>
+  <p>
+    That narrow valley is what you get when one input runs 0 to 1 and another
+    runs 0 to 40. The steep direction demands a small step; the shallow one
+    needs a large step. One learning rate has to serve both.
+  </p>
+  <p>
+    Standardising every column to mean 0 and standard deviation 1 makes the
+    valley round. It is one line of code, and it is the most common reason a
+    model that &ldquo;should work&rdquo; does not.
+  </p>
+  <pre><code>X = (X - X.mean(dim=0)) / (X.std(dim=0) + 1e-8)</code></pre>
+
+  <div class="note">
+    <strong>Then do it for real.</strong>
+    <a href="../exercise.html?id=t3-05-gradient-descent-by-hand">Train
+    something, without a framework</a> is this, in fifteen lines of PyTorch,
+    with no library doing the work for you.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const chart = document.getElementById("chart");
+const lrInput = document.getElementById("lr");
+const stepsInput = document.getElementById("steps");
+const scaleInput = document.getElementById("scale");
+
+/* A simple bowl: loss = a*x^2 + b*y^2. When a and b differ a lot, the bowl
+   is a long narrow valley — exactly what unscaled inputs give you. */
+function descend(learningRate, steps, stretch) {
+  const a = 1;
+  const b = 1 / stretch;
+  let x = -2.6;
+  let y = 1.9 * (stretch > 2 ? 0.5 : 1);
+
+  const path = [{ x, y, loss: a * x * x + b * y * y }];
+  for (let i = 0; i < steps; i += 1) {
+    const gx = 2 * a * x;
+    const gy = 2 * b * y;
+    x -= learningRate * gx;
+    y -= learningRate * gy;
+    const loss = a * x * x + b * y * y;
+    path.push({ x, y, loss });
+    if (!Number.isFinite(loss) || loss > 1e7) break;
+  }
+  return path;
+}
+
+function draw() {
+  const learningRate = Math.pow(10, Number(lrInput.value) / 100);
+  const steps = Number(stepsInput.value);
+  const stretch = Number(scaleInput.value);
+
+  lrInput.nextElementSibling.textContent = learningRate.toFixed(
+    learningRate < 0.01 ? 4 : learningRate < 0.1 ? 3 : 2);
+  stepsInput.nextElementSibling.textContent = steps;
+
+  const path = descend(learningRate, steps, stretch);
+  const last = path[path.length - 1];
+  const blewUp = !Number.isFinite(last.loss) || last.loss > 1e6;
+
+  const W = 640, H = 300, L = 40, R = 20, T = 18, B = 34;
+  const half = (W - L - R) / 2;
+  const plotH = H - T - B;
+
+  // --- left panel: the valley, seen from above ---
+  const range = 3.4;
+  const px = (x) => L + ((x + range) / (2 * range)) * half;
+  const py = (y) => T + plotH - ((y + range) / (2 * range)) * plotH;
+
+  const rings = [0.4, 1.2, 2.6, 4.6, 7.4].map((level) => {
+    const rx = Math.sqrt(level / 1) ;
+    const ry = Math.sqrt(level / (1 / stretch));
+    return `<ellipse cx="${px(0)}" cy="${py(0)}"
+              rx="${Math.min(rx / (2 * range) * half, half / 2)}"
+              ry="${Math.min(ry / (2 * range) * plotH, plotH / 2)}"
+              fill="none" stroke="var(--rule)" stroke-width="1"></ellipse>`;
+  }).join("");
+
+  const visible = path.filter((p) => Number.isFinite(p.x) && Math.abs(p.x) < 50
+                                     && Math.abs(p.y) < 50);
+  const clamp = (value, lo, hi) => Math.max(lo, Math.min(hi, value));
+  const line = visible.map((p, i) =>
+    `${i === 0 ? "M" : "L"}${clamp(px(p.x), L, L + half).toFixed(1)},${
+      clamp(py(p.y), T, T + plotH).toFixed(1)}`).join(" ");
+  const dots = visible.slice(0, 40).map((p) =>
+    `<circle cx="${clamp(px(p.x), L, L + half).toFixed(1)}"
+             cy="${clamp(py(p.y), T, T + plotH).toFixed(1)}"
+             r="2.4" fill="var(--accent)" opacity="0.8"></circle>`).join("");
+
+  // --- right panel: loss against step ---
+  const rl = L + half + 46;
+  const rw = W - R - rl;
+  const losses = path.map((p) => (Number.isFinite(p.loss)
+    ? Math.min(p.loss, 1e6) : 1e6));
+  const maxLoss = Math.max(...losses, 1);
+  const lx = (i) => rl + (i / Math.max(path.length - 1, 1)) * rw;
+  const ly = (loss) => T + plotH - (Math.log10(loss + 0.01) + 2)
+                       / (Math.log10(maxLoss + 0.01) + 2.6) * plotH;
+
+  const lossLine = losses.map((loss, i) =>
+    `${i === 0 ? "M" : "L"}${lx(i).toFixed(1)},${clamp(ly(loss), T, T + plotH).toFixed(1)}`
+  ).join(" ");
+
+  chart.innerHTML = `
+    <text x="${L}" y="${T - 4}" font-size="11" fill="var(--ink-faint)">
+      the valley, from above</text>
+    ${rings}
+    <circle cx="${px(0)}" cy="${py(0)}" r="3.5" fill="var(--good)"></circle>
+    <text x="${px(0) + 7}" y="${py(0) + 4}" font-size="10"
+          fill="var(--good)">bottom</text>
+    <path d="${line}" fill="none" stroke="var(--accent)" stroke-width="1.6"
+          opacity="0.85"></path>
+    ${dots}
+
+    <text x="${rl}" y="${T - 4}" font-size="11" fill="var(--ink-faint)">
+      loss at each step (log scale)</text>
+    <line x1="${rl}" y1="${T + plotH}" x2="${W - R}" y2="${T + plotH}"
+          stroke="var(--rule)"></line>
+    <path d="${lossLine}" fill="none" stroke="var(--brand)" stroke-width="2"></path>
+    <text x="${rl}" y="${H - 10}" font-size="10.5" fill="var(--ink-faint)">step 0</text>
+    <text x="${W - R}" y="${H - 10}" font-size="10.5" text-anchor="end"
+          fill="var(--ink-faint)">step ${path.length - 1}</text>`;
+
+  // --- verdict ---
+  const verdict = document.getElementById("verdict");
+  const start = path[0].loss;
+  if (blewUp) {
+    verdict.textContent =
+      `Exploded. The loss went from ${start.toFixed(2)} to nan after ` +
+      `${path.length - 1} steps.\n\n` +
+      `Each step overshoots the bottom and lands further up the other side. ` +
+      `Divide the learning rate by ten and try again.`;
+    verdict.style.color = "var(--accent)";
+  } else if (last.loss > start * 0.5) {
+    verdict.textContent =
+      `Far too slow. After ${steps} steps the loss is still ` +
+      `${last.loss.toFixed(3)}, down from ${start.toFixed(2)}.\n\n` +
+      `Nothing is broken — there simply is not enough step size to get ` +
+      `anywhere. This is the failure that wastes the most time, because it ` +
+      `looks like it is working.`;
+    verdict.style.color = "var(--warn)";
+  } else if (last.loss > 0.05) {
+    verdict.textContent =
+      `Getting there. Loss ${start.toFixed(2)} to ${last.loss.toFixed(4)} ` +
+      `in ${steps} steps.\n\nEither a slightly larger learning rate or more ` +
+      `steps would finish the job.`;
+    verdict.style.color = "var(--ink-soft)";
+  } else {
+    verdict.textContent =
+      `Good. Loss ${start.toFixed(2)} to ${last.loss.toFixed(5)} in ` +
+      `${steps} steps.\n\nNote the shape: a steep drop, then a long flat ` +
+      `tail. Almost every real training curve looks like this.`;
+    verdict.style.color = "var(--good)";
+  }
+}
+
+[lrInput, stepsInput, scaleInput].forEach((control) =>
+  control.addEventListener("input", draw));
+draw();
+</script>
+</body>
+</html>

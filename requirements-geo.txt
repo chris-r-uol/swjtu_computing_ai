@@ -1,0 +1,11 @@
+# Optional extra: geopandas, for proper spatial analysis of the
+# OpenStreetMap files in data/osm/.
+#
+# You do NOT need this for the course. transport_ai.geo reads the GeoPackage
+# files using only the Python standard library, so every exercise works
+# without it. Install it if your project needs spatial joins, re-projection,
+# or to write new map files.
+#
+#   pip install -r requirements-geo.txt
+
+geopandas==1.2.0

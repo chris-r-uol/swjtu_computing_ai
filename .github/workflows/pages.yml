@@ -1,0 +1,51 @@
+name: publish the website
+
+# Publishes docs/ to GitHub Pages.
+#
+# The site is plain HTML, CSS and JavaScript with no build step, so this only
+# has to copy the folder. The one generated file, docs/data/exercises.json,
+# is built and committed by `python tools/build.py` and checked by the
+# `checks` workflow — so if it were out of date, that workflow would fail
+# before this one publishes anything.
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "docs/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the exercise data is present
+        run: |
+          test -f docs/data/exercises.json \
+            || (echo "::error::docs/data/exercises.json is missing — run: python tools/build.py" && exit 1)
+          python -c "import json; d=json.load(open('docs/data/exercises.json')); print(f\"{d['exercise_count']} exercises\")"
+
+      - uses: actions/configure-pages@v5
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: docs
+
+      - id: deployment
+        uses: actions/deploy-pages@v4

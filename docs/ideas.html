@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Project ideas — Computing with AI</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <h1>Project ideas</h1>
+  <p class="lede">
+    Nine starting points for the studio sessions, graded by how much is
+    already done for you rather than by how clever they are.
+  </p>
+
+  <div class="note accent">
+    <strong>The rule that decides whether you finish.</strong>
+    By the end of Studio A you must have something that runs end to end,
+    however rough: a loaded dataset, a baseline, and a number. Not a plan for
+    something good — a bad version of the whole thing. A rough version can be
+    improved in any direction. A beautiful half cannot.
+  </div>
+
+  <h2>Comfortable</h2>
+
+  <h3>1. What makes a bus late?</h3>
+  <p>
+    Bus punctuality data. Predict delay, compare honestly against linear
+    regression, and find which features matter. You have done most of this
+    already; the work is doing it properly and reporting it well.
+  </p>
+  <p><strong>Baseline:</strong> always predict the average delay.</p>
+
+  <h3>2. When is the metro busiest, and where?</h3>
+  <p>
+    Metro counts. Find the patterns by station type, build a simple forecast
+    of entries for the next hour, and say where the network is under strain.
+  </p>
+  <p><strong>Baseline:</strong> the same hour yesterday.</p>
+
+  <h3>3. Cleaning a broken sensor feed</h3>
+  <p>
+    Road sensor data. Build a proper cleaning pipeline with tests, then show
+    how much the headline numbers change before and after. A good project for
+    someone who wants to be excellent at the unglamorous part — which is most
+    of the job.
+  </p>
+  <p><strong>Baseline:</strong> the numbers you get without cleaning at all.</p>
+
+  <h2>Harder</h2>
+
+  <h3>4. What makes a collision serious?</h3>
+  <p>
+    STATS19. Predict killed-or-serious from conditions. You will have to deal
+    with unbalanced classes — about 30% are serious, so a model that always
+    says &ldquo;serious&rdquo; is already 30% right and completely useless.
+    The interesting work is in the limitations, not the model.
+  </p>
+  <p><strong>Baseline:</strong> always predict the most common class.</p>
+
+  <h3>5. Who gets hurt, and how do they travel?</h3>
+  <p>
+    STATS19 casualties joined to vehicles. Compare pedestrians, cyclists and
+    car occupants. Be careful with the joins — you have seen what goes wrong.
+  </p>
+  <p><strong>Watch for:</strong> counts without a denominator.</p>
+
+  <h3>6. Where are the roads, and where are the collisions?</h3>
+  <p>
+    OpenStreetMap plus STATS19. Match collisions to nearby road types and ask
+    whether severity differs by road class.
+  </p>
+  <div class="note warn">
+    <strong>The problem you must handle.</strong>
+    Only about 58% of Leeds collisions fall inside the road network extract.
+    If you match and then compare, you are describing central Leeds while
+    believing you are describing Leeds. Cut to the covered area and say so,
+    or get a bigger extract. Not noticing is not an option.
+  </div>
+
+  <h2>Stretch — these point beyond the module</h2>
+
+  <h3>7. Traffic signals that learn</h3>
+  <p>
+    Write a tiny simulation of one junction: arrivals, a queue, a light you
+    can switch. Then try to control it. The simulation is the hard part, not
+    the learning.
+  </p>
+  <p>
+    <code>notebooks/10_where_next.ipynb</code> gives you a working junction
+    and four control rules. The surprising one: a greedy
+    &ldquo;always serve the longer queue&rdquo; rule is <em>worse</em> than a
+    fixed timer, because it switches 167 times an hour and every switch
+    wastes capacity. Adding a minimum green time makes it the best by far.
+  </p>
+  <p>
+    <strong>Your question:</strong> can a Q-learning agent discover that idea
+    on its own, and beat the rule that knows it?
+  </p>
+
+  <h3>8. A sign classifier that knows when it cannot see</h3>
+  <p>
+    Extend the vision work. Train on clean images, measure confidence as
+    conditions get worse, and add a &ldquo;do not know&rdquo; output.
+  </p>
+  <p>
+    Then ask the harder question: is the confidence honest? When the model
+    says 0.9, is it right 90% of the time? Usually not, and finding that out
+    yourself is the point.
+  </p>
+
+  <h3>9. Reading incident reports</h3>
+  <p>
+    <code>incidents.csv</code> has written descriptions. Classify them into
+    categories from the text alone. <strong>Start with counting words, not a
+    language model.</strong> Then ask what the simple method misses, and
+    whether anything fancier actually fixes it.
+  </p>
+
+  <h2>Bringing your own</h2>
+  <p>Three questions to ask before you commit to an idea:</p>
+  <ol>
+    <li><strong>Which file answers it?</strong> Name the file and the
+        columns. An idea with no data behind it is where most projects
+        die.</li>
+    <li><strong>What is the baseline?</strong> If you cannot name something
+        simple to beat, you will not be able to tell whether you
+        succeeded.</li>
+    <li><strong>What will you have at 2:30 on the first day?</strong> If the
+        answer is &ldquo;most of the data loaded&rdquo;, it is too big.</li>
+  </ol>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

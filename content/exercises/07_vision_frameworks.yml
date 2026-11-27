@@ -1,0 +1,663 @@
+# Tutorial 3, third part: images, convolutions, and reading TensorFlow.
+
+exercises:
+
+  - id: t3-10-image-as-tensor
+    title: An image is just numbers
+    session: tutorial-3
+    notebook: 07_vision_and_frameworks.ipynb
+    skills: [pytorch, images, shapes]
+    difficulty: 2
+    time_minutes: 10
+    runtime: notebook
+    brief: |
+      Load 200 sign images per class and get them into the shape a
+      convolutional layer expects.
+
+      PyTorch wants images as **(batch, channels, height, width)**. Our
+      pictures are grey, so there is one channel.
+
+      Build `images_tensor` with shape `[800, 1, 32, 32]` and `labels_tensor`
+      with shape `[800]`, then print both.
+
+      The labels must be whole numbers, not floats. The loss function we use
+      later insists on it.
+    starter: |
+      import torch
+
+      from transport_ai import vision
+
+      images, labels = vision.make_sign_dataset(n_per_class=200)
+      print("numpy shapes:", images.shape, labels.shape)
+      print("pixel range:", images.min(), "to", images.max())
+
+      # Your turn.
+    hints:
+      - "`torch.tensor(images)` gives you shape `[800, 32, 32]`. You need an extra dimension in the middle for the channel."
+      - "`.unsqueeze(1)` adds a dimension of size 1 at position 1, turning `[800, 32, 32]` into `[800, 1, 32, 32]`."
+      - "For the labels, use `dtype=torch.long`. `CrossEntropyLoss` wants class numbers as integers, and will refuse floats with a confusing message about Long."
+    solution: |
+      import torch
+
+      from transport_ai import vision
+
+      images, labels = vision.make_sign_dataset(n_per_class=200)
+
+      images_tensor = torch.tensor(images, dtype=torch.float32).unsqueeze(1)
+      labels_tensor = torch.tensor(labels, dtype=torch.long)
+
+      print("images:", images_tensor.shape, images_tensor.dtype)
+      print("labels:", labels_tensor.shape, labels_tensor.dtype)
+      print("pixel range:", images_tensor.min().item(),
+            "to", images_tensor.max().item())
+      print("classes:", vision.CLASS_NAMES)
+    walkthrough: |
+      `[800, 1, 32, 32]` reads as: 800 pictures, 1 colour channel each, 32
+      pixels tall, 32 wide.
+
+      A colour photograph would be `[800, 3, 32, 32]` — red, green and blue.
+
+      ### Why the channel dimension exists at all
+
+      A convolutional layer slides a small filter across the image. It needs
+      to know how many numbers describe each pixel, because the filter has to
+      have that same depth. For grey images that is 1. Leave the dimension
+      out and you get a shape error that does not obviously say "add a
+      channel".
+
+      `unsqueeze(1)` is the usual fix, and seeing it in somebody else's code
+      almost always means exactly this.
+
+      ### Pixels between 0 and 1
+
+      Our images already run 0 to 1. Real image files give you 0 to 255, and
+      you must divide by 255 before feeding them to a network — for exactly
+      the reason you scaled the bus features. Inputs that run up to 255 make
+      enormous gradients.
+
+      ### Why labels must be integers
+
+      `CrossEntropyLoss` expects a class **index**: 0, 1, 2 or 3. Not a float,
+      and not a one-hot row of four numbers. PyTorch does the one-hot step
+      internally. If you pass floats, the error mentions `Long` and does not
+      explain itself, and now you know what it means.
+    check: |
+      import sys, torch
+      sys.path.insert(0, "src")
+      assert images_tensor.shape == torch.Size([800, 1, 32, 32])
+      assert labels_tensor.shape == torch.Size([800])
+      assert images_tensor.dtype == torch.float32
+      assert labels_tensor.dtype == torch.long
+      assert 0.0 <= images_tensor.min().item() and images_tensor.max().item() <= 1.0
+      assert sorted(labels_tensor.unique().tolist()) == [0, 1, 2, 3]
+
+  - id: t3-11-why-convolutions-exist
+    title: Why convolutions exist
+    session: tutorial-3
+    notebook: 07_vision_and_frameworks.ipynb
+    skills: [pytorch, cnn, evaluation, comparison]
+    difficulty: 3
+    time_minutes: 20
+    runtime: notebook
+    brief: |
+      This is the experiment that explains the whole idea.
+
+      `vision.make_scene_dataset` puts a small sign somewhere in a larger
+      picture. With `jitter=False` it is always in the middle. With
+      `jitter=True` it lands anywhere.
+
+      Train a **flat** model — logistic regression on the raw pixels — on
+      both versions, and record the two accuracies as `centred_accuracy` and
+      `moving_accuracy`.
+
+      Then predict, before you run it: what will happen, and why?
+    starter: |
+      from sklearn.linear_model import LogisticRegression
+
+      from transport_ai import vision
+
+
+      def flat_model_accuracy(jitter):
+          """Train logistic regression on raw pixels and return test accuracy."""
+          images, labels = vision.make_scene_dataset(n_per_class=300, jitter=jitter)
+          x_train, y_train, x_test, y_test = vision.train_test_split_images(
+              images, labels)
+          # Your turn: flatten, fit, score.
+          ...
+
+
+      centred_accuracy = flat_model_accuracy(jitter=False)
+      moving_accuracy = flat_model_accuracy(jitter=True)
+    hints:
+      - "A flat model needs each image as one long row of numbers. `x_train.reshape(len(x_train), -1)` turns `[900, 48, 48]` into `[900, 2304]`."
+      - "`LogisticRegression(max_iter=600).fit(flat_train, y_train)` trains it, and `.score(flat_test, y_test)` gives the accuracy."
+      - "Remember there are four classes, so guessing at random would score 0.25. Compare both of your numbers against that, not against zero."
+    solution: |
+      from sklearn.linear_model import LogisticRegression
+
+      from transport_ai import vision
+
+
+      def flat_model_accuracy(jitter):
+          """Train logistic regression on raw pixels and return test accuracy."""
+          images, labels = vision.make_scene_dataset(n_per_class=300, jitter=jitter)
+          x_train, y_train, x_test, y_test = vision.train_test_split_images(
+              images, labels)
+
+          flat_train = x_train.reshape(len(x_train), -1)
+          flat_test = x_test.reshape(len(x_test), -1)
+
+          model = LogisticRegression(max_iter=600)
+          model.fit(flat_train, y_train)
+          return model.score(flat_test, y_test)
+
+
+      centred_accuracy = flat_model_accuracy(jitter=False)
+      moving_accuracy = flat_model_accuracy(jitter=True)
+
+      print(f"Sign always centred : {centred_accuracy:.3f}")
+      print(f"Sign anywhere       : {moving_accuracy:.3f}")
+      print(f"Random guessing     : 0.250")
+    walkthrough: |
+      Roughly what you should see:
+
+      | Sign position | Flat model |
+      |---|---|
+      | Always centred | about 0.85 |
+      | Anywhere | about 0.50 |
+
+      Moving the sign destroys the flat model. It goes from good to barely
+      better than a coin toss between two options.
+
+      ### Why
+
+      A flat model learns one weight per pixel position. It can learn
+      "if pixel (24, 24) is bright, this is probably a circle" — and that
+      works beautifully as long as circles are always in the middle.
+
+      Move the sign to the corner and every one of those weights is pointing
+      at the wrong place. The model has no way to know that a circle in the
+      corner is the same thing as a circle in the middle. As far as it is
+      concerned they share no pixels at all.
+
+      To cope, it would have to learn each shape separately for every
+      position it could appear in — and it does not have nearly enough
+      examples to do that.
+
+      ### What a convolution does instead
+
+      A convolutional layer learns a small filter, maybe 3×3, and slides it
+      across the whole image. The same filter, everywhere.
+
+      So if it learns to detect a corner, it detects corners anywhere. A
+      triangle in the top left and a triangle in the bottom right look the
+      same to it, because it is looking for the *pattern*, not the position.
+
+      That property is called **translation invariance**, and it is the whole
+      reason convolutional networks took over image work. It is not that they
+      are bigger. It is that they are built to match something true about
+      images: a thing is the same thing wherever it appears.
+
+      You will build one in the next exercise and watch it recover most of
+      what the flat model lost.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert centred_accuracy > 0.70, f"centred should be easy, got {centred_accuracy:.2f}"
+      assert moving_accuracy < centred_accuracy - 0.15, (
+          f"moving the sign should hurt a lot: {centred_accuracy:.2f} vs "
+          f"{moving_accuracy:.2f}")
+      assert moving_accuracy > 0.25, "it should still beat pure guessing"
+
+  - id: t3-12-build-a-cnn
+    title: Build the network that handles it
+    session: tutorial-3
+    notebook: 07_vision_and_frameworks.ipynb
+    skills: [pytorch, cnn, architecture]
+    difficulty: 3
+    time_minutes: 20
+    runtime: notebook
+    brief: |
+      Build and train a convolutional network on the moving-sign data, and
+      beat the flat model's 0.50.
+
+      Use this shape:
+
+      - `Conv2d(1, 16, 3, padding=1)` then ReLU then `MaxPool2d(2)`
+      - `Conv2d(16, 32, 3, padding=1)` then ReLU then `MaxPool2d(2)`
+      - `Conv2d(32, 32, 3, padding=1)` then ReLU
+      - `AdaptiveMaxPool2d(1)` then `Flatten()` then `Linear(32, 4)`
+
+      Train for 40 epochs with Adam at 0.001, in batches of 64. Store the
+      test accuracy in `cnn_accuracy`.
+
+      Count the parameters too, and compare with the flat model's 2,304
+      weights per class.
+    starter: |
+      import torch
+      from torch import nn
+
+      from transport_ai import vision
+
+      torch.manual_seed(0)
+
+      images, labels = vision.make_scene_dataset(n_per_class=300, jitter=True)
+      x_train, y_train, x_test, y_test = vision.train_test_split_images(images, labels)
+
+      X_train = torch.tensor(x_train).unsqueeze(1)
+      y_train_t = torch.tensor(y_train)
+      X_test = torch.tensor(x_test).unsqueeze(1)
+      y_test_t = torch.tensor(y_test)
+
+      # Your turn: build the model, train it, measure cnn_accuracy.
+    hints:
+      - "Stack the layers in `nn.Sequential` exactly in the order given. `padding=1` with a 3×3 filter keeps the picture the same size, so only the pooling layers shrink it."
+      - "The loss is `nn.CrossEntropyLoss()`. For batching, shuffle the positions each epoch with `torch.randperm(len(X_train))` and step through them 64 at a time."
+      - "To measure accuracy: `model(X_test).argmax(dim=1)` gives the predicted class for each image, then compare with `y_test_t` and take the mean of the matches as a float."
+    solution: |
+      import torch
+      from torch import nn
+
+      from transport_ai import vision
+
+      torch.manual_seed(0)
+
+      images, labels = vision.make_scene_dataset(n_per_class=300, jitter=True)
+      x_train, y_train, x_test, y_test = vision.train_test_split_images(images, labels)
+
+      X_train = torch.tensor(x_train).unsqueeze(1)
+      y_train_t = torch.tensor(y_train)
+      X_test = torch.tensor(x_test).unsqueeze(1)
+      y_test_t = torch.tensor(y_test)
+
+      model = nn.Sequential(
+          nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+          nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+          nn.Conv2d(32, 32, 3, padding=1), nn.ReLU(),
+          nn.AdaptiveMaxPool2d(1),
+          nn.Flatten(),
+          nn.Linear(32, 4),
+      )
+
+      loss_function = nn.CrossEntropyLoss()
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
+
+      for epoch in range(40):
+          model.train()
+          order = torch.randperm(len(X_train))
+          for start in range(0, len(X_train), 64):
+              batch = order[start:start + 64]
+              optimiser.zero_grad()
+              loss = loss_function(model(X_train[batch]), y_train_t[batch])
+              loss.backward()
+              optimiser.step()
+
+          if epoch % 10 == 0:
+              model.eval()
+              with torch.no_grad():
+                  accuracy = (model(X_test).argmax(dim=1) == y_test_t).float().mean()
+              print(f"epoch {epoch:3d}   test accuracy {accuracy.item():.3f}")
+
+      model.eval()
+      with torch.no_grad():
+          cnn_accuracy = (model(X_test).argmax(dim=1) == y_test_t).float().mean().item()
+
+      parameters = sum(p.numel() for p in model.parameters())
+      print()
+      print(f"CNN accuracy: {cnn_accuracy:.3f}")
+      print(f"Parameters:   {parameters:,}")
+    walkthrough: |
+      The CNN reaches about **0.89**, against the flat model's 0.50.
+
+      Now look at the parameter count: about **14,000**.
+
+      The flat logistic regression had 2,304 weights for each of four
+      classes, over 9,000 numbers, and it could not do the job. The CNN does
+      it well with a similar budget — and unlike the flat model, it would
+      keep working on a larger image without needing proportionally more
+      parameters.
+
+      **The lesson is not "bigger is better".** It is that a model whose
+      structure matches the structure of the problem wins, often with fewer
+      parameters. Choosing an architecture is choosing what you are willing
+      to assume about your data.
+
+      ### What each layer is doing
+
+      **`Conv2d(1, 16, 3, padding=1)`** — learn 16 different 3×3 filters and
+      slide each one across the whole image. Early filters usually end up
+      detecting edges and corners, because those are the most useful small
+      patterns.
+
+      **`MaxPool2d(2)`** — halve the width and height, keeping the strongest
+      response in each 2×2 square. This throws away precise position while
+      keeping "something was found around here", which is exactly the trade
+      we want.
+
+      **The second and third `Conv2d`** — build bigger patterns out of the
+      small ones. A corner detector plus a corner detector becomes a
+      triangle detector.
+
+      **`AdaptiveMaxPool2d(1)`** — the important one. It collapses whatever
+      is left into a single number per filter: *was this pattern found
+      anywhere in the picture?* After this layer, position is gone entirely.
+      That is what makes the model indifferent to where the sign was.
+
+      **`Linear(32, 4)`** — decide which of the four classes those 32 answers
+      point to.
+
+      ### Try removing the adaptive pool
+
+      Replace it with `nn.Flatten()` straight after the third convolution,
+      and add a `Linear(32 * 12 * 12, 4)`. You get ten times the parameters
+      and worse accuracy, because the model is back to caring about position.
+      That single change is the clearest demonstration of the idea in the
+      whole notebook.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert cnn_accuracy > 0.75, f"the CNN should do much better than flat; got {cnn_accuracy:.2f}"
+      assert sum(p.numel() for p in model.parameters()) < 60_000, (
+          "this architecture should be small — check your layers")
+
+  - id: t3-13-where-does-it-fail
+    title: Find out where it fails
+    session: tutorial-3
+    notebook: 07_vision_and_frameworks.ipynb
+    skills: [evaluation, robustness, safety, confusion-matrix]
+    difficulty: 3
+    time_minutes: 18
+    runtime: notebook
+    brief: |
+      An accuracy figure tells you how often a model is right. It does not
+      tell you **when** it is wrong, and for anything safety related that is
+      the only question that matters.
+
+      Two things to produce:
+
+      1. `confusion` — a 4×4 table counting true class against predicted
+         class on the test set.
+      2. `robustness` — a dictionary mapping difficulty to accuracy, for
+         difficulties 0.6, 1.0, 1.5, 2.0 and 3.0.
+
+      Then write one sentence saying what you would tell somebody who wanted
+      to put this model in a vehicle.
+    starter: |
+      import numpy as np
+      import torch
+
+      from transport_ai import vision
+
+      # Carries on from the previous exercise: `model`, X_test, y_test_t.
+
+      # Your turn.
+    hints:
+      - "For the confusion table, get the predictions with `model(X_test).argmax(dim=1)`, then count the pairs. A simple double loop over 4 classes is perfectly fine and easy to read."
+      - "For robustness, call `vision.make_scene_dataset` again for each difficulty, with a different `seed` so you get fresh pictures, and measure accuracy on all of them."
+      - "Use `with torch.no_grad():` around every prediction, and remember `model.eval()`. Store results as `robustness[difficulty] = accuracy`."
+    solution: |
+      import numpy as np
+      import torch
+      from torch import nn
+
+      from transport_ai import vision
+
+      # --- Rebuilt here so this cell runs on its own -------------------
+      torch.manual_seed(0)
+      images, labels = vision.make_scene_dataset(n_per_class=300, jitter=True)
+      x_train, y_train, x_test, y_test = vision.train_test_split_images(images, labels)
+      X_train = torch.tensor(x_train).unsqueeze(1)
+      y_train_t = torch.tensor(y_train)
+      X_test = torch.tensor(x_test).unsqueeze(1)
+      y_test_t = torch.tensor(y_test)
+
+      model = nn.Sequential(
+          nn.Conv2d(1, 16, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+          nn.Conv2d(16, 32, 3, padding=1), nn.ReLU(), nn.MaxPool2d(2),
+          nn.Conv2d(32, 32, 3, padding=1), nn.ReLU(),
+          nn.AdaptiveMaxPool2d(1), nn.Flatten(), nn.Linear(32, 4),
+      )
+      loss_function = nn.CrossEntropyLoss()
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.001)
+      for _ in range(40):
+          model.train()
+          order = torch.randperm(len(X_train))
+          for start in range(0, len(X_train), 64):
+              batch = order[start:start + 64]
+              optimiser.zero_grad()
+              loss_function(model(X_train[batch]), y_train_t[batch]).backward()
+              optimiser.step()
+      # -----------------------------------------------------------------
+
+      model.eval()
+
+      # --- 1. Which mistakes does it make? ---
+      with torch.no_grad():
+          predicted = model(X_test).argmax(dim=1).numpy()
+
+      n_classes = len(vision.CLASS_NAMES)
+      confusion = np.zeros((n_classes, n_classes), dtype=int)
+      for true_class, predicted_class in zip(y_test, predicted):
+          confusion[true_class, predicted_class] += 1
+
+      print("rows = what it was, columns = what the model said")
+      print("        " + "  ".join(f"{name[:6]:>6}" for name in vision.CLASS_NAMES))
+      for index, name in enumerate(vision.CLASS_NAMES):
+          counts = "  ".join(f"{value:>6}" for value in confusion[index])
+          print(f"{name[:7]:>7} {counts}")
+
+      # --- 2. How does it cope with worse conditions? ---
+      robustness = {}
+      for difficulty in [0.6, 1.0, 1.5, 2.0, 3.0]:
+          harder_images, harder_labels = vision.make_scene_dataset(
+              n_per_class=120, jitter=True, difficulty=difficulty, seed=99)
+          with torch.no_grad():
+              guesses = model(torch.tensor(harder_images).unsqueeze(1)).argmax(dim=1)
+          accuracy = (guesses == torch.tensor(harder_labels)).float().mean().item()
+          robustness[difficulty] = accuracy
+
+      print()
+      for difficulty, accuracy in robustness.items():
+          bar = "#" * int(accuracy * 40)
+          print(f"difficulty {difficulty:>4}  {accuracy:.3f}  {bar}")
+    walkthrough: |
+      ### The confusion table
+
+      Almost every mistake is **circle confused with octagon**. Triangles and
+      squares are nearly always right.
+
+      That is not a bug. At this size, with noise, a circle and an octagon
+      genuinely look alike — a person would struggle too. The useful thing is
+      that the table *told you*, and an accuracy figure never would.
+
+      This matters enormously in road safety. In real sign recognition, the
+      octagon is **stop**. Confusing it with a circular speed limit sign is
+      not an ordinary error; it is the specific error that causes a vehicle
+      to drive through a junction. A model at 95% accuracy whose 5% of
+      mistakes are all "stop sign read as speed limit" is far more dangerous
+      than one at 90% whose mistakes are spread evenly.
+
+      **Always look at which errors, not just how many.**
+
+      ### The robustness curve
+
+      Accuracy was trained at difficulty 0.6. As conditions get worse it
+      falls steeply, and by difficulty 3.0 it is close to guessing.
+
+      Difficulty here means noise, shifted position and changed brightness —
+      a crude stand-in for rain, fog, dusk, glare and a dirty camera. The
+      shape of the curve is the honest one: **models do well on data that
+      resembles their training data, and degrade quickly away from it.**
+
+      Nothing in the model warns you about this. It reports a confident
+      answer at difficulty 3.0 exactly as it does at 0.6. Confidence and
+      correctness are different things, and models are not built to tell you
+      which one you are getting.
+
+      ### What you would say about putting this in a vehicle
+
+      Something like:
+
+      > It is 89% accurate under conditions like those it was trained on, and
+      > falls to near chance in poor conditions. Its errors are concentrated
+      > on the circle-octagon pair, which in real signs means confusing stop
+      > with a speed limit. It must not be relied on alone, it needs testing
+      > in the conditions it will actually face, and it needs a way of saying
+      > "I do not know".
+
+      That paragraph is a better outcome from this tutorial than a high
+      accuracy number. It is the difference between someone who can train a
+      model and someone who can be trusted with one.
+
+      ### Where this leads
+
+      Real safety systems deal with this with redundancy (several sensors
+      that fail differently), with calibrated confidence so a model can
+      decline to answer, with testing in the hard conditions rather than the
+      average ones, and with human oversight. If you want to go further after
+      this module, that — not bigger models — is where the interesting work
+      is.
+    check: |
+      import sys, numpy as np
+      sys.path.insert(0, "src")
+      assert confusion.shape == (4, 4)
+      assert confusion.sum() == len(y_test)
+      # Most predictions must be correct, so the diagonal should dominate.
+      assert np.trace(confusion) > confusion.sum() * 0.7
+      assert set(robustness) == {0.6, 1.0, 1.5, 2.0, 3.0}
+      # The honest finding: harder conditions mean worse accuracy.
+      assert robustness[0.6] > robustness[3.0] + 0.2
+    discussion: |
+      Your model declines gracefully as conditions get worse — but it never
+      says so. What would you add to it so that a vehicle using it could tell
+      the difference between "this is a stop sign" and "I cannot see"?
+
+  - id: t3-14-same-model-in-keras
+    title: The same model, in TensorFlow
+    session: tutorial-3
+    notebook: 07_vision_and_frameworks.ipynb
+    skills: [tensorflow, keras, frameworks]
+    difficulty: 2
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      PyTorch is not the only framework. A great deal of published code,
+      especially from before about 2020, is written in TensorFlow and Keras.
+      You need to be able to read it.
+
+      Write the bus delay model from the last notebook again, this time with
+      Keras: one hidden layer of 32 units with ReLU, one output.
+
+      Then write down, in a comment, the three biggest differences you notice.
+
+      **If TensorFlow is not installed, read the answer instead.** It is not
+      worth a large download for one exercise, and the point here is
+      recognising the shapes of the code, not running it.
+    rubric:
+      - Builds the same architecture, 10 inputs to 32 hidden to 1 output
+      - Uses compile with an optimiser and a loss
+      - Uses fit rather than a hand-written loop
+      - Names at least three real differences from the PyTorch version
+    starter: |
+      # Only if TensorFlow is installed:
+      #   pip install -r requirements-deep.txt
+
+      try:
+          import tensorflow as tf
+          from tensorflow import keras
+          print("TensorFlow", tf.__version__)
+      except ImportError:
+          print("TensorFlow is not installed — read the answer instead.")
+
+      # Your turn.
+    hints:
+      - "`keras.Sequential([...])` is the direct equivalent of `nn.Sequential`. The layer is `keras.layers.Dense(units, activation=\"relu\")`."
+      - "Keras puts the activation inside the layer rather than as a separate step, and works out the input size for you from the first batch it sees."
+      - "After building it you call `model.compile(optimizer=..., loss=\"mse\")` and then `model.fit(X, y, epochs=..., verbose=0)`. There is no visible training loop at all."
+    solution: |
+      import numpy as np
+
+      from transport_ai import data
+
+      features = data.bus_delay_features()
+      X = features.drop(columns=["delay_minutes"]).values.astype("float32")
+      y = features["delay_minutes"].values.astype("float32")
+      X = (X - X.mean(axis=0)) / (X.std(axis=0) + 1e-8)
+
+      try:
+          from tensorflow import keras
+
+          model = keras.Sequential([
+              keras.layers.Input(shape=(X.shape[1],)),
+              keras.layers.Dense(32, activation="relu"),
+              keras.layers.Dense(1),
+          ])
+
+          model.compile(optimizer=keras.optimizers.Adam(learning_rate=0.01),
+                        loss="mse",
+                        metrics=["mae"])
+
+          history = model.fit(X, y, epochs=60, batch_size=256,
+                              validation_split=0.2, verbose=0)
+
+          print(model.summary())
+          print(f"final validation MAE: "
+                f"{history.history['val_mae'][-1]:.3f} minutes")
+
+      except ImportError:
+          print("TensorFlow is not installed. The code above is what you would run.")
+
+      # The three biggest differences:
+      #
+      # 1. No training loop. Keras `fit` hides the predict / loss / backward /
+      #    step / clear cycle entirely. In PyTorch you write those five lines
+      #    yourself every time.
+      #
+      # 2. The activation lives inside the layer. Keras writes
+      #    Dense(32, activation="relu"); PyTorch writes Linear(10, 32) then a
+      #    separate ReLU(). Keras is shorter; PyTorch makes the order of
+      #    operations visible.
+      #
+      # 3. Shapes are worked out for you. Keras infers the input size of each
+      #    layer from the one before it. PyTorch makes you state both numbers,
+      #    which is more typing and catches shape mistakes immediately.
+    walkthrough: |
+      Both frameworks do exactly the same thing. They disagree about how much
+      to hide.
+
+      | | PyTorch | Keras |
+      |---|---|---|
+      | Training loop | you write it | `fit()` |
+      | Activation | its own layer | argument to the layer |
+      | Shapes | you state them | worked out for you |
+      | Debugging | step through it | look at callbacks and history |
+      | Feels like | Python | a configuration |
+
+      ### Which should you use?
+
+      For learning, PyTorch, which is why this course uses it. When the loop
+      is visible you can see what goes wrong, and "the loss is nan" sends you
+      to a line you wrote rather than inside a library.
+
+      For a standard model trained quickly, Keras is genuinely less work.
+      `fit` includes batching, shuffling, a validation split, progress
+      reporting and early stopping, all of which you would otherwise write.
+
+      In 2026, most new research is in PyTorch and a lot of production
+      systems, particularly on mobile and embedded devices, still run
+      TensorFlow. Being able to read both is worth more than preferring
+      either.
+
+      ### Reading Keras code when you think in PyTorch
+
+      - `Dense` is `Linear`
+      - `Conv2D` is `Conv2d`, but channels come **last**: Keras uses
+        `(batch, height, width, channels)` where PyTorch uses
+        `(batch, channels, height, width)`. This catches everybody out when
+        converting code between them.
+      - `compile(loss=...)` is choosing your loss function and optimiser
+      - `fit(epochs=...)` is the whole training loop
+      - `evaluate` is your no-grad test pass
+      - `predict` is `model(x)` inside `torch.no_grad()`
+
+      That mapping covers most code you will meet.

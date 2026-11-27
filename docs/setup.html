@@ -1,0 +1,132 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Setup — Computing with AI</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <h1>Setting up</h1>
+  <p class="lede">
+    You need a GitHub account and a web browser. Nothing is installed on your
+    own computer, and it works the same on Windows, macOS and Linux.
+  </p>
+
+  <h2>Open your Codespace</h2>
+  <ol>
+    <li>Sign in to GitHub.</li>
+    <li>Go to the course repository.</li>
+    <li>Press the green <strong>Code</strong> button, choose
+        <strong>Codespaces</strong>, then
+        <strong>Create codespace on main</strong>.</li>
+    <li>Wait. The first time takes three or four minutes while it installs
+        Python, pandas and PyTorch. You can watch the log.</li>
+    <li>When it finishes, open
+        <code>notebooks/00_start_here.ipynb</code>.</li>
+  </ol>
+
+  <div class="note">
+    <strong>A Codespace is yours and it is a copy.</strong>
+    Delete something important, install something that breaks everything —
+    it does not matter. Throw it away and make a new one. Nothing you do
+    affects anybody else, so experiment freely.
+  </div>
+
+  <h2>Check it worked</h2>
+  <p>In the terminal:</p>
+  <pre><code>python tools/doctor.py</code></pre>
+  <p>
+    That checks your Python version, the packages, the data files and the
+    exercise bank, and tells you exactly what to do about anything missing.
+  </p>
+
+  <h2>If something is wrong</h2>
+
+  <h3>&ldquo;No module named transport_ai&rdquo;</h3>
+  <pre><code>pip install -e .</code></pre>
+  <p>Then restart the notebook kernel: <strong>Kernel &rarr; Restart</strong>.</p>
+
+  <h3>&ldquo;bus_punctuality.csv is missing&rdquo;</h3>
+  <pre><code>python tools/make_data.py</code></pre>
+  <p>
+    That rebuilds the invented Chengdu data from a fixed seed. It takes a
+    second and gives everybody identical numbers.
+  </p>
+
+  <h3>A notebook behaves oddly</h3>
+  <p>
+    <strong>Kernel &rarr; Restart and Run All.</strong> Most strange notebook
+    behaviour is a variable left over from a cell you have since changed or
+    deleted. If a notebook only works when you run the cells in a particular
+    order, it does not really work, and it is better to find that out now.
+  </p>
+
+  <h3>Everything is slow</h3>
+  <p>
+    Codespaces stop when you are not using them and take a moment to wake up.
+    If it stays slow, close the tab and reopen the Codespace.
+  </p>
+
+  <h2>Running it on your own machine</h2>
+  <p>
+    You do not need to, but it works. You need Python 3.11 or newer.
+  </p>
+  <pre><code>git clone &lt;the repository&gt;
+cd swjtu_computing_ai
+python -m venv .venv
+source .venv/bin/activate      # Windows: .venv\Scripts\activate
+pip install -r requirements.txt
+pip install -e .
+python tools/make_data.py
+jupyter lab</code></pre>
+
+  <div class="note">
+    <strong>Slow downloads in China?</strong>
+    PyPI can be slow from the mainland. A mirror usually fixes it:
+    <pre style="margin:0.6rem 0 0"><code>pip install -r requirements.txt -i https://pypi.tuna.tsinghua.edu.cn/simple</code></pre>
+  </div>
+
+  <h2>Optional extras</h2>
+  <table>
+    <thead><tr><th>What</th><th>Command</th><th>Needed for</th></tr></thead>
+    <tbody>
+      <tr>
+        <td>TensorFlow</td>
+        <td><code>pip install -r requirements-deep.txt</code></td>
+        <td>One section of Tutorial 3. The notebook works without it.</td>
+      </tr>
+      <tr>
+        <td>geopandas</td>
+        <td><code>pip install -r requirements-geo.txt</code></td>
+        <td>Nothing in the taught sessions. Useful if your project does
+            spatial analysis.</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h2>About this website</h2>
+  <p>
+    Everything here works with no setup at all. Exercises marked
+    <strong>runs here</strong> can be written and run in the browser, using
+    Pyodide — Python compiled to run in a web page.
+  </p>
+  <p>
+    That download comes from a content delivery network, and some networks in
+    China cannot reach it reliably. If the Run button says Python could not
+    start, nothing is broken and it is not something you did. The task, the
+    hints and the answer are all still on the page; use the Codespace to run
+    code.
+  </p>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>

@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why convolutions exist — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .bars { display:grid; gap:0.6rem; margin-top:0.8rem; }
+  .bar-row { display:grid; grid-template-columns:9rem 1fr 3.5rem; gap:0.6rem;
+             align-items:center; font-size:0.85rem; }
+  .bar { height:16px; border-radius:3px; background:var(--panel-edge);
+         overflow:hidden; }
+  .bar span { display:block; height:100%; transition:width .15s ease; }
+  .bar.flat span { background:var(--brand); }
+  .bar.conv span { background:var(--good); }
+  .score { font-family:var(--mono); text-align:right; }
+  .hintline { font-size:0.85rem; color:var(--ink-faint); margin-top:0.5rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Why convolutions exist</h1>
+  <p class="lede">
+    A model that reads raw pixels learns &ldquo;if <em>this</em> pixel is
+    bright, it is probably a circle&rdquo;. That works beautifully until the
+    sign moves. Drag the sign below and watch one model fall apart while the
+    other does not.
+  </p>
+
+  <div class="widget">
+    <h3>Move the sign</h3>
+
+    <div class="controls">
+      <div class="control">
+        <label for="px">Left and right</label>
+        <input type="range" id="px" min="0" max="8" value="4">
+      </div>
+      <div class="control">
+        <label for="py">Up and down</label>
+        <input type="range" id="py" min="0" max="8" value="4">
+      </div>
+      <button id="centre">Back to the middle</button>
+    </div>
+
+    <svg class="chart" id="chart" viewBox="0 0 640 250"
+         role="img" aria-label="A shape in a grid, with a fixed template and a sliding filter"></svg>
+
+    <div class="bars">
+      <div class="bar-row">
+        <span>Flat model</span>
+        <span class="bar flat"><span id="flat-bar" style="width:0"></span></span>
+        <span class="score" id="flat-score">—</span>
+      </div>
+      <div class="bar-row">
+        <span>Convolution</span>
+        <span class="bar conv"><span id="conv-bar" style="width:0"></span></span>
+        <span class="score" id="conv-score">—</span>
+      </div>
+    </div>
+
+    <p class="hintline" id="story"></p>
+  </div>
+
+  <h2>What the two models are doing</h2>
+
+  <h3>The flat model: one weight per pixel</h3>
+  <p>
+    It learned a template during training, fixed in the middle of the frame —
+    the grey outline on the left. Its score is how well the picture matches
+    that <em>exact</em> position.
+  </p>
+  <p>
+    Move the sign two squares and the overlap collapses. The model has no way
+    to know that a circle in the corner is the same thing as a circle in the
+    middle. As far as it is concerned, they share no pixels at all.
+  </p>
+  <p>
+    To cope, it would have to learn each shape separately for every position
+    it could appear in — and it never has enough examples to do that.
+  </p>
+
+  <h3>The convolution: one small filter, used everywhere</h3>
+  <p>
+    It learned a small filter and slides it across the whole picture, taking
+    the best match it finds anywhere. The orange square shows where the best
+    match currently is.
+  </p>
+  <p>
+    Move the sign and the filter simply finds it somewhere else. The score
+    barely changes. That property is called <strong>translation
+    invariance</strong>, and it is the whole reason convolutional networks
+    took over image work.
+  </p>
+
+  <div class="note">
+    <strong>It is not that they are bigger.</strong>
+    In Tutorial 3 the convolutional network gets 89% where the flat model
+    gets 50%, with a comparable number of parameters. The architecture
+    matches something true about images: <em>a thing is the same thing
+    wherever it appears</em>.
+  </div>
+
+  <h2>The layer that throws position away</h2>
+  <p>
+    In the network you build, the line that does this is:
+  </p>
+  <pre><code>nn.AdaptiveMaxPool2d(1)</code></pre>
+  <p>
+    It reduces whatever is left to a single number per filter: <em>was this
+    pattern found anywhere at all?</em> After it, position is gone entirely.
+  </p>
+  <p>
+    Swap it for a <code>Flatten()</code> and a large <code>Linear</code> and
+    you get ten times the parameters and worse accuracy, because the model
+    starts caring about position again. Worth trying once, to watch it
+    happen.
+  </p>
+
+  <div class="note">
+    <strong>Then run the real experiment.</strong>
+    <a href="../exercise.html?id=t3-11-why-convolutions-exist">Why
+    convolutions exist</a> measures this properly, on 1,200 generated
+    pictures.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const SIZE = 12;        // grid is 12 x 12
+const SHAPE = 4;        // the sign is 4 x 4
+
+/* A simple ring, which is close enough to a sign for the point being made. */
+const SIGN = [
+  [0, 1, 1, 0],
+  [1, 0, 0, 1],
+  [1, 0, 0, 1],
+  [0, 1, 1, 0],
+];
+
+function blank() {
+  return Array.from({ length: SIZE }, () => Array(SIZE).fill(0));
+}
+
+function place(top, left) {
+  const grid = blank();
+  for (let r = 0; r < SHAPE; r += 1) {
+    for (let c = 0; c < SHAPE; c += 1) {
+      grid[top + r][left + c] = SIGN[r][c];
+    }
+  }
+  return grid;
+}
+
+const CENTRE = Math.floor((SIZE - SHAPE) / 2);
+
+/* The flat model's learned template: the sign, fixed where it saw it most. */
+const TEMPLATE = place(CENTRE, CENTRE);
+
+function flatScore(grid) {
+  let hit = 0;
+  let total = 0;
+  for (let r = 0; r < SIZE; r += 1) {
+    for (let c = 0; c < SIZE; c += 1) {
+      if (TEMPLATE[r][c]) { total += 1; if (grid[r][c]) hit += 1; }
+    }
+  }
+  return total ? hit / total : 0;
+}
+
+function convScore(grid) {
+  // Slide the 4x4 filter everywhere and keep the best match.
+  let best = 0;
+  let bestAt = [0, 0];
+  for (let top = 0; top <= SIZE - SHAPE; top += 1) {
+    for (let left = 0; left <= SIZE - SHAPE; left += 1) {
+      let hit = 0;
+      let total = 0;
+      for (let r = 0; r < SHAPE; r += 1) {
+        for (let c = 0; c < SHAPE; c += 1) {
+          if (SIGN[r][c]) { total += 1; if (grid[top + r][left + c]) hit += 1; }
+        }
+      }
+      const score = total ? hit / total : 0;
+      if (score > best) { best = score; bestAt = [top, left]; }
+    }
+  }
+  return { best, bestAt };
+}
+
+const chart = document.getElementById("chart");
+const px = document.getElementById("px");
+const py = document.getElementById("py");
+
+function draw() {
+  const left = Number(px.value);
+  const top = Number(py.value);
+  const grid = place(top, left);
+
+  const flat = flatScore(grid);
+  const conv = convScore(grid);
+
+  const cell = 17;
+  const gap = 2;
+  const originX = 40;
+  const originY = 30;
+
+  const squares = [];
+  for (let r = 0; r < SIZE; r += 1) {
+    for (let c = 0; c < SIZE; c += 1) {
+      const x = originX + c * (cell + gap);
+      const y = originY + r * (cell + gap);
+      const on = grid[r][c];
+      const template = TEMPLATE[r][c];
+      squares.push(`<rect x="${x}" y="${y}" width="${cell}" height="${cell}"
+        rx="2" fill="${on ? "var(--ink)" : "var(--page)"}"
+        stroke="${template ? "var(--ink-faint)" : "var(--panel-edge)"}"
+        stroke-width="${template ? 1.6 : 1}"
+        stroke-dasharray="${template && !on ? "2 2" : ""}"></rect>`);
+    }
+  }
+
+  // The window the convolution is looking through, where it found the best match.
+  const [bt, bl] = conv.bestAt;
+  const windowBox = `<rect
+    x="${originX + bl * (cell + gap) - 2}"
+    y="${originY + bt * (cell + gap) - 2}"
+    width="${SHAPE * (cell + gap) + 2}" height="${SHAPE * (cell + gap) + 2}"
+    rx="3" fill="none" stroke="var(--good)" stroke-width="2.4"></rect>`;
+
+  const legendX = originX + SIZE * (cell + gap) + 30;
+
+  chart.innerHTML = `
+    ${squares.join("")}
+    ${windowBox}
+    <text x="${originX}" y="${originY - 10}" font-size="11"
+          fill="var(--ink-faint)">the picture the model sees</text>
+
+    <rect x="${legendX}" y="40" width="12" height="12" rx="2"
+          fill="var(--ink)"></rect>
+    <text x="${legendX + 20}" y="50" font-size="11" fill="var(--ink-soft)">the sign</text>
+
+    <rect x="${legendX}" y="64" width="12" height="12" rx="2" fill="none"
+          stroke="var(--ink-faint)" stroke-width="1.6" stroke-dasharray="2 2"></rect>
+    <text x="${legendX + 20}" y="74" font-size="11" fill="var(--ink-soft)">
+      where the flat model expects it</text>
+
+    <rect x="${legendX}" y="88" width="12" height="12" rx="2" fill="none"
+          stroke="var(--good)" stroke-width="2.4"></rect>
+    <text x="${legendX + 20}" y="98" font-size="11" fill="var(--ink-soft)">
+      where the filter found it</text>`;
+
+  document.getElementById("flat-bar").style.width = `${flat * 100}%`;
+  document.getElementById("conv-bar").style.width = `${conv.best * 100}%`;
+  document.getElementById("flat-score").textContent = flat.toFixed(2);
+  document.getElementById("conv-score").textContent = conv.best.toFixed(2);
+
+  const offset = Math.abs(top - CENTRE) + Math.abs(left - CENTRE);
+  const story = offset === 0
+    ? "In the middle, both models do perfectly. This is the only position the flat model was ever good at."
+    : flat === 0
+      ? "The flat model now scores zero — the sign does not touch a single pixel it was watching. The filter found it immediately, because it looks everywhere."
+      : "Move it further. The flat model's score is already falling; the filter's has not moved at all.";
+  document.getElementById("story").textContent = story;
+}
+
+px.addEventListener("input", draw);
+py.addEventListener("input", draw);
+document.getElementById("centre").addEventListener("click", () => {
+  px.value = CENTRE; py.value = CENTRE; draw();
+});
+draw();
+</script>
+</body>
+</html>

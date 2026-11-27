@@ -1,0 +1,608 @@
+# Tutorial 1, second half: debugging, testing, and putting code in a module.
+
+exercises:
+
+  - id: t1-11-read-the-traceback
+    title: Read the error and fix it
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [debugging, errors, types]
+    difficulty: 1
+    time_minutes: 6
+    runtime: browser
+    brief: |
+      This code is supposed to add up the delays and print the total. It
+      crashes.
+
+      Run it, read the error, and fix it. Change as little as possible.
+    starter: |
+      delays = ["1.5", "3.2", "0.8", "7.4"]
+
+      total = 0
+      for delay in delays:
+          total = total + delay
+
+      print("Total delay:", total)
+    hints:
+      - Look at the square brackets on the first line. Each delay has quote marks around it. What type is a value with quote marks around it?
+      - "The error says `can only concatenate str`. Python is joining text, not adding numbers, because the list holds text. You need to convert each one before you add it."
+      - "`float(delay)` turns the text into a number. Put that conversion in the line that does the adding."
+    solution: |
+      delays = ["1.5", "3.2", "0.8", "7.4"]
+
+      total = 0
+      for delay in delays:
+          total = total + float(delay)
+
+      print("Total delay:", total)
+    walkthrough: |
+      The total is **12.9**.
+
+      The error was:
+
+      ```
+      TypeError: unsupported operand type(s) for +: 'int' and 'str'
+      ```
+
+      Three pieces of information in one line. `TypeError` means the types
+      were wrong. `+` tells you which operation failed. `'int' and 'str'`
+      tells you what it got: a number on one side, text on the other.
+
+      That is enough to find the bug without looking anywhere else, and this
+      is the point of the exercise. The error named the line, the operation,
+      and the two types involved. Most error messages are that specific, and
+      most people skim them anyway.
+
+      **A better fix.** Converting inside the loop works, but it does the
+      conversion every time round. Converting once, as the data comes in, is
+      cleaner:
+
+      ```python
+      delays = [float(d) for d in ["1.5", "3.2", "0.8", "7.4"]]
+      ```
+
+      Fix problems at the edge of your program, where data arrives, rather
+      than in the middle where it is used. Then the middle can assume the
+      data is already the right type.
+    check: |
+      assert abs(total - 12.9) < 1e-9
+      assert isinstance(total, float)
+
+  - id: t1-12-find-the-logic-bug
+    title: The code runs, but the answer is wrong
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [debugging, loops, logic]
+    difficulty: 2
+    time_minutes: 10
+    runtime: browser
+    brief: |
+      This function is supposed to return the percentage of buses that were
+      on time — not more than 1 minute early, not more than 5 minutes late.
+
+      It does not crash. It gives the wrong answer.
+
+      There are eight delays below, and by hand you can see that six of them
+      are on time, so the answer should be 75.0. The function says something
+      else.
+
+      Find the bug and fix it.
+    starter: |
+      def on_time_percentage(delays):
+          on_time = 0
+          for delay in delays:
+              if delay >= -1:
+                  if delay <= 5:
+                      on_time += 1
+              return on_time / len(delays) * 100
+
+
+      print(on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]))
+    hints:
+      - The logic inside the `if` statements is correct. Look at the indentation instead — which lines belong to which block?
+      - "The `return` is indented to sit inside the `for` loop. That means it runs at the end of the very first turn of the loop, before the other seven delays have been looked at."
+      - "Move the `return` line left, so that it lines up with the `for` rather than with the code inside it. In Python, how far a line is indented decides what it belongs to."
+    solution: |
+      def on_time_percentage(delays):
+          on_time = 0
+          for delay in delays:
+              if delay >= -1:
+                  if delay <= 5:
+                      on_time += 1
+          return on_time / len(delays) * 100
+
+
+      print(on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]))
+    walkthrough: |
+      The only change is the indentation of `return`. Now it gives **75.0**.
+
+      Before the fix it returned 12.5, because the loop stopped after the
+      first delay: one bus on time, out of eight, is 12.5%.
+
+      This bug is worth more of your attention than the last one, because
+      **nothing went wrong**. No error, no warning, no red text. A number
+      came out, and it was plausible. If you had not worked out the answer by
+      hand first, you would have believed it.
+
+      That is the difference between the two kinds of bug:
+
+      * A **crash** tells you where it is. Annoying, but honest.
+      * A **wrong answer** tells you nothing. It goes into a report, and
+        someone makes a decision with it.
+
+      The only defence against the second kind is to know what the answer
+      should be before you run the code. That is exactly what a test is, and
+      it is why the next section exists.
+
+      **How to find this yourself.** Put a `print` inside the loop:
+
+      ```python
+      for delay in delays:
+          print("checking", delay, "running total", on_time)
+      ```
+
+      One line of output instead of eight tells you immediately that the loop
+      is not finishing.
+    check: |
+      assert on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]) == 75.0
+      assert on_time_percentage([0.0, 0.0, 0.0, 0.0]) == 100.0
+      assert on_time_percentage([99.0, 99.0]) == 0.0
+
+  - id: t1-13-break-it-with-an-empty-list
+    title: Find the bug nobody thought about
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [testing, edge-cases, errors]
+    difficulty: 2
+    time_minutes: 10
+    runtime: browser
+    brief: |
+      Here is the working `on_time_percentage` from the last exercise.
+
+      Call it with an empty list, `[]`. It crashes.
+
+      This is not a silly case. It happens the first time you group by route
+      and one route had no buses that day.
+
+      Decide what it *should* do, then make it do that. There is more than
+      one defensible answer — the walkthrough explains why we chose ours.
+    starter: |
+      def on_time_percentage(delays):
+          on_time = 0
+          for delay in delays:
+              if -1 <= delay <= 5:
+                  on_time += 1
+          return on_time / len(delays) * 100
+
+
+      print(on_time_percentage([]))   # this line crashes
+    hints:
+      - "`len([])` is 0, and dividing by zero is not allowed. So you need to deal with the empty list before you get to the division."
+      - Add a check at the very top of the function, before the loop, that spots an empty list and returns straight away.
+      - "The question is what to return. Not 0 — that would mean 'no buses were on time', which is a claim about buses that did not run. Python has a value for 'no answer': `float(\"nan\")`, which means not a number."
+    solution: |
+      def on_time_percentage(delays):
+          """Return the percentage of arrivals inside the on-time window.
+
+          Returns nan when there are no arrivals, because punctuality is
+          undefined rather than zero.
+          """
+          if len(delays) == 0:
+              return float("nan")
+
+          on_time = 0
+          for delay in delays:
+              if -1 <= delay <= 5:
+                  on_time += 1
+          return on_time / len(delays) * 100
+
+
+      import math
+      print(math.isnan(on_time_percentage([])))
+    walkthrough: |
+      The crash was `ZeroDivisionError: division by zero`.
+
+      The interesting part is not the fix. It is the decision.
+
+      **Why not return 0?** Because 0% means "every bus missed the window".
+      No buses ran. Those are completely different statements, and if that 0
+      ends up in a chart of punctuality by route, the route with no service
+      looks like the worst performing route in the city.
+
+      **Why not crash?** Crashing is honest, but it stops a whole analysis
+      because one group was empty. For a person running this at five o'clock
+      on a Friday, that is unhelpful.
+
+      **Why `nan`?** It means "not a number", and it is what pandas and numpy
+      already use for a missing value. It spreads correctly: anything you
+      calculate from it is also `nan`, so the missing-ness does not quietly
+      vanish. Charts leave a gap rather than drawing a zero. And
+      `math.isnan(x)` lets anyone check.
+
+      One warning: `nan` is never equal to anything, including itself.
+      `float("nan") == float("nan")` is `False`. So you test for it with
+      `math.isnan(x)`, never with `==`.
+
+      **The real lesson.** You did not find this bug by reading the code. You
+      found it by asking "what is the most awkward thing I could pass in?"
+      That question — asked on purpose, every time — is most of what testing
+      is.
+    check: |
+      import math
+      assert math.isnan(on_time_percentage([]))
+      assert on_time_percentage([0.0]) == 100.0
+      assert on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]) == 75.0
+    discussion: |
+      Suppose your manager asks for a single punctuality figure for the whole
+      network, and three routes have no data at all. What do you report, and
+      what do you say alongside the number?
+
+  - id: t1-14-write-your-first-test
+    title: Write a test that would have caught it
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [testing, pytest, assertions]
+    difficulty: 2
+    time_minutes: 12
+    runtime: browser
+    brief: |
+      Write four tests for `on_time_percentage`.
+
+      Write each one as a small function whose name starts with `test_`, with
+      an `assert` inside it. Work out every expected answer **by hand**,
+      before you run anything.
+
+      Cover these four cases:
+
+      1. all buses on time
+      2. no buses on time
+      3. a bus exactly 5 minutes late — our rule says that counts as on time
+      4. an empty list
+
+      Then call all four at the bottom so you can see them pass.
+    starter: |
+      import math
+
+
+      def on_time_percentage(delays):
+          if len(delays) == 0:
+              return float("nan")
+          on_time = 0
+          for delay in delays:
+              if -1 <= delay <= 5:
+                  on_time += 1
+          return on_time / len(delays) * 100
+
+
+      def test_all_on_time():
+          ...
+
+
+      # Your other three tests here
+    hints:
+      - "A test is three steps: build an input where you know the answer, call the function, and `assert` that you got it. For example `assert on_time_percentage([0.0, 1.0]) == 100.0`."
+      - "For the empty list you cannot use `==`, because nan is not equal to anything, including itself. Use `assert math.isnan(on_time_percentage([]))`."
+      - "The boundary test is the valuable one. `assert on_time_percentage([5.0]) == 100.0` checks that exactly 5 minutes still counts as on time. Add `assert on_time_percentage([5.1]) == 0.0` next to it and you have pinned the boundary from both sides."
+    solution: |
+      import math
+
+
+      def on_time_percentage(delays):
+          if len(delays) == 0:
+              return float("nan")
+          on_time = 0
+          for delay in delays:
+              if -1 <= delay <= 5:
+                  on_time += 1
+          return on_time / len(delays) * 100
+
+
+      def test_all_on_time():
+          assert on_time_percentage([0.0, 1.0, 2.0]) == 100.0
+
+
+      def test_none_on_time():
+          assert on_time_percentage([30.0, 45.0]) == 0.0
+
+
+      def test_exactly_five_minutes_late_counts_as_on_time():
+          assert on_time_percentage([5.0]) == 100.0
+          assert on_time_percentage([5.1]) == 0.0
+
+
+      def test_empty_list_is_not_a_number():
+          assert math.isnan(on_time_percentage([]))
+
+
+      test_all_on_time()
+      test_none_on_time()
+      test_exactly_five_minutes_late_counts_as_on_time()
+      test_empty_list_is_not_a_number()
+      print("All four passed.")
+    walkthrough: |
+      Four tests, each checking one thing, each named so that a failure tells
+      you what broke without you reading the code.
+
+      **The naming matters more than it looks.** When
+      `test_exactly_five_minutes_late_counts_as_on_time` fails, you know the
+      boundary rule has changed. If it were called `test_2`, you would have
+      to go and read it.
+
+      **One assert per idea.** A test with eight asserts stops at the first
+      failure and hides the rest.
+
+      **The third test is the one that earns its keep.** Boundaries are where
+      bugs live, because that is where somebody had to choose between `<` and
+      `<=`. Testing 5.0 and 5.1 together pins the rule from both sides: one
+      says "this is inside", the other says "this is outside". Change the
+      code to `< 5` and the test fails immediately and tells you why.
+
+      **Where this goes for real.** You would put these in a file called
+      `tests/test_metrics.py` and run `pytest` in the terminal, which finds
+      every `test_` function and runs it for you. Open `tests/test_metrics.py`
+      in this repository — it is the same idea, written out properly, and it
+      is meant to be read.
+
+      **The honest warning.** A test is only worth having if you worked out
+      the answer yourself. If you run the function and paste its output into
+      the assert, you have not tested anything. You have written down what
+      the code does today, bugs included, and locked them in.
+    check: |
+      import math
+      assert test_all_on_time() is None
+      assert test_none_on_time() is None
+      assert test_exactly_five_minutes_late_counts_as_on_time() is None
+      assert test_empty_list_is_not_a_number() is None
+
+      # A test that passes is not proof of anything on its own. A good test
+      # must also FAIL when the code is wrong. So we break the function on
+      # purpose and check that the boundary test notices.
+      def broken(delays):
+          """Same function, but with < 5 instead of <= 5."""
+          if len(delays) == 0:
+              return float("nan")
+          return sum(1 for d in delays if -1 <= d < 5) / len(delays) * 100
+
+      original = on_time_percentage
+      try:
+          on_time_percentage = broken
+          caught = False
+          try:
+              test_exactly_five_minutes_late_counts_as_on_time()
+          except AssertionError:
+              caught = True
+          assert caught, (
+              "your boundary test passes even when the rule is wrong, "
+              "so it is not testing the boundary"
+          )
+      finally:
+          on_time_percentage = original
+
+  - id: t1-15-test-a-cleaning-function
+    title: Test the cleaner on data you built yourself
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [testing, pandas, data-cleaning]
+    difficulty: 3
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      `transport_ai.clean.replace_sentinels` turns the old "no reading" code
+      of `-1` into a proper missing value.
+
+      Write three tests for it. Build your own tiny DataFrame — three or four
+      rows is plenty — so you know exactly what should happen.
+
+      Check these three things:
+
+      1. a `-1` becomes a missing value
+      2. a real reading is left alone
+      3. the DataFrame you passed in is **not** changed
+
+      The third one matters most, and the walkthrough explains why.
+    starter: |
+      import numpy as np
+      import pandas as pd
+
+      from transport_ai import clean
+
+
+      def tiny_frame():
+          """Three readings: one good, one sentinel, one good."""
+          return pd.DataFrame({
+              "sensor_id": ["S01", "S01", "S01"],
+              "speed_kph": [45.0, -1.0, 55.0],
+          })
+
+
+      def test_sentinel_becomes_missing():
+          ...
+    hints:
+      - "Call `clean.replace_sentinels(tiny_frame())` and look at the result with `.loc[1, \"speed_kph\"]`. To check something is missing, use `np.isnan(...)` — you cannot use `== np.nan`."
+      - "For the third test, make a frame, keep a reference to it, call the function, and then check the *original* still has -1 in it. The function should have returned a new frame rather than editing yours."
+      - "The third test looks like this: `original = tiny_frame()`, then `clean.replace_sentinels(original)` with the result thrown away, then `assert original.loc[1, \"speed_kph\"] == -1.0`."
+    solution: |
+      import numpy as np
+      import pandas as pd
+
+      from transport_ai import clean
+
+
+      def tiny_frame():
+          """Three readings: one good, one sentinel, one good."""
+          return pd.DataFrame({
+              "sensor_id": ["S01", "S01", "S01"],
+              "speed_kph": [45.0, -1.0, 55.0],
+          })
+
+
+      def test_sentinel_becomes_missing():
+          result = clean.replace_sentinels(tiny_frame())
+          assert np.isnan(result.loc[1, "speed_kph"])
+
+
+      def test_real_readings_are_untouched():
+          result = clean.replace_sentinels(tiny_frame())
+          assert result.loc[0, "speed_kph"] == 45.0
+          assert result.loc[2, "speed_kph"] == 55.0
+
+
+      def test_the_original_frame_is_not_changed():
+          original = tiny_frame()
+          clean.replace_sentinels(original)
+          assert original.loc[1, "speed_kph"] == -1.0
+
+
+      test_sentinel_becomes_missing()
+      test_real_readings_are_untouched()
+      test_the_original_frame_is_not_changed()
+      print("All three passed.")
+    walkthrough: |
+      **Why build a three-row frame instead of using the real file?**
+
+      Because a test should fail for one clear reason. The real sensor file
+      has 10,791 rows and four different problems in it. If a test over that
+      file fails, you know something is wrong and nothing about what. With
+      three rows you can see the whole thing at once.
+
+      Use real data for "does it run at all" checks. Use tiny hand-built data
+      for "is it correct" checks. You need both.
+
+      **Why the third test is the important one.**
+
+      A function that quietly edits the DataFrame you gave it is a trap. You
+      call it, carry on, and three cells later your original data has changed
+      without you asking. The bug then appears somewhere else entirely, and
+      the code that looks guilty is innocent.
+
+      So the rule throughout `transport_ai` is: **take a frame, return a new
+      frame, never change the one you were given.** Every cleaning function
+      starts with `frame.copy()` for exactly this reason. The third test is
+      what stops somebody removing that `.copy()` in six months because it
+      looked wasteful.
+
+      This kind of test — checking a *property* of the function rather than
+      one specific answer — is often the one that catches the worst bugs.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert test_sentinel_becomes_missing() is None
+      assert test_real_readings_are_untouched() is None
+      assert test_the_original_frame_is_not_changed() is None
+
+  - id: t1-16-move-code-into-the-module
+    title: Move your code somewhere you can use it again
+    session: tutorial-1
+    notebook: 02_good_practice.ipynb
+    skills: [modules, imports, refactoring, docstrings]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      You have now written `on_time_percentage` three times in three
+      notebooks. That is three copies to fix when the rule changes.
+
+      Write a function `worst_route(buses, n=1)` that takes the bus
+      DataFrame and returns the `n` routes with the lowest on-time
+      percentage, worst first.
+
+      Use `transport_ai.metrics.summarise_delays`, which already does the
+      grouping for you. Give your function a docstring.
+
+      Then — and this is the actual exercise — decide whether it belongs in a
+      notebook or in the module, and say why in a comment.
+    starter: |
+      from transport_ai import data, metrics
+
+      buses = data.load_bus_punctuality()
+
+
+      def worst_route(buses, n=1):
+          """Your docstring here."""
+          ...
+
+
+      print(worst_route(buses, n=2))
+    hints:
+      - "`metrics.summarise_delays(buses, \"route_id\")` gives you a DataFrame with one row per route, already sorted with the worst punctuality first."
+      - "To take the first `n` rows of a DataFrame, use `.head(n)`."
+      - "So the body is two lines: call `summarise_delays`, then return `.head(n)`. If you only want the route names rather than the whole table, add `[\"route_id\"].tolist()`."
+    solution: |
+      from transport_ai import data, metrics
+
+      buses = data.load_bus_punctuality()
+
+
+      def worst_route(buses, n=1):
+          """Return the n routes with the lowest on-time percentage.
+
+          buses -- DataFrame from data.load_bus_punctuality()
+          n     -- how many routes to return, worst first
+
+          Returns a DataFrame with one row per route.
+          """
+          summary = metrics.summarise_delays(buses, "route_id")
+          return summary.head(n)
+
+
+      print(worst_route(buses, n=2))
+
+      # Where does this belong?
+      #
+      # In the module. It takes a DataFrame and returns a DataFrame, it does
+      # not print anything, it does not depend on anything in this notebook,
+      # and the question "which route is worst" will come up again in the
+      # studio sessions. That is the test: if it is reusable and has no
+      # notebook-specific state, it goes in src/transport_ai/.
+      #
+      # Loading the data and printing the answer stay here. Those are about
+      # this notebook, today.
+    walkthrough: |
+      The code is three lines. The decision is the lesson.
+
+      **What goes in the module**
+
+      * It takes arguments and returns a value.
+      * It does not print, plot, or depend on a variable defined in a cell
+        above it.
+      * You can imagine calling it again next week.
+      * You can write a test for it.
+
+      **What stays in the notebook**
+
+      * Loading today's data.
+      * Looking at it, printing it, plotting it.
+      * Anything exploratory, which is most of what a notebook is for.
+
+      **How to actually move it.** Open `src/transport_ai/metrics.py`, paste
+      the function in at the bottom, save, and then in the notebook:
+
+      ```python
+      from transport_ai.metrics import worst_route
+      ```
+
+      If you have run `pip install -e .` — the Codespace does this for you —
+      your change is picked up straight away. In an already-running notebook
+      you may need **Kernel → Restart** for Python to notice the new
+      function.
+
+      **Why bother?** Three reasons, and the third is the one that matters.
+
+      1. One copy to fix instead of three.
+      2. You can write a test for it, which you cannot really do for a
+         notebook cell.
+      3. Your notebook becomes about the *question* instead of the
+         *plumbing*. Someone reading it sees "which route is worst", not
+         twenty lines of grouping code. A notebook that reads like an
+         argument is worth far more than one that reads like a script.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      result = worst_route(buses, n=2)
+      assert len(result) == 2
+      assert "route_id" in result.columns
+      assert "on_time_percent" in result.columns
+      # Worst first.
+      assert result.iloc[0]["on_time_percent"] <= result.iloc[1]["on_time_percent"]
+      assert worst_route.__doc__ is not None and len(worst_route.__doc__) > 20
+      assert len(worst_route(buses)) == 1

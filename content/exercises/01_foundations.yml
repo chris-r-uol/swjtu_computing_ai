@@ -1,0 +1,652 @@
+# Tutorial 1, first half: Python foundations through transport data.
+# Everything here runs in the browser as well as in the Codespace.
+
+exercises:
+
+  - id: t1-01-speed-from-distance
+    title: Work out an average speed
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [variables, arithmetic, print]
+    difficulty: 1
+    time_minutes: 4
+    runtime: browser
+    brief: |
+      A metro trip covers **11.4 km** and takes **19 minutes**.
+
+      Work out the average speed in **kilometres per hour** and print it.
+
+      Store the distance and the time in variables first. Do not type the
+      answer in by hand.
+    starter: |
+      distance_km = 11.4
+      time_minutes = 19
+
+      # Your turn: work out speed_kph, then print it.
+    hints:
+      - Speed is distance divided by time. Your time is in minutes, but the answer must be per hour. How many minutes are in an hour?
+      - "Turn the minutes into hours first: `time_hours = time_minutes / 60`. Then divide the distance by that."
+      - "The last line is `print(speed_kph)`. If you want it tidier, try `print(round(speed_kph, 1))`."
+    solution: |
+      distance_km = 11.4
+      time_minutes = 19
+
+      time_hours = time_minutes / 60
+      speed_kph = distance_km / time_hours
+
+      print(round(speed_kph, 1))
+    walkthrough: |
+      The answer is **36.0 km/h**.
+
+      The mistake almost everyone makes first is `11.4 / 19`, which gives
+      0.6. That is kilometres per *minute*, not per hour. The units have to
+      match before the division makes sense.
+
+      Doing it in two steps, with `time_hours` on its own line, makes the unit
+      change visible. When you come back to this code next week, you will be
+      able to see what it does. A single long line hides the mistake.
+    check: |
+      assert abs(speed_kph - 36.0) < 0.05
+      assert time_hours == 19 / 60
+    discussion: |
+      36 km/h sounds slow for a metro. What does this number leave out that a
+      passenger actually experiences?
+
+  - id: t1-02-delay-list
+    title: Describe a list of delays
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [lists, built-in-functions]
+    difficulty: 1
+    time_minutes: 6
+    runtime: browser
+    brief: |
+      Here are the delays, in minutes, for one morning on route K1. A negative
+      number means the bus arrived early.
+
+      Print three things, each on its own line:
+
+      1. how many buses are in the list
+      2. the worst delay
+      3. the average delay, rounded to one decimal place
+    starter: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      # Your turn.
+    hints:
+      - "Python has a built-in function for each of these. You need `len`, `max`, and `sum`."
+      - "There is no `average` function in Python. You make one: add everything up, then divide by how many there are."
+      - "`sum(delays) / len(delays)` gives the average. Wrap it in `round(..., 1)` to get one decimal place."
+    solution: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      count = len(delays)
+      worst = max(delays)
+      average = sum(delays) / len(delays)
+
+      print(count)
+      print(worst)
+      print(round(average, 1))
+    walkthrough: |
+      You should see **8**, **12.6** and **3.8**.
+
+      Notice that the average, 3.8 minutes, is not a good description of this
+      morning. Most buses were within a few minutes. One bus was 12.6 minutes
+      late, and it pulls the average up on its own.
+
+      This is the reason transport authorities report punctuality as a
+      percentage and as a 95th percentile, not as a mean. We write functions
+      for both of those later in this tutorial.
+    check: |
+      assert count == 8
+      assert worst == 12.6
+      assert abs(average - 3.7875) < 1e-9
+
+  - id: t1-03-classify-one-delay
+    title: Decide if one bus was on time
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [conditionals, comparison]
+    difficulty: 1
+    time_minutes: 6
+    runtime: browser
+    brief: |
+      A bus counts as **on time** if it is no more than 1 minute early and no
+      more than 5 minutes late.
+
+      Write code that prints one of three words for the value in `delay`:
+
+      - `early` if the bus is more than 1 minute early
+      - `on time` if it is inside the window
+      - `late` if it is more than 5 minutes late
+
+      Test it by changing `delay` to -3, 0, and 9.
+    starter: |
+      delay = 7.2   # minutes; negative means early
+
+      # Your turn: print early, on time, or late.
+    hints:
+      - You need `if`, `elif` and `else`. Think about which test to put first.
+      - "Early means a delay *below* -1. Remember that -3 is less than -1. Start with `if delay < -1:`."
+      - "The shape is: `if delay < -1:` print early, `elif delay <= 5:` print on time, `else:` print late. The `elif` only runs when the first test was false, so you do not need to check for early again."
+    solution: |
+      delay = 7.2   # minutes; negative means early
+
+      if delay < -1:
+          print("early")
+      elif delay <= 5:
+          print("on time")
+      else:
+          print("late")
+    walkthrough: |
+      With `delay = 7.2` you get **late**.
+
+      The order of the tests is doing real work here. Because `elif` only runs
+      when the `if` above it was false, the second test does not need to say
+      "and the delay is at least -1". Python has already ruled that out.
+
+      Watch the boundary. We used `<= 5`, so a bus exactly 5 minutes late is
+      on time. That matches the official definition. If you wrote `< 5`, a bus
+      at exactly 5.0 would be reported as late, and your punctuality figure
+      would be slightly wrong. Nobody would notice for months.
+    check: |
+      import io, contextlib
+      def classify(d):
+          buf = io.StringIO()
+          with contextlib.redirect_stdout(buf):
+              delay = d
+              if delay < -1:
+                  print("early")
+              elif delay <= 5:
+                  print("on time")
+              else:
+                  print("late")
+          return buf.getvalue().strip()
+      assert classify(-3) == "early"
+      assert classify(0) == "on time"
+      assert classify(5.0) == "on time"
+      assert classify(9) == "late"
+
+  - id: t1-04-count-late-buses
+    title: Count the late buses
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [loops, conditionals, counters]
+    difficulty: 2
+    time_minutes: 8
+    runtime: browser
+    brief: |
+      Using the same list of delays, count how many buses were more than
+      5 minutes late, then print the percentage that were on time.
+
+      Use a loop and a counter. We will replace this with one line of pandas
+      later, but writing the loop first is how you learn what pandas is doing
+      for you.
+    starter: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      late_count = 0
+
+      # Your turn: loop over delays, then print the on-time percentage.
+    hints:
+      - Start the counter at 0 before the loop. Inside the loop, test each delay and add 1 when it is late.
+      - "`for delay in delays:` gives you one delay at a time. Inside, `if delay > 5:` then `late_count = late_count + 1`."
+      - "To get the percentage on time, subtract the late ones from the total, divide by the total, and multiply by 100: `(len(delays) - late_count) / len(delays) * 100`."
+    solution: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      late_count = 0
+      for delay in delays:
+          if delay > 5:
+              late_count += 1
+
+      on_time_percent = (len(delays) - late_count) / len(delays) * 100
+
+      print(late_count)
+      print(round(on_time_percent, 1))
+    walkthrough: |
+      Two buses were more than 5 minutes late, so **75.0%** were on time.
+
+      `late_count += 1` is short for `late_count = late_count + 1`. Both are
+      correct; the short form is what you will see in other people's code.
+
+      Two mistakes to watch for. First, putting `late_count = 0` *inside* the
+      loop resets it every time round, and you always end up with 0 or 1.
+      Second, this count treats "early" as on time. For a passenger waiting at
+      a stop, a bus that leaves early is just as bad as one that never comes.
+      Our definition is a simplification, and it is worth knowing that it is.
+    check: |
+      assert late_count == 2
+      assert abs(on_time_percent - 75.0) < 1e-9
+
+  - id: t1-05-route-dictionary
+    title: Look up delays by route
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [dictionaries, loops, f-strings]
+    difficulty: 2
+    time_minutes: 10
+    runtime: browser
+    brief: |
+      A dictionary stores pairs: a key, and a value for that key. Here each
+      route name points to a list of delays.
+
+      Print one line per route, like this:
+
+      ```
+      K1: 8 buses, average delay 3.8 min
+      ```
+
+      Use an f-string, and round the average to one decimal place.
+    starter: |
+      route_delays = {
+          "K1": [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3],
+          "K2": [0.4, 1.1, 2.8, 1.9, 0.7],
+          "47": [5.6, 8.2, 11.4, 6.9, 7.1, 9.8],
+          "88": [2.2, 1.8, 3.1],
+      }
+
+      # Your turn.
+    hints:
+      - "`route_delays.items()` gives you the key and the value together on each turn of the loop."
+      - "So the loop line is `for route, delays in route_delays.items():`. Inside it, `delays` is an ordinary list, exactly like the one you used before."
+      - "An f-string starts with `f` and puts code inside curly brackets: `f\"{route}: {len(delays)} buses, average delay {average} min\"`. You can round inside the brackets too."
+    solution: |
+      route_delays = {
+          "K1": [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3],
+          "K2": [0.4, 1.1, 2.8, 1.9, 0.7],
+          "47": [5.6, 8.2, 11.4, 6.9, 7.1, 9.8],
+          "88": [2.2, 1.8, 3.1],
+      }
+
+      for route, delays in route_delays.items():
+          average = sum(delays) / len(delays)
+          print(f"{route}: {len(delays)} buses, average delay {average:.1f} min")
+    walkthrough: |
+      Route 47 is the problem, with an average delay of 8.2 minutes.
+
+      Two things worth taking from this.
+
+      `.items()` is the normal way to loop over a dictionary when you want
+      both the key and the value. If you write `for route in route_delays:`
+      you only get the keys, and you then have to look the value up yourself.
+
+      `{average:.1f}` is a formatting instruction inside the f-string. It says
+      "show this as a number with one digit after the point". It is tidier
+      than `round(average, 1)` inside the brackets, and unlike `round` it
+      always shows the digit, so 8.0 prints as `8.0` rather than `8`. In a
+      table of numbers that matters.
+    check: |
+      assert isinstance(route_delays, dict)
+      assert len(route_delays) == 4
+      averages = {r: sum(d) / len(d) for r, d in route_delays.items()}
+      assert abs(averages["47"] - 8.1666666) < 1e-4
+
+  - id: t1-06-write-a-function
+    title: Write your own punctuality function
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [functions, parameters, return, docstrings]
+    difficulty: 2
+    time_minutes: 12
+    runtime: browser
+    brief: |
+      Write a function called `on_time_percentage`.
+
+      It takes a list of delays and returns the percentage that are inside
+      the on-time window: no more than 1 minute early, no more than 5 minutes
+      late.
+
+      Give it a docstring, and give the two limits default values so a caller
+      can change them if they need to.
+
+      Your function must **return** the number, not print it.
+    starter: |
+      def on_time_percentage(delays, early_limit=-1.0, late_limit=5.0):
+          """Your docstring here."""
+          # Your turn.
+
+
+      # Try it:
+      print(on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]))
+    hints:
+      - Inside the function, do what you already did in the counting exercise: a counter, a loop, a test. Then turn the count into a percentage.
+      - "The test now has two parts. A delay is on time when it is at or above `early_limit` **and** at or below `late_limit`. Join the two with `and`."
+      - "End with `return on_time / len(delays) * 100`. If you use `print` instead of `return`, the caller gets `None` back and cannot do anything with the answer."
+    solution: |
+      def on_time_percentage(delays, early_limit=-1.0, late_limit=5.0):
+          """Return the percentage of arrivals inside the on-time window.
+
+          delays      -- list of delays in minutes, negative means early
+          early_limit -- most negative delay still counted as on time
+          late_limit  -- largest positive delay still counted as on time
+          """
+          on_time = 0
+          for delay in delays:
+              if delay >= early_limit and delay <= late_limit:
+                  on_time += 1
+          return on_time / len(delays) * 100
+
+
+      print(on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]))
+    walkthrough: |
+      You should get **75.0**.
+
+      Three points about this function.
+
+      **Return, not print.** A function that prints can only ever put text on
+      the screen. A function that returns a number can be used in a bigger
+      calculation, stored in a variable, or tested. Printing is for people;
+      returning is for programs.
+
+      **Default values.** `early_limit=-1.0` means the caller does not have to
+      pass it. But they can, if their city uses a different standard. The
+      function is now useful to more people without being harder to use.
+
+      **Chained comparison.** Python lets you write
+      `early_limit <= delay <= late_limit`, which reads like the maths. It
+      does the same thing as the `and` version.
+
+      One real problem is still here: if you pass an empty list, you divide by
+      zero and the program crashes. We fix that in the testing notebook, where
+      a test will find it for you.
+    check: |
+      assert abs(on_time_percentage([1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]) - 75.0) < 1e-9
+      assert on_time_percentage([0.0]) == 100.0
+      assert on_time_percentage([5.0]) == 100.0
+      assert on_time_percentage([5.1]) == 0.0
+      assert on_time_percentage([-1.0]) == 100.0
+      assert on_time_percentage([0.0, 9.0], late_limit=2.0) == 50.0
+
+  - id: t1-07-parse-clock-time
+    title: Turn a clock time into minutes
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [strings, split, int, functions]
+    difficulty: 2
+    time_minutes: 10
+    runtime: browser
+    brief: |
+      Timetables arrive as text, like `"08:45"`. To do arithmetic with them
+      you need a number.
+
+      Write a function `minutes_since_midnight(clock)` that turns `"08:45"`
+      into `525`.
+
+      Then use it to work out how many minutes there are between `"08:45"` and
+      `"09:12"`.
+    starter: |
+      def minutes_since_midnight(clock):
+          # Your turn.
+          ...
+
+
+      print(minutes_since_midnight("08:45"))   # should be 525
+    hints:
+      - "`\"08:45\".split(\":\")` gives you a list of two pieces of text: `['08', '45']`."
+      - "Those pieces are still text, so `'08' + '45'` would join them instead of adding. Use `int()` on each one to turn it into a number."
+      - "Unpack the two pieces onto one line: `hours, minutes = clock.split(\":\")`. Then return `int(hours) * 60 + int(minutes)`."
+    solution: |
+      def minutes_since_midnight(clock):
+          """Turn a clock time like '08:45' into minutes after midnight."""
+          hours, minutes = clock.split(":")
+          return int(hours) * 60 + int(minutes)
+
+
+      print(minutes_since_midnight("08:45"))   # 525
+
+      gap = minutes_since_midnight("09:12") - minutes_since_midnight("08:45")
+      print(gap)                               # 27
+    walkthrough: |
+      `"08:45"` is 525 minutes, and the gap is **27 minutes**.
+
+      The trap here is that `"08"` and `8` look alike on the screen but behave
+      completely differently. `"08" + "45"` gives `"0845"`, because `+` joins
+      text. Python will not warn you. It is doing exactly what you asked.
+
+      Turning text into numbers as early as you can, and keeping numbers as
+      numbers afterwards, prevents a whole family of bugs. This is why the
+      course data loaders call `parse_dates` for you: the conversion happens
+      once, at the edge of the program, rather than in twenty places later.
+
+      In real work you would use `pandas.to_datetime` rather than writing
+      this. Writing it once shows you there is no magic in it.
+    check: |
+      assert minutes_since_midnight("08:45") == 525
+      assert minutes_since_midnight("00:00") == 0
+      assert minutes_since_midnight("23:59") == 1439
+      assert minutes_since_midnight("09:12") - minutes_since_midnight("08:45") == 27
+
+  - id: t1-08-filter-with-comprehension
+    title: Pick out the late buses in one line
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [list-comprehension, filtering]
+    difficulty: 2
+    time_minutes: 8
+    runtime: browser
+    brief: |
+      A list comprehension builds a new list from an old one, in one line.
+
+      Using the delays below, build:
+
+      1. `late` — only the delays above 5 minutes
+      2. `delay_seconds` — every delay converted to seconds
+
+      Print both.
+    starter: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      # Your turn.
+    hints:
+      - "The shape is `[what_to_keep for item in old_list if condition]`. The `if` part is optional."
+      - "For the late ones you need the `if`: `[d for d in delays if d > 5]`."
+      - "For seconds you need no `if`, but you do change each item: `[d * 60 for d in delays]`."
+    solution: |
+      delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
+
+      late = [d for d in delays if d > 5]
+      delay_seconds = [d * 60 for d in delays]
+
+      print(late)
+      print(delay_seconds)
+    walkthrough: |
+      `late` is `[7.4, 12.6]`.
+
+      Read a comprehension from the middle outwards. `for d in delays` is the
+      loop. `if d > 5` throws things away. The bit at the front says what to
+      put in the new list.
+
+      Use them when they stay short. The moment a comprehension needs two
+      conditions and a calculation, a normal loop over several lines is easier
+      for the next person to read — and that person is usually you, later.
+    check: |
+      assert late == [7.4, 12.6]
+      assert len(delay_seconds) == 8
+      assert abs(delay_seconds[0] - 90.0) < 1e-9
+
+  - id: t1-09-first-dataframe
+    title: Your first look at a real table
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [pandas, dataframe, groupby]
+    difficulty: 2
+    time_minutes: 12
+    runtime: notebook
+    brief: |
+      Load the travel survey and answer two questions about it:
+
+      1. How many people took each mode of travel?
+      2. What is the average journey time for each mode?
+
+      Then say which mode has the longest average journey, and suggest one
+      reason why.
+    starter: |
+      from transport_ai import data
+
+      survey = data.load_journey_survey()
+      print(survey.shape)
+      survey.head()
+
+      # Your turn.
+    hints:
+      - "`survey[\"mode\"].value_counts()` answers the first question on its own."
+      - "For the second, group the rows by mode and then take the mean of the column you care about: `survey.groupby(\"mode\")[...]`."
+      - "`survey.groupby(\"mode\")[\"travel_time_minutes\"].mean()` gives you the averages. Add `.sort_values()` to put them in order."
+    solution: |
+      from transport_ai import data
+
+      survey = data.load_journey_survey()
+
+      # 1. How many people used each mode
+      print(survey["mode"].value_counts())
+
+      # 2. Average journey time per mode, longest last
+      average_time = (
+          survey.groupby("mode")["travel_time_minutes"]
+          .mean()
+          .round(1)
+          .sort_values()
+      )
+      print(average_time)
+    walkthrough: |
+      The metro is the most used mode, with 147 of the 480 trips. Car trips
+      take the longest on average, about 42 minutes. E-bike trips are the
+      shortest, about 15 minutes.
+
+      Now look at the metro: 33 minutes on average, slower than walking. That
+      looks bad, and it is the wrong conclusion.
+
+      Add one more line and the picture changes:
+
+      ```python
+      survey.groupby("mode")["distance_km"].mean()
+      ```
+
+      The average metro trip is 11.4 km. The average walk is 1.5 km. People
+      use the metro for long journeys, so of course those journeys take
+      longer. Work out the speed instead — total distance divided by total
+      time — and the metro is the fastest mode in the data at about 21 km/h.
+
+      The average journey time per mode mixes two different things together:
+      how fast the mode is, and how far people go on it.
+
+      `survey.groupby("mode")["distance_km"].mean()` shows this straight away.
+      If you want to compare the modes fairly, compare speed, or compare
+      journeys of similar length.
+
+      This is the most common mistake in transport data analysis, and it has
+      nothing to do with Python. The code was right. The question was wrong.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      from transport_ai import data
+      survey = data.load_journey_survey()
+      counts = survey["mode"].value_counts()
+      assert counts.sum() == 480
+      averages = survey.groupby("mode")["travel_time_minutes"].mean()
+      assert set(averages.index) == {"metro", "bus", "e-bike", "car", "walk", "shared bike"}
+      assert averages.idxmax() == "car"
+      assert averages.idxmin() == "e-bike"
+      # The point of the exercise: the metro looks slow by journey time...
+      assert averages["metro"] > averages["walk"]
+      # ...but it is actually the fastest mode, once distance is accounted for.
+      speeds = survey.groupby("mode").apply(
+          lambda g: g["distance_km"].sum() / (g["travel_time_minutes"].sum() / 60),
+          include_groups=False)
+      assert speeds.idxmax() == "metro"
+    discussion: |
+      The survey asked 480 people. How were they chosen? What kind of traveller
+      is easy to survey, and who gets missed? Does that change your answer?
+
+  - id: t1-10-punctuality-by-route
+    title: Which route needs attention?
+    session: tutorial-1
+    notebook: 01_python_foundations.ipynb
+    skills: [pandas, groupby, apply, reporting]
+    difficulty: 3
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      Use the real bus data, all 4,032 arrivals.
+
+      For each route, work out the percentage of arrivals that were on time,
+      using the window from earlier: not more than 1 minute early, not more
+      than 5 minutes late.
+
+      Print the routes from worst to best. Then answer in a sentence: does the
+      weather change the picture?
+    starter: |
+      from transport_ai import data
+
+      buses = data.load_bus_punctuality()
+      buses.head()
+
+      # Your turn.
+    hints:
+      - Make a new column that is True when an arrival is on time, then take the mean of that column. The mean of a True/False column is the share that are True.
+      - "Create the column first: `buses[\"on_time\"] = (buses[\"delay_minutes\"] >= -1) & (buses[\"delay_minutes\"] <= 5)`. Use `&` and round brackets, not the word `and`."
+      - "Then `buses.groupby(\"route_id\")[\"on_time\"].mean() * 100`. For the weather question, group by `weather` instead, or by both at once with `[\"route_id\", \"weather\"]`."
+    solution: |
+      from transport_ai import data
+
+      buses = data.load_bus_punctuality()
+
+      buses["on_time"] = (
+          (buses["delay_minutes"] >= -1) & (buses["delay_minutes"] <= 5)
+      )
+
+      by_route = (
+          buses.groupby("route_id")["on_time"].mean().mul(100).round(1)
+          .sort_values()
+      )
+      print(by_route)
+
+      by_weather = (
+          buses.groupby("weather")["on_time"].mean().mul(100).round(1)
+          .sort_values()
+      )
+      print(by_weather)
+    walkthrough: |
+      All four routes land between 83% and 85% on time. That is a spread of
+      less than two percentage points across four routes and a fortnight of
+      data — no route stands out.
+
+      The weather does something much clearer:
+
+      | Weather | On time |
+      |---|---|
+      | dry | 89.9% |
+      | cloudy | 86.2% |
+      | rain | 78.8% |
+      | heavy rain | 58.0% |
+
+      On the one day of heavy rain, nearly half the buses missed the window.
+
+      That is a more useful finding than a league table of routes. It says the
+      problem is not one badly run route; it is that the whole network loses
+      time in the wet. Those two findings lead to completely different
+      actions.
+
+      On the Python side, the thing to remember is `&` instead of `and`.
+      Pandas compares whole columns at once, and the word `and` cannot do
+      that — it asks "is this one thing true?", and a column of 4,032 values
+      is not one thing. You will see the error `truth value of a Series is
+      ambiguous` when you get this wrong. Now you know what it means.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      from transport_ai import data
+      buses = data.load_bus_punctuality()
+      buses["on_time"] = (buses["delay_minutes"] >= -1) & (buses["delay_minutes"] <= 5)
+      by_route = buses.groupby("route_id")["on_time"].mean() * 100
+      assert len(by_route) == 4
+      assert 80 < by_route.min() < 95
+      # The routes are all much of a muchness...
+      assert by_route.max() - by_route.min() < 3
+      by_weather = buses.groupby("weather")["on_time"].mean() * 100
+      # ...but the weather is not.
+      assert by_weather["dry"] - by_weather["heavy_rain"] > 25
+    discussion: |
+      You have found that punctuality falls in heavy rain. Before you tell
+      anyone, what else could explain it? What would you need to check?

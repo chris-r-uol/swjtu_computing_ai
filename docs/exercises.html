@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Exercises — Computing with AI</title>
+<meta name="description" content="Every exercise in the module, with hints and answers.">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <h1>Exercises</h1>
+  <p class="lede">
+    Every exercise in the module. Each one has the task, hints that get more
+    specific as you ask, and a worked answer with an explanation.
+  </p>
+
+  <div class="note">
+    <strong>Marked &ldquo;runs here&rdquo;?</strong>
+    You can write and run those in the browser, with no setup. The rest need
+    the Codespace, because they use the data files or PyTorch.
+  </div>
+
+  <div class="filters">
+    <input class="search" id="search" type="search"
+           placeholder="Search — try &ldquo;loops&rdquo;, &ldquo;join&rdquo;, &ldquo;overfitting&rdquo;"
+           aria-label="Search exercises">
+    <span class="count" id="count"></span>
+  </div>
+
+  <div style="margin-bottom:0.4rem;font-size:0.8rem;color:var(--ink-faint);
+              text-transform:uppercase;letter-spacing:0.06em">Session</div>
+  <div class="chips" id="session-chips"></div>
+
+  <div style="margin-bottom:0.4rem;font-size:0.8rem;color:var(--ink-faint);
+              text-transform:uppercase;letter-spacing:0.06em">Level</div>
+  <div class="chips" id="difficulty-chips"></div>
+
+  <div style="margin-bottom:0.4rem;font-size:0.8rem;color:var(--ink-faint);
+              text-transform:uppercase;letter-spacing:0.06em">Topic</div>
+  <div class="chips" id="skill-chips"></div>
+
+  <ul class="ex-list" id="list"></ul>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="assets/js/site.js"></script>
+<script src="assets/js/exercises.js"></script>
+</body>
+</html>

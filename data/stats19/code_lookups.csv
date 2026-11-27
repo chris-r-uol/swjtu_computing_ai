@@ -1,0 +1,123 @@
+field,code,label
+collision_severity,1,Fatal
+collision_severity,2,Serious
+collision_severity,3,Slight
+casualty_severity,1,Fatal
+casualty_severity,2,Serious
+casualty_severity,3,Slight
+casualty_class,1,Driver or rider
+casualty_class,2,Passenger
+casualty_class,3,Pedestrian
+sex_of_casualty,-1,Data missing
+sex_of_casualty,1,Male
+sex_of_casualty,2,Female
+sex_of_casualty,9,Unknown
+sex_of_driver,-1,Data missing
+sex_of_driver,1,Male
+sex_of_driver,2,Female
+sex_of_driver,3,Not applicable
+sex_of_driver,9,Unknown
+day_of_week,1,Sunday
+day_of_week,2,Monday
+day_of_week,3,Tuesday
+day_of_week,4,Wednesday
+day_of_week,5,Thursday
+day_of_week,6,Friday
+day_of_week,7,Saturday
+light_conditions,-1,Data missing
+light_conditions,1,Daylight
+light_conditions,4,Darkness - lights lit
+light_conditions,5,Darkness - lights unlit
+light_conditions,6,Darkness - no lighting
+light_conditions,7,Darkness - lighting unknown
+weather_conditions,-1,Data missing
+weather_conditions,1,"Fine, no high winds"
+weather_conditions,2,"Raining, no high winds"
+weather_conditions,3,"Snowing, no high winds"
+weather_conditions,4,Fine with high winds
+weather_conditions,5,Raining with high winds
+weather_conditions,6,Snowing with high winds
+weather_conditions,7,Fog or mist
+weather_conditions,8,Other
+weather_conditions,9,Unknown
+road_surface_conditions,-1,Data missing
+road_surface_conditions,1,Dry
+road_surface_conditions,2,Wet or damp
+road_surface_conditions,3,Snow
+road_surface_conditions,4,Frost or ice
+road_surface_conditions,5,Flood over 3cm deep
+road_surface_conditions,9,Unknown
+road_type,-1,Data missing
+road_type,1,Roundabout
+road_type,2,One way street
+road_type,3,Dual carriageway
+road_type,6,Single carriageway
+road_type,7,Slip road
+road_type,9,Unknown
+road_type,12,One way street or slip road
+first_road_class,1,Motorway
+first_road_class,2,A(M)
+first_road_class,3,A
+first_road_class,4,B
+first_road_class,5,C
+first_road_class,6,Unclassified
+urban_or_rural_area,-1,Data missing
+urban_or_rural_area,1,Urban
+urban_or_rural_area,2,Rural
+urban_or_rural_area,3,Unallocated
+junction_control,-1,Data missing
+junction_control,1,Authorised person
+junction_control,2,Auto traffic signal
+junction_control,3,Stop sign
+junction_control,4,Give way or uncontrolled
+trunk_road_flag,-1,Data missing
+trunk_road_flag,1,Trunk road
+trunk_road_flag,2,Non-trunk road
+vehicle_type,-1,Data missing
+vehicle_type,1,Pedal cycle
+vehicle_type,2,Motorcycle 50cc and under
+vehicle_type,3,Motorcycle over 50cc and up to 125cc
+vehicle_type,4,Motorcycle over 125cc and up to 500cc
+vehicle_type,5,Motorcycle over 500cc
+vehicle_type,8,Taxi or private hire car
+vehicle_type,9,Car
+vehicle_type,10,Minibus (8 to 16 seats)
+vehicle_type,11,Bus or coach (17 seats or more)
+vehicle_type,16,Ridden horse
+vehicle_type,17,Agricultural vehicle
+vehicle_type,18,Tram
+vehicle_type,19,Van or goods vehicle 3.5 tonnes or under
+vehicle_type,20,Goods vehicle over 7.5 tonnes
+vehicle_type,21,Goods vehicle over 3.5 and under 7.5 tonnes
+vehicle_type,22,Mobility scooter
+vehicle_type,23,Electric motorcycle
+vehicle_type,33,Electric scooter (e-scooter)
+vehicle_type,90,Other vehicle
+vehicle_type,97,"Motorcycle, engine size unknown"
+vehicle_type,98,"Goods vehicle, weight unknown"
+vehicle_type,99,Unknown vehicle type
+casualty_type,-1,Data missing
+casualty_type,0,Pedestrian
+casualty_type,1,Cyclist
+casualty_type,2,Motorcycle 50cc and under rider or passenger
+casualty_type,3,Motorcycle over 50cc and up to 125cc rider or passenger
+casualty_type,4,Motorcycle over 125cc and up to 500cc rider or passenger
+casualty_type,5,Motorcycle over 500cc rider or passenger
+casualty_type,8,Taxi or private hire car occupant
+casualty_type,9,Car occupant
+casualty_type,10,Minibus occupant
+casualty_type,11,Bus or coach occupant
+casualty_type,16,Horse rider
+casualty_type,17,Agricultural vehicle occupant
+casualty_type,18,Tram occupant
+casualty_type,19,Van or goods vehicle occupant (3.5t or under)
+casualty_type,20,Goods vehicle occupant (over 7.5t)
+casualty_type,21,Goods vehicle occupant (3.5t to 7.5t)
+casualty_type,22,Mobility scooter rider
+casualty_type,23,Electric motorcycle rider or passenger
+casualty_type,33,Electric scooter (e-scooter) rider
+casualty_type,90,Other vehicle occupant
+casualty_type,97,"Motorcycle, engine size unknown"
+casualty_type,98,"Goods vehicle, weight unknown"
+escooter_flag,0,Not an e-scooter collision
+escooter_flag,1,E-scooter involved

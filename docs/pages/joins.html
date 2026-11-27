@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The join that counts twice — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .tbl { font-size: 0.84rem; margin: 0; }
+  .tbl th { font-size: 0.76rem; }
+  .tbl td, .tbl th { padding: 0.3rem 0.5rem; }
+  .tbl tr.dup td { background: var(--warn-soft); }
+  .tbl tr.dup td:first-child { border-left: 3px solid var(--warn); }
+  .stack { display:grid; gap:1rem; grid-template-columns:1fr; }
+  @media (min-width: 52rem) { .stack.two { grid-template-columns:1fr 1fr; } }
+  .cap { font-size:0.78rem; color:var(--ink-faint); text-transform:uppercase;
+         letter-spacing:0.06em; margin:0 0 0.3rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>The join that counts twice</h1>
+  <p class="lede">
+    You join two tables. The code is right, the filter is right,
+    <code>.mean()</code> is right. The answer is still wrong, and nothing
+    warns you. This is the most common serious bug in real data analysis.
+  </p>
+
+  <div class="widget">
+    <h3>Four collisions, six casualties</h3>
+
+    <div class="stack two">
+      <div>
+        <p class="cap">collisions — one row per collision</p>
+        <table class="tbl" id="left"></table>
+      </div>
+      <div>
+        <p class="cap">casualties — one row per injured person</p>
+        <table class="tbl" id="right"></table>
+      </div>
+    </div>
+
+    <div class="controls" style="margin:1.2rem 0 0.8rem">
+      <button id="join">Join them &rarr;</button>
+      <button id="reset">Start again</button>
+    </div>
+
+    <div id="after" hidden>
+      <p class="cap">after the join — one row per injured person</p>
+      <table class="tbl" id="merged"></table>
+
+      <div class="numbers" style="display:grid;gap:0.8rem;
+           grid-template-columns:repeat(auto-fit,minmax(12rem,1fr));margin-top:1rem">
+        <div class="figure" style="background:var(--page);border:1px solid var(--panel-edge);
+             border-radius:var(--radius);padding:0.7rem 0.9rem">
+          <div style="font-family:var(--mono);font-size:1.4rem;font-weight:600;
+               color:var(--accent)" id="wrong">—</div>
+          <div style="font-size:0.78rem;color:var(--ink-faint)">
+            mean speed limit <strong>after the join</strong><br>
+            <em>weighted by how many were hurt</em></div>
+        </div>
+        <div class="figure" style="background:var(--page);border:1px solid var(--panel-edge);
+             border-radius:var(--radius);padding:0.7rem 0.9rem">
+          <div style="font-family:var(--mono);font-size:1.4rem;font-weight:600;
+               color:var(--brand)" id="right-answer">—</div>
+          <div style="font-size:0.78rem;color:var(--ink-faint)">
+            mean speed limit <strong>per collision</strong><br>
+            <em>each collision counts once</em></div>
+        </div>
+      </div>
+
+      <p id="story" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+    </div>
+  </div>
+
+  <h2>What happened</h2>
+  <p>
+    Collision <code>C4</code> happened on a 70&nbsp;mph road and hurt three
+    people. After the join, <strong>70 appears three times</strong>. Collision
+    <code>C1</code> was on a 20&nbsp;mph road and hurt one person, so 20
+    appears once.
+  </p>
+  <p>
+    The average is now weighted by how many people were hurt in each
+    collision. Nobody asked for that, and you cannot see it in the code.
+  </p>
+
+  <h2>The giveaway is always the row count</h2>
+  <pre><code>print(len(collisions))   # 4
+print(len(casualties))   # 6
+print(len(merged))       # 6   &larr; not 4
+
+# The merge did not add information. It repeated it.</code></pre>
+  <p>
+    <strong>Count your rows after every join.</strong> One line, and it
+    catches this entire class of error.
+  </p>
+
+  <h2>Neither number is wrong. They answer different questions</h2>
+  <table>
+    <thead><tr><th>Question</th><th>Average over</th></tr></thead>
+    <tbody>
+      <tr><td>What speed limit applies where serious injuries happen?</td>
+          <td>collisions</td></tr>
+      <tr><td>What speed limit was in force for the average injured person?</td>
+          <td>casualties</td></tr>
+    </tbody>
+  </table>
+  <p>
+    The second is a perfectly good question — arguably the better one for
+    road safety, because it weights by harm rather than by incident. But it
+    has to be <strong>chosen and said out loud</strong>, not arrived at by
+    accident.
+  </p>
+
+  <div class="note">
+    <strong>The phrase that fixes it.</strong>
+    When you ask an AI assistant for an analysis involving a join, add:
+    <em>&ldquo;State the unit of analysis for each table, report the row
+    count after every join, and say which unit the final numbers are averaged
+    over.&rdquo;</em> It will do it happily. It just will not do it unasked.
+  </div>
+
+  <div class="note">
+    <strong>Then try it on the real data.</strong>
+    <a href="../exercise.html?id=t2-07-the-join-that-double-counts">The
+    agent&rsquo;s analysis counts people twice</a> uses all 9,018 collisions,
+    where the difference is only 0.38&nbsp;mph — which is exactly why it
+    survives review.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const COLLISIONS = [
+  { id: "C1", limit: 20, where: "Residential street" },
+  { id: "C2", limit: 30, where: "High street" },
+  { id: "C3", limit: 40, where: "Ring road" },
+  { id: "C4", limit: 70, where: "Motorway" },
+];
+
+const CASUALTIES = [
+  { id: "P1", collision: "C1", who: "Pedestrian" },
+  { id: "P2", collision: "C2", who: "Driver" },
+  { id: "P3", collision: "C4", who: "Driver" },
+  { id: "P4", collision: "C4", who: "Passenger" },
+  { id: "P5", collision: "C4", who: "Passenger" },
+  { id: "P6", collision: "C3", who: "Cyclist" },
+];
+
+function table(host, columns, rows, rowClass = () => "") {
+  host.innerHTML = `
+    <thead><tr>${columns.map((c) => `<th>${c.label}</th>`).join("")}</tr></thead>
+    <tbody>${rows.map((row) => `
+      <tr class="${rowClass(row)}">${
+        columns.map((c) => `<td>${row[c.key]}</td>`).join("")
+      }</tr>`).join("")}</tbody>`;
+}
+
+table(document.getElementById("left"),
+      [{ key: "id", label: "collision" }, { key: "where", label: "road" },
+       { key: "limit", label: "speed limit" }],
+      COLLISIONS);
+
+table(document.getElementById("right"),
+      [{ key: "id", label: "person" }, { key: "collision", label: "collision" },
+       { key: "who", label: "class" }],
+      CASUALTIES);
+
+document.getElementById("join").addEventListener("click", () => {
+  const seen = {};
+  const merged = CASUALTIES.map((person) => {
+    const collision = COLLISIONS.find((c) => c.id === person.collision);
+    seen[collision.id] = (seen[collision.id] || 0) + 1;
+    return { ...person, limit: collision.limit, where: collision.where,
+             repeat: seen[collision.id] > 1 };
+  });
+
+  table(document.getElementById("merged"),
+        [{ key: "id", label: "person" }, { key: "collision", label: "collision" },
+         { key: "who", label: "class" }, { key: "where", label: "road" },
+         { key: "limit", label: "speed limit" }],
+        merged,
+        (row) => (row.repeat ? "dup" : ""));
+
+  const wrong = merged.reduce((s, r) => s + r.limit, 0) / merged.length;
+  const right = COLLISIONS.reduce((s, r) => s + r.limit, 0) / COLLISIONS.length;
+
+  document.getElementById("wrong").textContent = `${wrong.toFixed(1)} mph`;
+  document.getElementById("right-answer").textContent = `${right.toFixed(1)} mph`;
+  document.getElementById("story").textContent =
+    `Four collisions became six rows. The highlighted rows are the repeats. ` +
+    `The motorway collision hurt three people, so 70 mph is counted three ` +
+    `times, pulling the average up from ${right.toFixed(1)} to ${wrong.toFixed(1)}.`;
+
+  document.getElementById("after").hidden = false;
+});
+
+document.getElementById("reset").addEventListener("click", () => {
+  document.getElementById("after").hidden = true;
+});
+</script>
+</body>
+</html>

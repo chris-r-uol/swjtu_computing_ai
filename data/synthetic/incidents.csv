@@ -1,0 +1,641 @@
+incident_id,reported_at,location,category,severity,duration_minutes,description
+INC1609,2026-03-02 05:50:00,Tianfu Avenue,weather,low,113,Debris washed onto the carriageway at Tianfu Avenue during the storm.
+INC1331,2026-03-02 06:15:00,Third Ring Road South,congestion,medium,7,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1565,2026-03-02 06:27:00,Jiuli Dyke,breakdown,medium,5,Vehicle with a flat tyre stopped in the left lane at Jiuli Dyke.
+INC1447,2026-03-02 07:01:00,Shuangqiao Road,congestion,medium,13,Slow traffic approaching Shuangqiao Road after an event let out.
+INC1162,2026-03-02 07:12:00,Airport Expressway,collision,low,88,Two cars collided in the offside lane near Airport Expressway. One lane blocked.
+INC1312,2026-03-02 07:14:00,Tianfu Avenue,collision,high,39,Rear-end collision at Tianfu Avenue. Minor injuries reported.
+INC1412,2026-03-02 07:16:00,Second Ring Road North,collision,low,149,Two cars collided in the left lane near Second Ring Road North. One lane blocked.
+INC1611,2026-03-02 07:34:00,Second Ring Road North,roadworks,medium,244,Planned resurfacing at Second Ring Road North. nearside lane closed overnight.
+INC1259,2026-03-02 07:44:00,Shuangqiao Road,congestion,low,28,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1564,2026-03-02 08:39:00,Jiuli Dyke,weather,medium,102,Surface water and spray reported along Jiuli Dyke.
+INC1640,2026-03-02 08:40:00,Renmin South Road,breakdown,low,33,Broken down lorry on the hard shoulder at Renmin South Road.
+INC1459,2026-03-02 08:56:00,Shuangqiao Road,roadworks,low,278,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1394,2026-03-02 09:08:00,Shuangqiao Road,collision,medium,62,Side impact between a taxi and a van at Shuangqiao Road junction.
+INC1267,2026-03-02 09:25:00,Jiuli Dyke,weather,low,81,Surface water and spray reported along Jiuli Dyke.
+INC1445,2026-03-02 09:57:00,Shuangqiao Road,breakdown,high,41,Vehicle with a flat tyre stopped in the centre lane at Shuangqiao Road.
+INC1364,2026-03-02 10:07:00,Jiuli Dyke,collision,medium,71,Two cars collided in the nearside lane near Jiuli Dyke. One lane blocked.
+INC1356,2026-03-02 10:13:00,Renmin South Road,weather,low,101,Surface water and spray reported along Renmin South Road.
+INC1436,2026-03-02 10:47:00,Tianfu Avenue,breakdown,medium,63,Broken down lorry on the hard shoulder at Tianfu Avenue.
+INC1211,2026-03-02 10:49:00,Jiuli Dyke,collision,medium,20,Multi-vehicle collision on the approach to Jiuli Dyke.
+INC1171,2026-03-02 11:01:00,Chenghua Avenue,roadworks,low,166,Planned resurfacing at Chenghua Avenue. nearside lane closed overnight.
+INC1143,2026-03-02 11:16:00,Shuangqiao Road,breakdown,low,54,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1119,2026-03-02 11:47:00,Renmin South Road,collision,medium,72,Two cars collided in the nearside lane near Renmin South Road. One lane blocked.
+INC1507,2026-03-02 11:59:00,Jinxiu Avenue,collision,medium,80,Rear-end collision at Jinxiu Avenue. Minor injuries reported.
+INC1152,2026-03-02 12:02:00,Chenghua Avenue,collision,high,80,Two cars collided in the left lane near Chenghua Avenue. One lane blocked.
+INC1168,2026-03-02 12:03:00,Third Ring Road South,congestion,medium,18,Slow traffic approaching Third Ring Road South after an event let out.
+INC1335,2026-03-02 12:11:00,Airport Expressway,collision,high,58,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1384,2026-03-02 12:14:00,Tianfu Avenue,breakdown,low,22,Bus engine failure at Tianfu Avenue. Passengers transferred.
+INC1440,2026-03-02 12:31:00,Renmin South Road,breakdown,low,71,Broken down lorry on the hard shoulder at Renmin South Road.
+INC1174,2026-03-02 14:02:00,Shuangqiao Road,roadworks,low,189,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1132,2026-03-02 14:12:00,Tianfu Avenue,congestion,low,22,Slow traffic approaching Tianfu Avenue after an event let out.
+INC1273,2026-03-02 14:21:00,Airport Expressway,collision,low,70,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1318,2026-03-02 14:57:00,Second Ring Road North,congestion,low,83,Stop-start traffic through Second Ring Road North for the last forty minutes.
+INC1616,2026-03-02 14:57:00,Jiuli Dyke,breakdown,medium,5,Vehicle with a flat tyre stopped in the right lane at Jiuli Dyke.
+INC1149,2026-03-02 14:58:00,Tianfu Avenue,weather,medium,55,Debris washed onto the carriageway at Tianfu Avenue during the storm.
+INC1443,2026-03-02 15:11:00,Airport Expressway,weather,medium,93,"Poor visibility in fog near Airport Expressway, speed limit reduced."
+INC1310,2026-03-02 15:43:00,Chenghua Avenue,collision,medium,62,Two cars collided in the offside lane near Chenghua Avenue. One lane blocked.
+INC1478,2026-03-02 16:05:00,Renmin South Road,breakdown,low,5,Vehicle with a flat tyre stopped in the nearside lane at Renmin South Road.
+INC1074,2026-03-02 17:15:00,Shuangqiao Road,congestion,low,28,Queues building at Shuangqiao Road because of signal failure.
+INC1610,2026-03-02 17:18:00,Hongxing Road,congestion,medium,6,Stop-start traffic through Hongxing Road for the last forty minutes.
+INC1324,2026-03-02 17:40:00,Third Ring Road South,weather,medium,62,"Poor visibility in fog near Third Ring Road South, speed limit reduced."
+INC1287,2026-03-02 18:41:00,Tianfu Avenue,collision,low,79,Two cars collided in the offside lane near Tianfu Avenue. One lane blocked.
+INC1380,2026-03-02 18:59:00,Shuangqiao Road,breakdown,low,5,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1579,2026-03-02 19:45:00,Hongxing Road,roadworks,medium,190,"Line painting at Hongxing Road, rolling closure."
+INC1141,2026-03-02 19:49:00,Renmin South Road,roadworks,low,178,"Bridge joint repair near Renmin South Road, width restriction."
+INC1520,2026-03-02 20:12:00,Second Ring Road North,roadworks,low,224,"Utility works at Second Ring Road North, temporary signals in place."
+INC1189,2026-03-02 21:33:00,Airport Expressway,breakdown,low,48,Vehicle with a flat tyre stopped in the centre lane at Airport Expressway.
+INC1347,2026-03-02 21:33:00,Renmin South Road,breakdown,low,66,Bus engine failure at Renmin South Road. Passengers transferred.
+INC1172,2026-03-02 21:46:00,Third Ring Road South,congestion,low,29,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1142,2026-03-02 21:54:00,Jinxiu Avenue,breakdown,medium,42,Car out of fuel blocking the offside lane near Jinxiu Avenue.
+INC1357,2026-03-02 22:27:00,Third Ring Road South,roadworks,low,229,"Bridge joint repair near Third Ring Road South, width restriction."
+INC1360,2026-03-02 22:38:00,Third Ring Road South,congestion,low,45,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1473,2026-03-03 05:25:00,Second Ring Road North,roadworks,low,206,"Bridge joint repair near Second Ring Road North, width restriction."
+INC1528,2026-03-03 05:49:00,Shuangqiao Road,breakdown,low,7,Vehicle with a flat tyre stopped in the centre lane at Shuangqiao Road.
+INC1521,2026-03-03 06:27:00,Renmin South Road,collision,medium,71,Multi-vehicle collision on the approach to Renmin South Road.
+INC1005,2026-03-03 06:36:00,Tianfu Avenue,roadworks,low,178,"Utility works at Tianfu Avenue, temporary signals in place."
+INC1079,2026-03-03 07:02:00,Hongxing Road,breakdown,high,54,Vehicle with a flat tyre stopped in the centre lane at Hongxing Road.
+INC1597,2026-03-03 07:29:00,Chenghua Avenue,weather,medium,128,Standing water in the offside lane at Chenghua Avenue after heavy rain.
+INC1230,2026-03-03 07:32:00,Shuangqiao Road,breakdown,high,61,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1283,2026-03-03 07:41:00,Chenghua Avenue,weather,medium,67,Standing water in the right lane at Chenghua Avenue after heavy rain.
+INC1197,2026-03-03 07:45:00,Jiuli Dyke,roadworks,low,219,"Line painting at Jiuli Dyke, rolling closure."
+INC1629,2026-03-03 07:48:00,Tianfu Avenue,congestion,low,29,Stop-start traffic through Tianfu Avenue for the last forty minutes.
+INC1288,2026-03-03 07:58:00,Airport Expressway,congestion,medium,24,Queues building at Airport Expressway because of signal failure.
+INC1362,2026-03-03 08:12:00,Shuangqiao Road,congestion,medium,53,Queues building at Shuangqiao Road because of signal failure.
+INC1201,2026-03-03 08:26:00,Airport Expressway,breakdown,medium,5,Car out of fuel blocking the centre lane near Airport Expressway.
+INC1511,2026-03-03 09:16:00,Renmin South Road,congestion,low,8,Heavy queueing at Renmin South Road with no obvious cause.
+INC1576,2026-03-03 09:47:00,Chenghua Avenue,breakdown,medium,74,Vehicle with a flat tyre stopped in the nearside lane at Chenghua Avenue.
+INC1490,2026-03-03 10:12:00,Tianfu Avenue,collision,high,94,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1522,2026-03-03 10:46:00,Shuangqiao Road,collision,low,105,Multi-vehicle collision on the approach to Shuangqiao Road.
+INC1393,2026-03-03 11:08:00,Jinxiu Avenue,collision,high,12,Multi-vehicle collision on the approach to Jinxiu Avenue.
+INC1297,2026-03-03 11:25:00,Third Ring Road South,collision,high,64,Multi-vehicle collision on the approach to Third Ring Road South.
+INC1493,2026-03-03 11:37:00,Tianfu Avenue,breakdown,low,21,Bus engine failure at Tianfu Avenue. Passengers transferred.
+INC1210,2026-03-03 11:40:00,Airport Expressway,collision,high,112,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1423,2026-03-03 11:41:00,Hongxing Road,collision,medium,17,Rear-end collision at Hongxing Road. Minor injuries reported.
+INC1036,2026-03-03 12:05:00,Jinxiu Avenue,breakdown,low,16,Vehicle with a flat tyre stopped in the left lane at Jinxiu Avenue.
+INC1587,2026-03-03 12:59:00,Hongxing Road,collision,medium,61,Side impact between a taxi and a van at Hongxing Road junction.
+INC1600,2026-03-03 13:49:00,Hongxing Road,weather,medium,72,"Poor visibility in fog near Hongxing Road, speed limit reduced."
+INC1192,2026-03-03 13:52:00,Third Ring Road South,weather,medium,122,Surface water and spray reported along Third Ring Road South.
+INC1183,2026-03-03 15:08:00,Third Ring Road South,congestion,medium,16,Queues building at Third Ring Road South because of signal failure.
+INC1099,2026-03-03 15:36:00,Tianfu Avenue,breakdown,medium,26,Car out of fuel blocking the nearside lane near Tianfu Avenue.
+INC1075,2026-03-03 16:20:00,Hongxing Road,roadworks,low,196,Planned resurfacing at Hongxing Road. left lane closed overnight.
+INC1291,2026-03-03 17:26:00,Jinxiu Avenue,congestion,low,40,Stop-start traffic through Jinxiu Avenue for the last forty minutes.
+INC1008,2026-03-03 17:49:00,Jinxiu Avenue,breakdown,low,76,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1417,2026-03-03 18:02:00,Jinxiu Avenue,weather,low,129,Standing water in the centre lane at Jinxiu Avenue after heavy rain.
+INC1261,2026-03-03 18:52:00,Tianfu Avenue,roadworks,medium,185,"Bridge joint repair near Tianfu Avenue, width restriction."
+INC1078,2026-03-03 18:58:00,Jinxiu Avenue,congestion,low,79,Queues building at Jinxiu Avenue because of signal failure.
+INC1569,2026-03-03 19:00:00,Tianfu Avenue,congestion,low,60,Heavy queueing at Tianfu Avenue with no obvious cause.
+INC1184,2026-03-03 19:05:00,Hongxing Road,congestion,low,82,Stop-start traffic through Hongxing Road for the last forty minutes.
+INC1406,2026-03-03 19:14:00,Second Ring Road North,congestion,medium,75,Stop-start traffic through Second Ring Road North for the last forty minutes.
+INC1016,2026-03-03 19:46:00,Second Ring Road North,roadworks,low,240,"Bridge joint repair near Second Ring Road North, width restriction."
+INC1330,2026-03-03 20:01:00,Chenghua Avenue,roadworks,low,192,"Line painting at Chenghua Avenue, rolling closure."
+INC1435,2026-03-03 20:51:00,Chenghua Avenue,breakdown,medium,39,Vehicle with a flat tyre stopped in the nearside lane at Chenghua Avenue.
+INC1526,2026-03-03 21:02:00,Chenghua Avenue,collision,medium,70,Multi-vehicle collision on the approach to Chenghua Avenue.
+INC1539,2026-03-03 21:23:00,Renmin South Road,congestion,medium,65,Stop-start traffic through Renmin South Road for the last forty minutes.
+INC1208,2026-03-03 21:33:00,Second Ring Road North,congestion,low,32,Stop-start traffic through Second Ring Road North for the last forty minutes.
+INC1428,2026-03-03 22:16:00,Tianfu Avenue,roadworks,low,230,Planned resurfacing at Tianfu Avenue. centre lane closed overnight.
+INC1225,2026-03-04 05:20:00,Jinxiu Avenue,weather,high,105,"Poor visibility in fog near Jinxiu Avenue, speed limit reduced."
+INC1007,2026-03-04 05:47:00,Jiuli Dyke,weather,medium,91,Surface water and spray reported along Jiuli Dyke.
+INC1430,2026-03-04 07:15:00,Renmin South Road,collision,medium,86,Multi-vehicle collision on the approach to Renmin South Road.
+INC1068,2026-03-04 07:43:00,Renmin South Road,collision,low,83,Side impact between a taxi and a van at Renmin South Road junction.
+INC1628,2026-03-04 07:55:00,Chenghua Avenue,weather,medium,73,Standing water in the nearside lane at Chenghua Avenue after heavy rain.
+INC1279,2026-03-04 08:35:00,Hongxing Road,collision,high,73,Multi-vehicle collision on the approach to Hongxing Road.
+INC1111,2026-03-04 09:07:00,Shuangqiao Road,collision,medium,25,Multi-vehicle collision on the approach to Shuangqiao Road.
+INC1281,2026-03-04 09:07:00,Third Ring Road South,congestion,high,66,Stop-start traffic through Third Ring Road South for the last forty minutes.
+INC1056,2026-03-04 09:22:00,Third Ring Road South,congestion,low,15,Slow traffic approaching Third Ring Road South after an event let out.
+INC1401,2026-03-04 09:25:00,Tianfu Avenue,roadworks,medium,262,"Bridge joint repair near Tianfu Avenue, width restriction."
+INC1431,2026-03-04 09:26:00,Hongxing Road,roadworks,low,268,"Bridge joint repair near Hongxing Road, width restriction."
+INC1627,2026-03-04 09:51:00,Shuangqiao Road,breakdown,low,39,Car out of fuel blocking the centre lane near Shuangqiao Road.
+INC1146,2026-03-04 10:08:00,Chenghua Avenue,collision,high,94,Side impact between a taxi and a van at Chenghua Avenue junction.
+INC1562,2026-03-04 10:28:00,Jinxiu Avenue,breakdown,medium,55,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1138,2026-03-04 10:40:00,Airport Expressway,weather,high,107,"Poor visibility in fog near Airport Expressway, speed limit reduced."
+INC1601,2026-03-04 11:46:00,Airport Expressway,congestion,high,44,Queues building at Airport Expressway because of signal failure.
+INC1133,2026-03-04 11:55:00,Third Ring Road South,weather,medium,109,Debris washed onto the carriageway at Third Ring Road South during the storm.
+INC1178,2026-03-04 12:15:00,Chenghua Avenue,weather,low,76,Surface water and spray reported along Chenghua Avenue.
+INC1313,2026-03-04 12:43:00,Tianfu Avenue,roadworks,low,231,"Line painting at Tianfu Avenue, rolling closure."
+INC1147,2026-03-04 13:09:00,Chenghua Avenue,congestion,medium,40,Slow traffic approaching Chenghua Avenue after an event let out.
+INC1237,2026-03-04 13:42:00,Jinxiu Avenue,congestion,low,63,Heavy queueing at Jinxiu Avenue with no obvious cause.
+INC1352,2026-03-04 13:45:00,Shuangqiao Road,breakdown,medium,60,Car out of fuel blocking the left lane near Shuangqiao Road.
+INC1045,2026-03-04 14:02:00,Shuangqiao Road,collision,low,42,Two cars collided in the left lane near Shuangqiao Road. One lane blocked.
+INC1599,2026-03-04 14:09:00,Third Ring Road South,breakdown,medium,23,Bus engine failure at Third Ring Road South. Passengers transferred.
+INC1250,2026-03-04 14:23:00,Renmin South Road,congestion,medium,57,Slow traffic approaching Renmin South Road after an event let out.
+INC1369,2026-03-04 14:28:00,Jinxiu Avenue,collision,medium,74,Rear-end collision at Jinxiu Avenue. Minor injuries reported.
+INC1404,2026-03-04 14:52:00,Chenghua Avenue,breakdown,low,27,Car out of fuel blocking the offside lane near Chenghua Avenue.
+INC1227,2026-03-04 15:09:00,Hongxing Road,breakdown,low,33,Bus engine failure at Hongxing Road. Passengers transferred.
+INC1475,2026-03-04 15:29:00,Renmin South Road,weather,high,104,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1134,2026-03-04 15:55:00,Shuangqiao Road,congestion,medium,30,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1140,2026-03-04 16:18:00,Tianfu Avenue,breakdown,medium,21,Car out of fuel blocking the centre lane near Tianfu Avenue.
+INC1098,2026-03-04 16:59:00,Second Ring Road North,collision,medium,44,Rear-end collision at Second Ring Road North. Minor injuries reported.
+INC1060,2026-03-04 17:18:00,Airport Expressway,collision,high,59,Two cars collided in the centre lane near Airport Expressway. One lane blocked.
+INC1161,2026-03-04 17:45:00,Jinxiu Avenue,congestion,low,9,Slow traffic approaching Jinxiu Avenue after an event let out.
+INC1314,2026-03-04 17:58:00,Chenghua Avenue,congestion,low,81,Stop-start traffic through Chenghua Avenue for the last forty minutes.
+INC1286,2026-03-04 18:27:00,Chenghua Avenue,collision,high,81,Two cars collided in the nearside lane near Chenghua Avenue. One lane blocked.
+INC1203,2026-03-04 18:42:00,Renmin South Road,weather,high,95,Standing water in the nearside lane at Renmin South Road after heavy rain.
+INC1244,2026-03-04 18:57:00,Tianfu Avenue,breakdown,low,41,Bus engine failure at Tianfu Avenue. Passengers transferred.
+INC1339,2026-03-04 20:04:00,Shuangqiao Road,breakdown,low,24,Car out of fuel blocking the left lane near Shuangqiao Road.
+INC1175,2026-03-04 20:32:00,Hongxing Road,congestion,low,35,Queues building at Hongxing Road because of signal failure.
+INC1204,2026-03-04 20:46:00,Hongxing Road,congestion,medium,27,Heavy queueing at Hongxing Road with no obvious cause.
+INC1298,2026-03-04 20:47:00,Jiuli Dyke,roadworks,low,208,"Line painting at Jiuli Dyke, rolling closure."
+INC1295,2026-03-04 21:29:00,Chenghua Avenue,breakdown,low,36,Broken down lorry on the hard shoulder at Chenghua Avenue.
+INC1466,2026-03-04 22:09:00,Second Ring Road North,collision,medium,73,Rear-end collision at Second Ring Road North. Minor injuries reported.
+INC1563,2026-03-04 22:53:00,Renmin South Road,weather,medium,122,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1483,2026-03-05 05:12:00,Airport Expressway,breakdown,medium,54,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1321,2026-03-05 05:22:00,Renmin South Road,breakdown,medium,55,Broken down lorry on the hard shoulder at Renmin South Road.
+INC1341,2026-03-05 05:30:00,Second Ring Road North,collision,high,68,Two cars collided in the left lane near Second Ring Road North. One lane blocked.
+INC1414,2026-03-05 06:22:00,Tianfu Avenue,collision,medium,82,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1234,2026-03-05 06:25:00,Jiuli Dyke,congestion,low,38,Queues building at Jiuli Dyke because of signal failure.
+INC1390,2026-03-05 06:51:00,Renmin South Road,breakdown,low,19,Broken down lorry on the hard shoulder at Renmin South Road.
+INC1322,2026-03-05 07:07:00,Third Ring Road South,weather,low,130,Standing water in the offside lane at Third Ring Road South after heavy rain.
+INC1464,2026-03-05 07:31:00,Renmin South Road,breakdown,low,17,Bus engine failure at Renmin South Road. Passengers transferred.
+INC1101,2026-03-05 08:25:00,Second Ring Road North,collision,high,124,Multi-vehicle collision on the approach to Second Ring Road North.
+INC1216,2026-03-05 09:35:00,Renmin South Road,roadworks,low,182,"Line painting at Renmin South Road, rolling closure."
+INC1441,2026-03-05 09:55:00,Renmin South Road,weather,medium,81,Standing water in the right lane at Renmin South Road after heavy rain.
+INC1449,2026-03-05 10:43:00,Chenghua Avenue,roadworks,low,225,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1626,2026-03-05 10:59:00,Third Ring Road South,congestion,low,34,Stop-start traffic through Third Ring Road South for the last forty minutes.
+INC1385,2026-03-05 11:05:00,Third Ring Road South,congestion,medium,51,Slow traffic approaching Third Ring Road South after an event let out.
+INC1018,2026-03-05 11:09:00,Jinxiu Avenue,roadworks,low,180,Planned resurfacing at Jinxiu Avenue. centre lane closed overnight.
+INC1052,2026-03-05 11:27:00,Second Ring Road North,collision,high,36,Multi-vehicle collision on the approach to Second Ring Road North.
+INC1343,2026-03-05 11:31:00,Third Ring Road South,roadworks,low,209,"Bridge joint repair near Third Ring Road South, width restriction."
+INC1176,2026-03-05 11:44:00,Hongxing Road,congestion,low,41,Slow traffic approaching Hongxing Road after an event let out.
+INC1023,2026-03-05 12:16:00,Jinxiu Avenue,weather,low,119,Debris washed onto the carriageway at Jinxiu Avenue during the storm.
+INC1188,2026-03-05 12:20:00,Tianfu Avenue,weather,high,99,"Poor visibility in fog near Tianfu Avenue, speed limit reduced."
+INC1469,2026-03-05 12:25:00,Hongxing Road,congestion,low,91,Heavy queueing at Hongxing Road with no obvious cause.
+INC1292,2026-03-05 13:05:00,Second Ring Road North,collision,medium,88,Rear-end collision at Second Ring Road North. Minor injuries reported.
+INC1471,2026-03-05 13:20:00,Hongxing Road,breakdown,medium,25,Broken down lorry on the hard shoulder at Hongxing Road.
+INC1145,2026-03-05 13:25:00,Renmin South Road,collision,medium,84,Side impact between a taxi and a van at Renmin South Road junction.
+INC1155,2026-03-05 13:28:00,Jinxiu Avenue,roadworks,low,238,"Utility works at Jinxiu Avenue, temporary signals in place."
+INC1530,2026-03-05 14:01:00,Jinxiu Avenue,breakdown,low,21,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1151,2026-03-05 14:47:00,Jinxiu Avenue,roadworks,high,210,"Line painting at Jinxiu Avenue, rolling closure."
+INC1160,2026-03-05 15:30:00,Hongxing Road,congestion,low,31,Queues building at Hongxing Road because of signal failure.
+INC1054,2026-03-05 15:46:00,Second Ring Road North,weather,medium,71,"Poor visibility in fog near Second Ring Road North, speed limit reduced."
+INC1524,2026-03-05 16:54:00,Jiuli Dyke,weather,high,95,Debris washed onto the carriageway at Jiuli Dyke during the storm.
+INC1568,2026-03-05 16:59:00,Shuangqiao Road,weather,medium,76,Surface water and spray reported along Shuangqiao Road.
+INC1082,2026-03-05 17:05:00,Chenghua Avenue,collision,low,97,Multi-vehicle collision on the approach to Chenghua Avenue.
+INC1051,2026-03-05 17:27:00,Second Ring Road North,weather,medium,133,Debris washed onto the carriageway at Second Ring Road North during the storm.
+INC1556,2026-03-05 17:44:00,Jiuli Dyke,roadworks,medium,174,"Utility works at Jiuli Dyke, temporary signals in place."
+INC1637,2026-03-05 18:57:00,Jiuli Dyke,breakdown,low,59,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1170,2026-03-05 19:47:00,Airport Expressway,weather,medium,154,Standing water in the centre lane at Airport Expressway after heavy rain.
+INC1276,2026-03-05 20:07:00,Tianfu Avenue,roadworks,low,251,Planned resurfacing at Tianfu Avenue. offside lane closed overnight.
+INC1351,2026-03-05 20:22:00,Jinxiu Avenue,breakdown,medium,7,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1505,2026-03-05 20:25:00,Shuangqiao Road,collision,medium,58,Multi-vehicle collision on the approach to Shuangqiao Road.
+INC1584,2026-03-05 20:46:00,Third Ring Road South,roadworks,high,217,"Line painting at Third Ring Road South, rolling closure."
+INC1022,2026-03-05 21:52:00,Shuangqiao Road,congestion,medium,29,Slow traffic approaching Shuangqiao Road after an event let out.
+INC1277,2026-03-05 22:08:00,Tianfu Avenue,congestion,low,5,Heavy queueing at Tianfu Avenue with no obvious cause.
+INC1535,2026-03-05 22:56:00,Renmin South Road,roadworks,low,204,"Line painting at Renmin South Road, rolling closure."
+INC1037,2026-03-06 05:17:00,Renmin South Road,collision,medium,57,Side impact between a taxi and a van at Renmin South Road junction.
+INC1241,2026-03-06 05:24:00,Jiuli Dyke,roadworks,low,223,"Bridge joint repair near Jiuli Dyke, width restriction."
+INC1631,2026-03-06 05:43:00,Second Ring Road North,congestion,low,45,Slow traffic approaching Second Ring Road North after an event let out.
+INC1334,2026-03-06 06:10:00,Third Ring Road South,congestion,low,56,Slow traffic approaching Third Ring Road South after an event let out.
+INC1551,2026-03-06 06:34:00,Shuangqiao Road,congestion,medium,72,Queues building at Shuangqiao Road because of signal failure.
+INC1470,2026-03-06 08:11:00,Airport Expressway,roadworks,low,223,"Bridge joint repair near Airport Expressway, width restriction."
+INC1199,2026-03-06 08:34:00,Second Ring Road North,breakdown,low,44,Vehicle with a flat tyre stopped in the nearside lane at Second Ring Road North.
+INC1460,2026-03-06 08:49:00,Second Ring Road North,breakdown,medium,83,Broken down lorry on the hard shoulder at Second Ring Road North.
+INC1353,2026-03-06 08:51:00,Renmin South Road,roadworks,medium,212,"Utility works at Renmin South Road, temporary signals in place."
+INC1246,2026-03-06 09:06:00,Third Ring Road South,breakdown,low,5,Vehicle with a flat tyre stopped in the right lane at Third Ring Road South.
+INC1083,2026-03-06 10:02:00,Jiuli Dyke,breakdown,medium,42,Car out of fuel blocking the right lane near Jiuli Dyke.
+INC1606,2026-03-06 10:34:00,Chenghua Avenue,weather,high,73,"Poor visibility in fog near Chenghua Avenue, speed limit reduced."
+INC1299,2026-03-06 10:47:00,Jinxiu Avenue,breakdown,high,18,Vehicle with a flat tyre stopped in the offside lane at Jinxiu Avenue.
+INC1254,2026-03-06 11:45:00,Jiuli Dyke,breakdown,medium,82,Broken down lorry on the hard shoulder at Jiuli Dyke.
+INC1361,2026-03-06 12:08:00,Third Ring Road South,weather,medium,72,Standing water in the offside lane at Third Ring Road South after heavy rain.
+INC1191,2026-03-06 12:10:00,Jiuli Dyke,collision,high,83,Side impact between a taxi and a van at Jiuli Dyke junction.
+INC1090,2026-03-06 12:38:00,Renmin South Road,breakdown,low,32,Vehicle with a flat tyre stopped in the right lane at Renmin South Road.
+INC1035,2026-03-06 12:53:00,Renmin South Road,roadworks,low,255,"Bridge joint repair near Renmin South Road, width restriction."
+INC1128,2026-03-06 12:59:00,Tianfu Avenue,congestion,low,61,Heavy queueing at Tianfu Avenue with no obvious cause.
+INC1506,2026-03-06 14:34:00,Second Ring Road North,weather,medium,63,Surface water and spray reported along Second Ring Road North.
+INC1042,2026-03-06 15:06:00,Third Ring Road South,weather,high,88,Debris washed onto the carriageway at Third Ring Road South during the storm.
+INC1472,2026-03-06 15:17:00,Airport Expressway,weather,high,118,Standing water in the right lane at Airport Expressway after heavy rain.
+INC1180,2026-03-06 15:28:00,Jinxiu Avenue,congestion,high,38,Heavy queueing at Jinxiu Avenue with no obvious cause.
+INC1122,2026-03-06 15:52:00,Airport Expressway,roadworks,medium,238,Planned resurfacing at Airport Expressway. offside lane closed overnight.
+INC1087,2026-03-06 15:54:00,Third Ring Road South,breakdown,medium,5,Car out of fuel blocking the nearside lane near Third Ring Road South.
+INC1207,2026-03-06 16:16:00,Tianfu Avenue,breakdown,high,63,Vehicle with a flat tyre stopped in the left lane at Tianfu Avenue.
+INC1592,2026-03-06 17:25:00,Renmin South Road,congestion,high,5,Slow traffic approaching Renmin South Road after an event let out.
+INC1574,2026-03-06 17:29:00,Second Ring Road North,breakdown,medium,66,Broken down lorry on the hard shoulder at Second Ring Road North.
+INC1091,2026-03-06 17:40:00,Third Ring Road South,breakdown,medium,30,Vehicle with a flat tyre stopped in the right lane at Third Ring Road South.
+INC1498,2026-03-06 18:14:00,Jinxiu Avenue,breakdown,low,23,Bus engine failure at Jinxiu Avenue. Passengers transferred.
+INC1217,2026-03-06 18:15:00,Jinxiu Avenue,congestion,low,44,Heavy queueing at Jinxiu Avenue with no obvious cause.
+INC1165,2026-03-06 18:44:00,Jiuli Dyke,weather,medium,104,Standing water in the left lane at Jiuli Dyke after heavy rain.
+INC1249,2026-03-06 18:52:00,Second Ring Road North,collision,high,64,Rear-end collision at Second Ring Road North. Minor injuries reported.
+INC1319,2026-03-06 19:04:00,Jiuli Dyke,congestion,low,53,Heavy queueing at Jiuli Dyke with no obvious cause.
+INC1370,2026-03-06 19:27:00,Second Ring Road North,collision,medium,92,Side impact between a taxi and a van at Second Ring Road North junction.
+INC1572,2026-03-06 20:10:00,Renmin South Road,breakdown,medium,19,Vehicle with a flat tyre stopped in the centre lane at Renmin South Road.
+INC1009,2026-03-06 20:23:00,Tianfu Avenue,breakdown,low,36,Car out of fuel blocking the right lane near Tianfu Avenue.
+INC1263,2026-03-06 20:55:00,Tianfu Avenue,roadworks,low,208,"Utility works at Tianfu Avenue, temporary signals in place."
+INC1605,2026-03-06 21:34:00,Shuangqiao Road,breakdown,low,47,Car out of fuel blocking the right lane near Shuangqiao Road.
+INC1294,2026-03-06 22:01:00,Jinxiu Avenue,weather,high,112,Surface water and spray reported along Jinxiu Avenue.
+INC1158,2026-03-06 22:05:00,Jinxiu Avenue,breakdown,medium,23,Car out of fuel blocking the left lane near Jinxiu Avenue.
+INC1344,2026-03-06 22:30:00,Hongxing Road,breakdown,medium,20,Bus engine failure at Hongxing Road. Passengers transferred.
+INC1525,2026-03-06 22:43:00,Jiuli Dyke,breakdown,high,24,Broken down lorry on the hard shoulder at Jiuli Dyke.
+INC1269,2026-03-06 22:56:00,Tianfu Avenue,collision,medium,39,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1301,2026-03-07 06:03:00,Airport Expressway,congestion,medium,72,Heavy queueing at Airport Expressway with no obvious cause.
+INC1501,2026-03-07 06:16:00,Chenghua Avenue,weather,low,119,Standing water in the right lane at Chenghua Avenue after heavy rain.
+INC1381,2026-03-07 06:18:00,Tianfu Avenue,roadworks,low,225,"Bridge joint repair near Tianfu Avenue, width restriction."
+INC1586,2026-03-07 06:52:00,Airport Expressway,collision,high,22,Multi-vehicle collision on the approach to Airport Expressway.
+INC1550,2026-03-07 06:57:00,Jiuli Dyke,congestion,medium,74,Slow traffic approaching Jiuli Dyke after an event let out.
+INC1500,2026-03-07 07:08:00,Jiuli Dyke,breakdown,medium,24,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1258,2026-03-07 07:21:00,Second Ring Road North,breakdown,medium,85,Bus engine failure at Second Ring Road North. Passengers transferred.
+INC1405,2026-03-07 07:39:00,Chenghua Avenue,roadworks,low,249,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1058,2026-03-07 07:49:00,Jinxiu Avenue,congestion,low,33,Queues building at Jinxiu Avenue because of signal failure.
+INC1231,2026-03-07 07:57:00,Jiuli Dyke,collision,low,48,Side impact between a taxi and a van at Jiuli Dyke junction.
+INC1457,2026-03-07 08:01:00,Renmin South Road,congestion,low,5,Queues building at Renmin South Road because of signal failure.
+INC1185,2026-03-07 08:02:00,Airport Expressway,collision,high,29,Multi-vehicle collision on the approach to Airport Expressway.
+INC1567,2026-03-07 08:30:00,Jiuli Dyke,roadworks,low,201,"Utility works at Jiuli Dyke, temporary signals in place."
+INC1517,2026-03-07 08:45:00,Chenghua Avenue,roadworks,low,214,Planned resurfacing at Chenghua Avenue. offside lane closed overnight.
+INC1305,2026-03-07 09:02:00,Airport Expressway,roadworks,low,201,"Line painting at Airport Expressway, rolling closure."
+INC1307,2026-03-07 09:02:00,Jiuli Dyke,congestion,medium,5,Slow traffic approaching Jiuli Dyke after an event let out.
+INC1455,2026-03-07 09:21:00,Jiuli Dyke,collision,medium,70,Multi-vehicle collision on the approach to Jiuli Dyke.
+INC1194,2026-03-07 09:26:00,Jiuli Dyke,collision,medium,93,Side impact between a taxi and a van at Jiuli Dyke junction.
+INC1538,2026-03-07 09:26:00,Second Ring Road North,weather,medium,88,Standing water in the centre lane at Second Ring Road North after heavy rain.
+INC1391,2026-03-07 09:48:00,Hongxing Road,collision,high,57,Rear-end collision at Hongxing Road. Minor injuries reported.
+INC1025,2026-03-07 10:56:00,Jiuli Dyke,congestion,medium,17,Slow traffic approaching Jiuli Dyke after an event let out.
+INC1577,2026-03-07 11:06:00,Jiuli Dyke,congestion,low,28,Slow traffic approaching Jiuli Dyke after an event let out.
+INC1014,2026-03-07 11:23:00,Third Ring Road South,collision,high,63,Multi-vehicle collision on the approach to Third Ring Road South.
+INC1419,2026-03-07 11:45:00,Third Ring Road South,collision,medium,45,Multi-vehicle collision on the approach to Third Ring Road South.
+INC1327,2026-03-07 11:48:00,Renmin South Road,congestion,medium,50,Stop-start traffic through Renmin South Road for the last forty minutes.
+INC1513,2026-03-07 11:55:00,Airport Expressway,breakdown,low,59,Car out of fuel blocking the right lane near Airport Expressway.
+INC1527,2026-03-07 12:29:00,Renmin South Road,breakdown,low,22,Broken down lorry on the hard shoulder at Renmin South Road.
+INC1454,2026-03-07 12:45:00,Chenghua Avenue,collision,high,98,Side impact between a taxi and a van at Chenghua Avenue junction.
+INC1173,2026-03-07 13:09:00,Shuangqiao Road,collision,medium,80,Rear-end collision at Shuangqiao Road. Minor injuries reported.
+INC1485,2026-03-07 13:35:00,Tianfu Avenue,roadworks,low,254,"Utility works at Tianfu Avenue, temporary signals in place."
+INC1003,2026-03-07 13:39:00,Third Ring Road South,roadworks,low,191,Planned resurfacing at Third Ring Road South. right lane closed overnight.
+INC1169,2026-03-07 13:40:00,Shuangqiao Road,weather,medium,93,Debris washed onto the carriageway at Shuangqiao Road during the storm.
+INC1416,2026-03-07 13:59:00,Jinxiu Avenue,roadworks,low,210,"Line painting at Jinxiu Avenue, rolling closure."
+INC1015,2026-03-07 14:10:00,Chenghua Avenue,breakdown,medium,17,Vehicle with a flat tyre stopped in the centre lane at Chenghua Avenue.
+INC1591,2026-03-07 14:33:00,Jiuli Dyke,roadworks,low,209,"Bridge joint repair near Jiuli Dyke, width restriction."
+INC1553,2026-03-07 16:07:00,Jiuli Dyke,weather,low,56,"Poor visibility in fog near Jiuli Dyke, speed limit reduced."
+INC1123,2026-03-07 16:34:00,Jiuli Dyke,breakdown,high,43,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1096,2026-03-07 16:59:00,Shuangqiao Road,collision,medium,19,Two cars collided in the centre lane near Shuangqiao Road. One lane blocked.
+INC1136,2026-03-07 17:36:00,Tianfu Avenue,congestion,high,98,Slow traffic approaching Tianfu Avenue after an event let out.
+INC1100,2026-03-07 17:45:00,Third Ring Road South,breakdown,medium,36,Bus engine failure at Third Ring Road South. Passengers transferred.
+INC1236,2026-03-07 18:09:00,Chenghua Avenue,weather,medium,96,Debris washed onto the carriageway at Chenghua Avenue during the storm.
+INC1422,2026-03-07 18:11:00,Tianfu Avenue,weather,high,105,"Poor visibility in fog near Tianfu Avenue, speed limit reduced."
+INC1209,2026-03-07 19:00:00,Airport Expressway,congestion,low,48,Stop-start traffic through Airport Expressway for the last forty minutes.
+INC1367,2026-03-07 19:17:00,Jinxiu Avenue,weather,medium,101,Standing water in the offside lane at Jinxiu Avenue after heavy rain.
+INC1437,2026-03-07 20:23:00,Jinxiu Avenue,weather,high,113,"Poor visibility in fog near Jinxiu Avenue, speed limit reduced."
+INC1278,2026-03-07 20:55:00,Shuangqiao Road,breakdown,medium,58,Car out of fuel blocking the centre lane near Shuangqiao Road.
+INC1467,2026-03-07 21:00:00,Chenghua Avenue,breakdown,high,26,Vehicle with a flat tyre stopped in the right lane at Chenghua Avenue.
+INC1066,2026-03-07 21:12:00,Shuangqiao Road,roadworks,low,210,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1399,2026-03-07 22:07:00,Second Ring Road North,breakdown,medium,44,Vehicle with a flat tyre stopped in the left lane at Second Ring Road North.
+INC1544,2026-03-07 22:58:00,Shuangqiao Road,roadworks,low,190,Planned resurfacing at Shuangqiao Road. left lane closed overnight.
+INC1560,2026-03-08 05:09:00,Airport Expressway,weather,medium,85,"Poor visibility in fog near Airport Expressway, speed limit reduced."
+INC1618,2026-03-08 05:32:00,Tianfu Avenue,breakdown,medium,52,Car out of fuel blocking the centre lane near Tianfu Avenue.
+INC1407,2026-03-08 05:36:00,Airport Expressway,roadworks,low,236,"Bridge joint repair near Airport Expressway, width restriction."
+INC1089,2026-03-08 06:07:00,Third Ring Road South,weather,high,151,Standing water in the centre lane at Third Ring Road South after heavy rain.
+INC1593,2026-03-08 06:24:00,Renmin South Road,roadworks,low,211,"Bridge joint repair near Renmin South Road, width restriction."
+INC1240,2026-03-08 06:40:00,Shuangqiao Road,roadworks,low,211,"Line painting at Shuangqiao Road, rolling closure."
+INC1451,2026-03-08 06:41:00,Chenghua Avenue,roadworks,low,234,"Utility works at Chenghua Avenue, temporary signals in place."
+INC1044,2026-03-08 07:07:00,Airport Expressway,breakdown,low,7,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1333,2026-03-08 07:17:00,Hongxing Road,breakdown,low,48,Car out of fuel blocking the nearside lane near Hongxing Road.
+INC1053,2026-03-08 07:46:00,Hongxing Road,roadworks,medium,182,"Bridge joint repair near Hongxing Road, width restriction."
+INC1300,2026-03-08 07:49:00,Airport Expressway,roadworks,low,190,Planned resurfacing at Airport Expressway. nearside lane closed overnight.
+INC1365,2026-03-08 07:52:00,Renmin South Road,congestion,high,60,Queues building at Renmin South Road because of signal failure.
+INC1456,2026-03-08 09:13:00,Renmin South Road,weather,low,60,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1559,2026-03-08 09:17:00,Jiuli Dyke,roadworks,low,182,Planned resurfacing at Jiuli Dyke. centre lane closed overnight.
+INC1625,2026-03-08 09:18:00,Renmin South Road,collision,high,52,Multi-vehicle collision on the approach to Renmin South Road.
+INC1092,2026-03-08 10:13:00,Chenghua Avenue,roadworks,low,193,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1308,2026-03-08 10:15:00,Airport Expressway,weather,high,115,Standing water in the right lane at Airport Expressway after heavy rain.
+INC1639,2026-03-08 10:15:00,Jiuli Dyke,collision,high,95,Two cars collided in the nearside lane near Jiuli Dyke. One lane blocked.
+INC1612,2026-03-08 10:27:00,Airport Expressway,weather,low,95,Surface water and spray reported along Airport Expressway.
+INC1373,2026-03-08 10:59:00,Hongxing Road,collision,high,61,Multi-vehicle collision on the approach to Hongxing Road.
+INC1222,2026-03-08 11:00:00,Third Ring Road South,congestion,low,57,Slow traffic approaching Third Ring Road South after an event let out.
+INC1614,2026-03-08 11:16:00,Third Ring Road South,weather,high,79,Debris washed onto the carriageway at Third Ring Road South during the storm.
+INC1487,2026-03-08 11:48:00,Second Ring Road North,breakdown,low,5,Car out of fuel blocking the centre lane near Second Ring Road North.
+INC1389,2026-03-08 12:19:00,Third Ring Road South,breakdown,low,31,Vehicle with a flat tyre stopped in the right lane at Third Ring Road South.
+INC1131,2026-03-08 12:30:00,Jinxiu Avenue,weather,low,133,Debris washed onto the carriageway at Jinxiu Avenue during the storm.
+INC1252,2026-03-08 13:14:00,Second Ring Road North,weather,low,68,"Poor visibility in fog near Second Ring Road North, speed limit reduced."
+INC1377,2026-03-08 13:38:00,Airport Expressway,congestion,low,48,Queues building at Airport Expressway because of signal failure.
+INC1095,2026-03-08 13:54:00,Tianfu Avenue,roadworks,low,255,"Utility works at Tianfu Avenue, temporary signals in place."
+INC1243,2026-03-08 14:13:00,Shuangqiao Road,roadworks,low,212,"Line painting at Shuangqiao Road, rolling closure."
+INC1026,2026-03-08 14:20:00,Shuangqiao Road,weather,low,88,"Poor visibility in fog near Shuangqiao Road, speed limit reduced."
+INC1585,2026-03-08 15:21:00,Airport Expressway,breakdown,medium,11,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1112,2026-03-08 15:32:00,Third Ring Road South,weather,medium,139,Debris washed onto the carriageway at Third Ring Road South during the storm.
+INC1285,2026-03-08 15:45:00,Jiuli Dyke,weather,low,104,"Poor visibility in fog near Jiuli Dyke, speed limit reduced."
+INC1065,2026-03-08 16:19:00,Tianfu Avenue,breakdown,low,54,Vehicle with a flat tyre stopped in the left lane at Tianfu Avenue.
+INC1034,2026-03-08 16:26:00,Jinxiu Avenue,roadworks,high,213,"Line painting at Jinxiu Avenue, rolling closure."
+INC1480,2026-03-08 17:03:00,Shuangqiao Road,roadworks,medium,250,"Utility works at Shuangqiao Road, temporary signals in place."
+INC1061,2026-03-08 17:20:00,Renmin South Road,congestion,low,61,Heavy queueing at Renmin South Road with no obvious cause.
+INC1379,2026-03-08 17:22:00,Shuangqiao Road,congestion,low,65,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1232,2026-03-08 17:40:00,Third Ring Road South,weather,medium,60,Surface water and spray reported along Third Ring Road South.
+INC1510,2026-03-08 18:06:00,Jinxiu Avenue,collision,high,98,Two cars collided in the offside lane near Jinxiu Avenue. One lane blocked.
+INC1484,2026-03-08 18:17:00,Shuangqiao Road,breakdown,medium,68,Car out of fuel blocking the left lane near Shuangqiao Road.
+INC1514,2026-03-08 20:08:00,Chenghua Avenue,congestion,medium,35,Heavy queueing at Chenghua Avenue with no obvious cause.
+INC1080,2026-03-08 20:25:00,Chenghua Avenue,roadworks,medium,215,Planned resurfacing at Chenghua Avenue. centre lane closed overnight.
+INC1452,2026-03-08 20:59:00,Renmin South Road,weather,high,67,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1127,2026-03-08 21:09:00,Tianfu Avenue,collision,high,85,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1070,2026-03-08 21:22:00,Hongxing Road,breakdown,low,22,Vehicle with a flat tyre stopped in the offside lane at Hongxing Road.
+INC1198,2026-03-08 21:28:00,Third Ring Road South,roadworks,low,224,"Bridge joint repair near Third Ring Road South, width restriction."
+INC1368,2026-03-08 22:01:00,Chenghua Avenue,congestion,medium,34,Slow traffic approaching Chenghua Avenue after an event let out.
+INC1582,2026-03-08 22:05:00,Airport Expressway,breakdown,medium,74,Vehicle with a flat tyre stopped in the offside lane at Airport Expressway.
+INC1492,2026-03-08 22:44:00,Jiuli Dyke,weather,medium,68,Surface water and spray reported along Jiuli Dyke.
+INC1028,2026-03-09 05:28:00,Third Ring Road South,roadworks,low,193,Planned resurfacing at Third Ring Road South. left lane closed overnight.
+INC1387,2026-03-09 05:32:00,Jiuli Dyke,weather,medium,63,Debris washed onto the carriageway at Jiuli Dyke during the storm.
+INC1235,2026-03-09 05:46:00,Airport Expressway,congestion,low,51,Queues building at Airport Expressway because of signal failure.
+INC1117,2026-03-09 05:49:00,Jinxiu Avenue,weather,medium,53,Standing water in the nearside lane at Jinxiu Avenue after heavy rain.
+INC1396,2026-03-09 06:19:00,Third Ring Road South,collision,medium,97,Side impact between a taxi and a van at Third Ring Road South junction.
+INC1110,2026-03-09 06:46:00,Jiuli Dyke,congestion,low,53,Stop-start traffic through Jiuli Dyke for the last forty minutes.
+INC1129,2026-03-09 07:09:00,Third Ring Road South,breakdown,low,5,Broken down lorry on the hard shoulder at Third Ring Road South.
+INC1274,2026-03-09 07:30:00,Jinxiu Avenue,congestion,low,12,Queues building at Jinxiu Avenue because of signal failure.
+INC1444,2026-03-09 07:42:00,Tianfu Avenue,breakdown,high,66,Bus engine failure at Tianfu Avenue. Passengers transferred.
+INC1315,2026-03-09 08:19:00,Tianfu Avenue,breakdown,medium,8,Car out of fuel blocking the nearside lane near Tianfu Avenue.
+INC1108,2026-03-09 08:26:00,Shuangqiao Road,congestion,medium,37,Queues building at Shuangqiao Road because of signal failure.
+INC1589,2026-03-09 08:36:00,Renmin South Road,collision,medium,42,Two cars collided in the right lane near Renmin South Road. One lane blocked.
+INC1268,2026-03-09 08:56:00,Jiuli Dyke,roadworks,low,199,"Bridge joint repair near Jiuli Dyke, width restriction."
+INC1382,2026-03-09 09:28:00,Renmin South Road,congestion,low,38,Stop-start traffic through Renmin South Road for the last forty minutes.
+INC1515,2026-03-09 09:30:00,Chenghua Avenue,congestion,low,35,Stop-start traffic through Chenghua Avenue for the last forty minutes.
+INC1596,2026-03-09 09:40:00,Shuangqiao Road,congestion,medium,38,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1403,2026-03-09 09:44:00,Second Ring Road North,collision,high,102,Side impact between a taxi and a van at Second Ring Road North junction.
+INC1245,2026-03-09 09:51:00,Chenghua Avenue,roadworks,low,252,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1508,2026-03-09 10:59:00,Jinxiu Avenue,congestion,medium,14,Stop-start traffic through Jinxiu Avenue for the last forty minutes.
+INC1571,2026-03-09 11:12:00,Hongxing Road,congestion,low,29,Queues building at Hongxing Road because of signal failure.
+INC1615,2026-03-09 11:14:00,Jiuli Dyke,roadworks,low,192,"Line painting at Jiuli Dyke, rolling closure."
+INC1121,2026-03-09 11:34:00,Jiuli Dyke,congestion,low,51,Slow traffic approaching Jiuli Dyke after an event let out.
+INC1153,2026-03-09 12:06:00,Airport Expressway,congestion,low,62,Queues building at Airport Expressway because of signal failure.
+INC1348,2026-03-09 12:13:00,Renmin South Road,roadworks,low,192,"Line painting at Renmin South Road, rolling closure."
+INC1010,2026-03-09 12:21:00,Shuangqiao Road,breakdown,medium,63,Vehicle with a flat tyre stopped in the offside lane at Shuangqiao Road.
+INC1069,2026-03-09 12:23:00,Third Ring Road South,roadworks,medium,205,Planned resurfacing at Third Ring Road South. nearside lane closed overnight.
+INC1573,2026-03-09 12:25:00,Third Ring Road South,weather,high,117,Surface water and spray reported along Third Ring Road South.
+INC1019,2026-03-09 12:41:00,Hongxing Road,roadworks,high,215,"Bridge joint repair near Hongxing Road, width restriction."
+INC1545,2026-03-09 12:53:00,Renmin South Road,breakdown,low,78,Car out of fuel blocking the centre lane near Renmin South Road.
+INC1093,2026-03-09 13:13:00,Hongxing Road,breakdown,medium,5,Vehicle with a flat tyre stopped in the offside lane at Hongxing Road.
+INC1346,2026-03-09 13:15:00,Shuangqiao Road,congestion,medium,51,Stop-start traffic through Shuangqiao Road for the last forty minutes.
+INC1432,2026-03-09 13:42:00,Hongxing Road,congestion,medium,87,Heavy queueing at Hongxing Road with no obvious cause.
+INC1518,2026-03-09 14:04:00,Tianfu Avenue,breakdown,medium,32,Vehicle with a flat tyre stopped in the right lane at Tianfu Avenue.
+INC1427,2026-03-09 14:17:00,Jinxiu Avenue,congestion,medium,66,Queues building at Jinxiu Avenue because of signal failure.
+INC1120,2026-03-09 14:41:00,Tianfu Avenue,roadworks,medium,204,"Line painting at Tianfu Avenue, rolling closure."
+INC1371,2026-03-09 14:52:00,Tianfu Avenue,collision,low,63,Two cars collided in the left lane near Tianfu Avenue. One lane blocked.
+INC1251,2026-03-09 14:59:00,Shuangqiao Road,roadworks,low,223,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1311,2026-03-09 15:28:00,Airport Expressway,congestion,medium,103,Heavy queueing at Airport Expressway with no obvious cause.
+INC1349,2026-03-09 15:40:00,Renmin South Road,roadworks,low,177,"Line painting at Renmin South Road, rolling closure."
+INC1072,2026-03-09 16:28:00,Renmin South Road,congestion,medium,57,Queues building at Renmin South Road because of signal failure.
+INC1242,2026-03-09 17:16:00,Airport Expressway,congestion,low,16,Heavy queueing at Airport Expressway with no obvious cause.
+INC1046,2026-03-09 17:34:00,Hongxing Road,breakdown,medium,5,Car out of fuel blocking the left lane near Hongxing Road.
+INC1532,2026-03-09 18:12:00,Tianfu Avenue,congestion,medium,78,Queues building at Tianfu Avenue because of signal failure.
+INC1561,2026-03-09 18:50:00,Jinxiu Avenue,collision,high,85,Side impact between a taxi and a van at Jinxiu Avenue junction.
+INC1458,2026-03-09 19:23:00,Hongxing Road,collision,low,61,Multi-vehicle collision on the approach to Hongxing Road.
+INC1304,2026-03-09 19:44:00,Jiuli Dyke,roadworks,medium,218,"Utility works at Jiuli Dyke, temporary signals in place."
+INC1088,2026-03-09 20:38:00,Jiuli Dyke,collision,medium,33,Multi-vehicle collision on the approach to Jiuli Dyke.
+INC1465,2026-03-09 20:49:00,Jinxiu Avenue,breakdown,low,22,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1632,2026-03-09 20:54:00,Jinxiu Avenue,collision,low,62,Two cars collided in the left lane near Jinxiu Avenue. One lane blocked.
+INC1415,2026-03-09 20:55:00,Airport Expressway,collision,medium,86,Two cars collided in the centre lane near Airport Expressway. One lane blocked.
+INC1256,2026-03-09 21:08:00,Hongxing Road,weather,medium,93,Surface water and spray reported along Hongxing Road.
+INC1622,2026-03-09 21:28:00,Renmin South Road,collision,high,61,Multi-vehicle collision on the approach to Renmin South Road.
+INC1375,2026-03-09 22:14:00,Third Ring Road South,weather,low,111,Debris washed onto the carriageway at Third Ring Road South during the storm.
+INC1247,2026-03-10 05:20:00,Third Ring Road South,roadworks,low,175,Planned resurfacing at Third Ring Road South. offside lane closed overnight.
+INC1503,2026-03-10 05:21:00,Shuangqiao Road,roadworks,low,193,"Utility works at Shuangqiao Road, temporary signals in place."
+INC1429,2026-03-10 05:29:00,Shuangqiao Road,roadworks,low,205,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1150,2026-03-10 05:45:00,Second Ring Road North,roadworks,low,209,"Line painting at Second Ring Road North, rolling closure."
+INC1555,2026-03-10 06:37:00,Shuangqiao Road,collision,medium,75,Two cars collided in the right lane near Shuangqiao Road. One lane blocked.
+INC1219,2026-03-10 06:55:00,Third Ring Road South,congestion,high,68,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1264,2026-03-10 06:57:00,Airport Expressway,collision,low,95,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1020,2026-03-10 07:48:00,Chenghua Avenue,breakdown,low,10,Bus engine failure at Chenghua Avenue. Passengers transferred.
+INC1013,2026-03-10 07:50:00,Third Ring Road South,congestion,low,5,Stop-start traffic through Third Ring Road South for the last forty minutes.
+INC1289,2026-03-10 08:05:00,Shuangqiao Road,breakdown,high,65,Bus engine failure at Shuangqiao Road. Passengers transferred.
+INC1049,2026-03-10 08:13:00,Third Ring Road South,roadworks,low,242,"Line painting at Third Ring Road South, rolling closure."
+INC1228,2026-03-10 08:26:00,Second Ring Road North,collision,high,46,Two cars collided in the right lane near Second Ring Road North. One lane blocked.
+INC1340,2026-03-10 08:39:00,Airport Expressway,weather,medium,93,Debris washed onto the carriageway at Airport Expressway during the storm.
+INC1126,2026-03-10 09:05:00,Hongxing Road,collision,low,74,Rear-end collision at Hongxing Road. Minor injuries reported.
+INC1410,2026-03-10 11:19:00,Tianfu Avenue,congestion,low,18,Stop-start traffic through Tianfu Avenue for the last forty minutes.
+INC1566,2026-03-10 11:40:00,Chenghua Avenue,roadworks,low,215,Planned resurfacing at Chenghua Avenue. nearside lane closed overnight.
+INC1226,2026-03-10 12:18:00,Renmin South Road,breakdown,medium,80,Bus engine failure at Renmin South Road. Passengers transferred.
+INC1326,2026-03-10 12:58:00,Renmin South Road,collision,high,99,Side impact between a taxi and a van at Renmin South Road junction.
+INC1317,2026-03-10 13:47:00,Shuangqiao Road,collision,high,80,Rear-end collision at Shuangqiao Road. Minor injuries reported.
+INC1224,2026-03-10 13:54:00,Jinxiu Avenue,breakdown,low,69,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1302,2026-03-10 13:55:00,Airport Expressway,roadworks,low,205,"Line painting at Airport Expressway, rolling closure."
+INC1115,2026-03-10 13:56:00,Tianfu Avenue,congestion,low,33,Heavy queueing at Tianfu Avenue with no obvious cause.
+INC1154,2026-03-10 14:53:00,Chenghua Avenue,roadworks,medium,251,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1103,2026-03-10 15:03:00,Third Ring Road South,breakdown,medium,14,Vehicle with a flat tyre stopped in the nearside lane at Third Ring Road South.
+INC1193,2026-03-10 15:41:00,Jinxiu Avenue,collision,medium,81,Side impact between a taxi and a van at Jinxiu Avenue junction.
+INC1529,2026-03-10 15:50:00,Airport Expressway,congestion,high,34,Queues building at Airport Expressway because of signal failure.
+INC1635,2026-03-10 16:00:00,Jiuli Dyke,breakdown,low,24,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1474,2026-03-10 16:12:00,Chenghua Avenue,breakdown,medium,67,Bus engine failure at Chenghua Avenue. Passengers transferred.
+INC1477,2026-03-10 16:46:00,Hongxing Road,collision,medium,97,Multi-vehicle collision on the approach to Hongxing Road.
+INC1050,2026-03-10 17:11:00,Shuangqiao Road,breakdown,low,84,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1024,2026-03-10 17:25:00,Third Ring Road South,breakdown,low,25,Car out of fuel blocking the centre lane near Third Ring Road South.
+INC1144,2026-03-10 18:47:00,Hongxing Road,breakdown,low,36,Bus engine failure at Hongxing Road. Passengers transferred.
+INC1383,2026-03-10 18:53:00,Shuangqiao Road,roadworks,low,193,"Bridge joint repair near Shuangqiao Road, width restriction."
+INC1205,2026-03-10 19:18:00,Renmin South Road,congestion,medium,16,Stop-start traffic through Renmin South Road for the last forty minutes.
+INC1047,2026-03-10 19:30:00,Shuangqiao Road,collision,low,50,Rear-end collision at Shuangqiao Road. Minor injuries reported.
+INC1167,2026-03-10 19:59:00,Shuangqiao Road,weather,medium,98,Standing water in the right lane at Shuangqiao Road after heavy rain.
+INC1275,2026-03-10 20:43:00,Tianfu Avenue,breakdown,low,54,Vehicle with a flat tyre stopped in the centre lane at Tianfu Avenue.
+INC1558,2026-03-10 20:45:00,Chenghua Avenue,weather,medium,70,"Poor visibility in fog near Chenghua Avenue, speed limit reduced."
+INC1512,2026-03-10 21:02:00,Third Ring Road South,weather,high,88,Standing water in the nearside lane at Third Ring Road South after heavy rain.
+INC1397,2026-03-10 21:06:00,Third Ring Road South,weather,medium,98,Surface water and spray reported along Third Ring Road South.
+INC1004,2026-03-10 21:14:00,Jiuli Dyke,breakdown,low,25,Vehicle with a flat tyre stopped in the offside lane at Jiuli Dyke.
+INC1118,2026-03-10 21:56:00,Tianfu Avenue,weather,high,114,"Poor visibility in fog near Tianfu Avenue, speed limit reduced."
+INC1063,2026-03-10 22:01:00,Jiuli Dyke,roadworks,low,190,Planned resurfacing at Jiuli Dyke. right lane closed overnight.
+INC1282,2026-03-10 22:20:00,Chenghua Avenue,congestion,medium,52,Stop-start traffic through Chenghua Avenue for the last forty minutes.
+INC1212,2026-03-10 22:55:00,Hongxing Road,congestion,medium,19,Queues building at Hongxing Road because of signal failure.
+INC1215,2026-03-10 22:59:00,Shuangqiao Road,weather,medium,82,Standing water in the centre lane at Shuangqiao Road after heavy rain.
+INC1636,2026-03-11 05:23:00,Tianfu Avenue,weather,medium,53,"Poor visibility in fog near Tianfu Avenue, speed limit reduced."
+INC1071,2026-03-11 05:32:00,Jinxiu Avenue,congestion,low,23,Heavy queueing at Jinxiu Avenue with no obvious cause.
+INC1462,2026-03-11 06:45:00,Renmin South Road,weather,medium,93,Surface water and spray reported along Renmin South Road.
+INC1481,2026-03-11 08:06:00,Shuangqiao Road,breakdown,high,59,Bus engine failure at Shuangqiao Road. Passengers transferred.
+INC1031,2026-03-11 08:25:00,Jinxiu Avenue,collision,medium,57,Side impact between a taxi and a van at Jinxiu Avenue junction.
+INC1135,2026-03-11 08:31:00,Second Ring Road North,weather,medium,130,Standing water in the offside lane at Second Ring Road North after heavy rain.
+INC1260,2026-03-11 08:44:00,Hongxing Road,breakdown,low,39,Bus engine failure at Hongxing Road. Passengers transferred.
+INC1156,2026-03-11 09:42:00,Jiuli Dyke,weather,low,124,"Poor visibility in fog near Jiuli Dyke, speed limit reduced."
+INC1323,2026-03-11 10:02:00,Tianfu Avenue,weather,high,96,Standing water in the offside lane at Tianfu Avenue after heavy rain.
+INC1613,2026-03-11 10:19:00,Hongxing Road,congestion,low,52,Heavy queueing at Hongxing Road with no obvious cause.
+INC1424,2026-03-11 10:48:00,Jiuli Dyke,breakdown,medium,70,Car out of fuel blocking the nearside lane near Jiuli Dyke.
+INC1179,2026-03-11 11:04:00,Renmin South Road,collision,medium,83,Two cars collided in the right lane near Renmin South Road. One lane blocked.
+INC1495,2026-03-11 11:33:00,Shuangqiao Road,breakdown,medium,34,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1316,2026-03-11 11:52:00,Tianfu Avenue,breakdown,low,63,Broken down lorry on the hard shoulder at Tianfu Avenue.
+INC1533,2026-03-11 11:56:00,Tianfu Avenue,collision,medium,65,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1621,2026-03-11 12:05:00,Second Ring Road North,weather,high,89,Surface water and spray reported along Second Ring Road North.
+INC1578,2026-03-11 12:21:00,Hongxing Road,collision,high,89,Multi-vehicle collision on the approach to Hongxing Road.
+INC1588,2026-03-11 12:21:00,Shuangqiao Road,roadworks,high,240,"Line painting at Shuangqiao Road, rolling closure."
+INC1196,2026-03-11 13:22:00,Jinxiu Avenue,breakdown,medium,23,Vehicle with a flat tyre stopped in the offside lane at Jinxiu Avenue.
+INC1130,2026-03-11 13:53:00,Shuangqiao Road,congestion,low,44,Queues building at Shuangqiao Road because of signal failure.
+INC1195,2026-03-11 14:10:00,Jiuli Dyke,weather,high,102,Debris washed onto the carriageway at Jiuli Dyke during the storm.
+INC1434,2026-03-11 14:55:00,Chenghua Avenue,collision,high,73,Side impact between a taxi and a van at Chenghua Avenue junction.
+INC1438,2026-03-11 14:55:00,Airport Expressway,breakdown,low,5,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1190,2026-03-11 14:58:00,Jiuli Dyke,roadworks,medium,208,"Bridge joint repair near Jiuli Dyke, width restriction."
+INC1448,2026-03-11 16:12:00,Airport Expressway,roadworks,medium,241,Planned resurfacing at Airport Expressway. offside lane closed overnight.
+INC1523,2026-03-11 16:21:00,Chenghua Avenue,breakdown,medium,40,Broken down lorry on the hard shoulder at Chenghua Avenue.
+INC1059,2026-03-11 16:28:00,Second Ring Road North,weather,high,89,Surface water and spray reported along Second Ring Road North.
+INC1041,2026-03-11 16:53:00,Renmin South Road,weather,high,79,Standing water in the nearside lane at Renmin South Road after heavy rain.
+INC1166,2026-03-11 17:06:00,Jinxiu Avenue,breakdown,high,5,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1238,2026-03-11 17:14:00,Chenghua Avenue,collision,low,39,Rear-end collision at Chenghua Avenue. Minor injuries reported.
+INC1290,2026-03-11 17:16:00,Hongxing Road,roadworks,low,179,Planned resurfacing at Hongxing Road. right lane closed overnight.
+INC1595,2026-03-11 17:27:00,Chenghua Avenue,congestion,low,60,Heavy queueing at Chenghua Avenue with no obvious cause.
+INC1073,2026-03-11 17:46:00,Third Ring Road South,breakdown,low,55,Bus engine failure at Third Ring Road South. Passengers transferred.
+INC1395,2026-03-11 17:51:00,Airport Expressway,roadworks,medium,208,"Line painting at Airport Expressway, rolling closure."
+INC1030,2026-03-11 18:59:00,Airport Expressway,collision,medium,63,Multi-vehicle collision on the approach to Airport Expressway.
+INC1332,2026-03-11 19:13:00,Tianfu Avenue,breakdown,low,57,Car out of fuel blocking the centre lane near Tianfu Avenue.
+INC1182,2026-03-11 19:29:00,Chenghua Avenue,collision,medium,33,Multi-vehicle collision on the approach to Chenghua Avenue.
+INC1012,2026-03-11 19:36:00,Tianfu Avenue,weather,high,82,Debris washed onto the carriageway at Tianfu Avenue during the storm.
+INC1229,2026-03-11 19:37:00,Jiuli Dyke,breakdown,medium,65,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1137,2026-03-11 20:25:00,Shuangqiao Road,collision,low,73,Rear-end collision at Shuangqiao Road. Minor injuries reported.
+INC1270,2026-03-11 20:39:00,Shuangqiao Road,breakdown,low,89,Vehicle with a flat tyre stopped in the offside lane at Shuangqiao Road.
+INC1255,2026-03-11 21:21:00,Airport Expressway,congestion,medium,48,Heavy queueing at Airport Expressway with no obvious cause.
+INC1580,2026-03-11 22:40:00,Third Ring Road South,roadworks,medium,225,"Line painting at Third Ring Road South, rolling closure."
+INC1374,2026-03-12 05:10:00,Jinxiu Avenue,weather,medium,85,Standing water in the right lane at Jinxiu Avenue after heavy rain.
+INC1124,2026-03-12 05:32:00,Chenghua Avenue,congestion,low,58,Queues building at Chenghua Avenue because of signal failure.
+INC1102,2026-03-12 05:33:00,Renmin South Road,weather,medium,115,Debris washed onto the carriageway at Renmin South Road during the storm.
+INC1540,2026-03-12 05:41:00,Airport Expressway,collision,high,103,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1039,2026-03-12 05:47:00,Airport Expressway,collision,low,79,Rear-end collision at Airport Expressway. Minor injuries reported.
+INC1372,2026-03-12 06:02:00,Third Ring Road South,breakdown,low,40,Car out of fuel blocking the left lane near Third Ring Road South.
+INC1221,2026-03-12 07:33:00,Third Ring Road South,congestion,medium,49,Stop-start traffic through Third Ring Road South for the last forty minutes.
+INC1239,2026-03-12 07:40:00,Jinxiu Avenue,congestion,medium,37,Stop-start traffic through Jinxiu Avenue for the last forty minutes.
+INC1552,2026-03-12 09:00:00,Chenghua Avenue,roadworks,medium,202,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1043,2026-03-12 09:18:00,Hongxing Road,weather,medium,64,Debris washed onto the carriageway at Hongxing Road during the storm.
+INC1027,2026-03-12 09:53:00,Jiuli Dyke,breakdown,low,9,Bus engine failure at Jiuli Dyke. Passengers transferred.
+INC1032,2026-03-12 09:56:00,Second Ring Road North,weather,high,71,"Poor visibility in fog near Second Ring Road North, speed limit reduced."
+INC1109,2026-03-12 10:09:00,Third Ring Road South,congestion,low,47,Slow traffic approaching Third Ring Road South after an event let out.
+INC1067,2026-03-12 10:20:00,Third Ring Road South,congestion,low,62,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1105,2026-03-12 10:36:00,Tianfu Avenue,weather,low,36,Surface water and spray reported along Tianfu Avenue.
+INC1598,2026-03-12 10:52:00,Airport Expressway,breakdown,medium,28,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1442,2026-03-12 11:58:00,Hongxing Road,breakdown,medium,37,Car out of fuel blocking the left lane near Hongxing Road.
+INC1002,2026-03-12 12:07:00,Tianfu Avenue,weather,low,102,Standing water in the right lane at Tianfu Avenue after heavy rain.
+INC1011,2026-03-12 12:28:00,Jinxiu Avenue,congestion,low,47,Queues building at Jinxiu Avenue because of signal failure.
+INC1029,2026-03-12 12:28:00,Jinxiu Avenue,breakdown,high,33,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1575,2026-03-12 12:43:00,Tianfu Avenue,collision,medium,60,Two cars collided in the right lane near Tianfu Avenue. One lane blocked.
+INC1497,2026-03-12 13:37:00,Jinxiu Avenue,weather,medium,112,Standing water in the centre lane at Jinxiu Avenue after heavy rain.
+INC1114,2026-03-12 14:25:00,Tianfu Avenue,breakdown,low,39,Vehicle with a flat tyre stopped in the right lane at Tianfu Avenue.
+INC1265,2026-03-12 16:04:00,Tianfu Avenue,breakdown,low,65,Vehicle with a flat tyre stopped in the centre lane at Tianfu Avenue.
+INC1345,2026-03-12 16:18:00,Third Ring Road South,congestion,high,45,Slow traffic approaching Third Ring Road South after an event let out.
+INC1328,2026-03-12 16:46:00,Hongxing Road,breakdown,medium,10,Vehicle with a flat tyre stopped in the nearside lane at Hongxing Road.
+INC1040,2026-03-12 16:51:00,Second Ring Road North,collision,medium,94,Two cars collided in the offside lane near Second Ring Road North. One lane blocked.
+INC1177,2026-03-12 17:15:00,Third Ring Road South,congestion,low,77,Queues building at Third Ring Road South because of signal failure.
+INC1306,2026-03-12 17:26:00,Second Ring Road North,collision,high,35,Multi-vehicle collision on the approach to Second Ring Road North.
+INC1097,2026-03-12 18:00:00,Renmin South Road,weather,low,78,Surface water and spray reported along Renmin South Road.
+INC1541,2026-03-12 19:22:00,Jiuli Dyke,congestion,high,38,Heavy queueing at Jiuli Dyke with no obvious cause.
+INC1213,2026-03-12 19:43:00,Shuangqiao Road,congestion,low,60,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1411,2026-03-12 21:02:00,Jinxiu Avenue,weather,low,99,"Poor visibility in fog near Jinxiu Avenue, speed limit reduced."
+INC1266,2026-03-12 21:14:00,Jiuli Dyke,breakdown,low,53,Vehicle with a flat tyre stopped in the left lane at Jiuli Dyke.
+INC1106,2026-03-12 21:29:00,Shuangqiao Road,weather,high,93,Debris washed onto the carriageway at Shuangqiao Road during the storm.
+INC1181,2026-03-12 21:32:00,Jinxiu Avenue,weather,medium,83,Debris washed onto the carriageway at Jinxiu Avenue during the storm.
+INC1608,2026-03-13 05:30:00,Hongxing Road,breakdown,low,69,Broken down lorry on the hard shoulder at Hongxing Road.
+INC1094,2026-03-13 05:45:00,Jinxiu Avenue,collision,high,61,Rear-end collision at Jinxiu Avenue. Minor injuries reported.
+INC1033,2026-03-13 06:15:00,Chenghua Avenue,collision,high,78,Two cars collided in the left lane near Chenghua Avenue. One lane blocked.
+INC1425,2026-03-13 06:21:00,Jinxiu Avenue,breakdown,medium,52,Bus engine failure at Jinxiu Avenue. Passengers transferred.
+INC1187,2026-03-13 06:37:00,Chenghua Avenue,collision,high,21,Rear-end collision at Chenghua Avenue. Minor injuries reported.
+INC1461,2026-03-13 07:05:00,Jiuli Dyke,weather,medium,114,"Poor visibility in fog near Jiuli Dyke, speed limit reduced."
+INC1325,2026-03-13 07:08:00,Renmin South Road,collision,medium,62,Two cars collided in the offside lane near Renmin South Road. One lane blocked.
+INC1038,2026-03-13 07:24:00,Airport Expressway,roadworks,low,201,"Line painting at Airport Expressway, rolling closure."
+INC1354,2026-03-13 07:30:00,Jiuli Dyke,weather,low,151,Surface water and spray reported along Jiuli Dyke.
+INC1113,2026-03-13 07:54:00,Tianfu Avenue,breakdown,high,7,Vehicle with a flat tyre stopped in the right lane at Tianfu Avenue.
+INC1607,2026-03-13 08:11:00,Shuangqiao Road,breakdown,medium,75,Car out of fuel blocking the nearside lane near Shuangqiao Road.
+INC1581,2026-03-13 08:20:00,Tianfu Avenue,breakdown,medium,39,Broken down lorry on the hard shoulder at Tianfu Avenue.
+INC1271,2026-03-13 08:48:00,Chenghua Avenue,congestion,low,62,Slow traffic approaching Chenghua Avenue after an event let out.
+INC1337,2026-03-13 08:58:00,Hongxing Road,roadworks,medium,217,Planned resurfacing at Hongxing Road. offside lane closed overnight.
+INC1537,2026-03-13 09:15:00,Jinxiu Avenue,roadworks,high,242,Planned resurfacing at Jinxiu Avenue. left lane closed overnight.
+INC1620,2026-03-13 09:49:00,Second Ring Road North,breakdown,medium,63,Broken down lorry on the hard shoulder at Second Ring Road North.
+INC1398,2026-03-13 10:22:00,Third Ring Road South,congestion,high,52,Queues building at Third Ring Road South because of signal failure.
+INC1543,2026-03-13 10:29:00,Chenghua Avenue,collision,high,75,Rear-end collision at Chenghua Avenue. Minor injuries reported.
+INC1386,2026-03-13 10:55:00,Shuangqiao Road,congestion,medium,52,Stop-start traffic through Shuangqiao Road for the last forty minutes.
+INC1164,2026-03-13 12:03:00,Jiuli Dyke,breakdown,medium,20,Broken down lorry on the hard shoulder at Jiuli Dyke.
+INC1355,2026-03-13 12:31:00,Jiuli Dyke,weather,high,92,"Poor visibility in fog near Jiuli Dyke, speed limit reduced."
+INC1104,2026-03-13 12:53:00,Jiuli Dyke,breakdown,high,73,Car out of fuel blocking the left lane near Jiuli Dyke.
+INC1163,2026-03-13 13:03:00,Renmin South Road,weather,medium,79,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1200,2026-03-13 13:32:00,Hongxing Road,collision,medium,61,Multi-vehicle collision on the approach to Hongxing Road.
+INC1085,2026-03-13 13:37:00,Third Ring Road South,weather,high,106,"Poor visibility in fog near Third Ring Road South, speed limit reduced."
+INC1116,2026-03-13 13:39:00,Third Ring Road South,congestion,high,30,Slow traffic approaching Third Ring Road South after an event let out.
+INC1408,2026-03-13 14:06:00,Third Ring Road South,congestion,low,60,Heavy queueing at Third Ring Road South with no obvious cause.
+INC1206,2026-03-13 15:21:00,Third Ring Road South,weather,low,72,Surface water and spray reported along Third Ring Road South.
+INC1148,2026-03-13 16:35:00,Chenghua Avenue,collision,low,90,Two cars collided in the centre lane near Chenghua Avenue. One lane blocked.
+INC1531,2026-03-13 16:37:00,Jiuli Dyke,weather,medium,42,Debris washed onto the carriageway at Jiuli Dyke during the storm.
+INC1329,2026-03-13 17:36:00,Shuangqiao Road,congestion,low,37,Heavy queueing at Shuangqiao Road with no obvious cause.
+INC1280,2026-03-13 17:39:00,Third Ring Road South,roadworks,low,219,"Line painting at Third Ring Road South, rolling closure."
+INC1554,2026-03-13 17:41:00,Shuangqiao Road,breakdown,low,26,Bus engine failure at Shuangqiao Road. Passengers transferred.
+INC1350,2026-03-13 18:02:00,Tianfu Avenue,roadworks,medium,214,Planned resurfacing at Tianfu Avenue. centre lane closed overnight.
+INC1376,2026-03-13 18:14:00,Second Ring Road North,weather,high,96,Debris washed onto the carriageway at Second Ring Road North during the storm.
+INC1223,2026-03-13 18:17:00,Shuangqiao Road,breakdown,low,6,Vehicle with a flat tyre stopped in the right lane at Shuangqiao Road.
+INC1062,2026-03-13 18:21:00,Jiuli Dyke,congestion,medium,46,Stop-start traffic through Jiuli Dyke for the last forty minutes.
+INC1634,2026-03-13 18:24:00,Chenghua Avenue,collision,low,100,Side impact between a taxi and a van at Chenghua Avenue junction.
+INC1048,2026-03-13 18:49:00,Shuangqiao Road,roadworks,medium,225,"Line painting at Shuangqiao Road, rolling closure."
+INC1479,2026-03-13 19:08:00,Shuangqiao Road,collision,low,74,Side impact between a taxi and a van at Shuangqiao Road junction.
+INC1463,2026-03-13 19:50:00,Airport Expressway,roadworks,low,202,"Bridge joint repair near Airport Expressway, width restriction."
+INC1076,2026-03-13 20:38:00,Chenghua Avenue,roadworks,high,217,"Bridge joint repair near Chenghua Avenue, width restriction."
+INC1186,2026-03-13 20:46:00,Jiuli Dyke,collision,low,78,Rear-end collision at Jiuli Dyke. Minor injuries reported.
+INC1590,2026-03-13 20:57:00,Second Ring Road North,roadworks,low,232,Planned resurfacing at Second Ring Road North. left lane closed overnight.
+INC1400,2026-03-13 21:31:00,Second Ring Road North,roadworks,low,209,"Bridge joint repair near Second Ring Road North, width restriction."
+INC1214,2026-03-13 21:58:00,Third Ring Road South,congestion,medium,57,Slow traffic approaching Third Ring Road South after an event let out.
+INC1293,2026-03-13 22:16:00,Tianfu Avenue,congestion,low,50,Queues building at Tianfu Avenue because of signal failure.
+INC1549,2026-03-14 05:23:00,Jiuli Dyke,breakdown,low,54,Car out of fuel blocking the offside lane near Jiuli Dyke.
+INC1055,2026-03-14 05:45:00,Airport Expressway,weather,medium,129,Surface water and spray reported along Airport Expressway.
+INC1489,2026-03-14 05:45:00,Third Ring Road South,weather,low,48,"Poor visibility in fog near Third Ring Road South, speed limit reduced."
+INC1542,2026-03-14 05:45:00,Shuangqiao Road,weather,medium,122,Standing water in the centre lane at Shuangqiao Road after heavy rain.
+INC1363,2026-03-14 06:11:00,Second Ring Road North,weather,high,107,Surface water and spray reported along Second Ring Road North.
+INC1303,2026-03-14 06:45:00,Tianfu Avenue,congestion,low,62,Slow traffic approaching Tianfu Avenue after an event let out.
+INC1519,2026-03-14 07:00:00,Hongxing Road,collision,high,98,Rear-end collision at Hongxing Road. Minor injuries reported.
+INC1139,2026-03-14 07:05:00,Tianfu Avenue,collision,medium,77,Side impact between a taxi and a van at Tianfu Avenue junction.
+INC1536,2026-03-14 07:50:00,Shuangqiao Road,breakdown,medium,33,Vehicle with a flat tyre stopped in the nearside lane at Shuangqiao Road.
+INC1570,2026-03-14 08:49:00,Jinxiu Avenue,breakdown,medium,55,Broken down lorry on the hard shoulder at Jinxiu Avenue.
+INC1284,2026-03-14 09:05:00,Renmin South Road,weather,medium,123,"Poor visibility in fog near Renmin South Road, speed limit reduced."
+INC1488,2026-03-14 09:24:00,Renmin South Road,breakdown,medium,48,Car out of fuel blocking the right lane near Renmin South Road.
+INC1548,2026-03-14 09:42:00,Airport Expressway,roadworks,high,186,"Bridge joint repair near Airport Expressway, width restriction."
+INC1272,2026-03-14 11:01:00,Renmin South Road,roadworks,low,276,"Bridge joint repair near Renmin South Road, width restriction."
+INC1623,2026-03-14 11:05:00,Tianfu Avenue,weather,medium,73,"Poor visibility in fog near Tianfu Avenue, speed limit reduced."
+INC1359,2026-03-14 11:19:00,Jinxiu Avenue,congestion,medium,6,Queues building at Jinxiu Avenue because of signal failure.
+INC1516,2026-03-14 11:39:00,Renmin South Road,collision,high,67,Two cars collided in the right lane near Renmin South Road. One lane blocked.
+INC1426,2026-03-14 11:45:00,Jinxiu Avenue,weather,low,118,Surface water and spray reported along Jinxiu Avenue.
+INC1509,2026-03-14 12:14:00,Tianfu Avenue,weather,medium,104,Surface water and spray reported along Tianfu Avenue.
+INC1624,2026-03-14 12:28:00,Jiuli Dyke,weather,high,111,Surface water and spray reported along Jiuli Dyke.
+INC1502,2026-03-14 13:16:00,Airport Expressway,collision,medium,101,Multi-vehicle collision on the approach to Airport Expressway.
+INC1504,2026-03-14 13:52:00,Airport Expressway,breakdown,medium,5,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1006,2026-03-14 14:02:00,Jinxiu Avenue,weather,high,81,Debris washed onto the carriageway at Jinxiu Avenue during the storm.
+INC1617,2026-03-14 14:46:00,Airport Expressway,breakdown,medium,40,Vehicle with a flat tyre stopped in the centre lane at Airport Expressway.
+INC1450,2026-03-14 15:00:00,Tianfu Avenue,weather,high,87,Standing water in the right lane at Tianfu Avenue after heavy rain.
+INC1248,2026-03-14 15:42:00,Shuangqiao Road,roadworks,medium,155,"Line painting at Shuangqiao Road, rolling closure."
+INC1309,2026-03-14 15:58:00,Shuangqiao Road,collision,medium,18,Two cars collided in the left lane near Shuangqiao Road. One lane blocked.
+INC1202,2026-03-14 16:08:00,Tianfu Avenue,collision,high,73,Multi-vehicle collision on the approach to Tianfu Avenue.
+INC1534,2026-03-14 16:53:00,Jiuli Dyke,congestion,high,44,Stop-start traffic through Jiuli Dyke for the last forty minutes.
+INC1159,2026-03-14 16:55:00,Shuangqiao Road,weather,medium,112,Standing water in the centre lane at Shuangqiao Road after heavy rain.
+INC1547,2026-03-14 17:11:00,Third Ring Road South,breakdown,low,15,Car out of fuel blocking the nearside lane near Third Ring Road South.
+INC1583,2026-03-14 18:03:00,Chenghua Avenue,weather,low,54,Standing water in the offside lane at Chenghua Avenue after heavy rain.
+INC1021,2026-03-14 18:20:00,Jiuli Dyke,breakdown,low,23,Car out of fuel blocking the offside lane near Jiuli Dyke.
+INC1630,2026-03-14 18:53:00,Jinxiu Avenue,weather,medium,97,Debris washed onto the carriageway at Jinxiu Avenue during the storm.
+INC1296,2026-03-14 19:23:00,Airport Expressway,weather,low,83,"Poor visibility in fog near Airport Expressway, speed limit reduced."
+INC1491,2026-03-14 19:32:00,Second Ring Road North,breakdown,high,9,Car out of fuel blocking the left lane near Second Ring Road North.
+INC1594,2026-03-14 19:48:00,Third Ring Road South,roadworks,high,233,"Utility works at Third Ring Road South, temporary signals in place."
+INC1358,2026-03-14 20:08:00,Airport Expressway,breakdown,low,33,Bus engine failure at Airport Expressway. Passengers transferred.
+INC1402,2026-03-14 20:32:00,Third Ring Road South,roadworks,medium,229,Planned resurfacing at Third Ring Road South. centre lane closed overnight.
+INC1338,2026-03-14 20:50:00,Jiuli Dyke,congestion,high,62,Stop-start traffic through Jiuli Dyke for the last forty minutes.
+INC1320,2026-03-14 21:49:00,Second Ring Road North,congestion,low,60,Queues building at Second Ring Road North because of signal failure.
+INC1420,2026-03-15 05:00:00,Hongxing Road,congestion,medium,67,Slow traffic approaching Hongxing Road after an event let out.
+INC1604,2026-03-15 05:08:00,Jinxiu Avenue,congestion,medium,5,Stop-start traffic through Jinxiu Avenue for the last forty minutes.
+INC1446,2026-03-15 05:17:00,Tianfu Avenue,weather,medium,105,Surface water and spray reported along Tianfu Avenue.
+INC1262,2026-03-15 07:23:00,Tianfu Avenue,weather,medium,87,Surface water and spray reported along Tianfu Avenue.
+INC1388,2026-03-15 07:32:00,Jinxiu Avenue,roadworks,medium,183,"Bridge joint repair near Jinxiu Avenue, width restriction."
+INC1638,2026-03-15 08:52:00,Second Ring Road North,roadworks,medium,209,"Bridge joint repair near Second Ring Road North, width restriction."
+INC1633,2026-03-15 08:59:00,Shuangqiao Road,weather,medium,84,"Poor visibility in fog near Shuangqiao Road, speed limit reduced."
+INC1433,2026-03-15 09:10:00,Shuangqiao Road,breakdown,low,72,Vehicle with a flat tyre stopped in the nearside lane at Shuangqiao Road.
+INC1557,2026-03-15 09:10:00,Renmin South Road,congestion,high,51,Stop-start traffic through Renmin South Road for the last forty minutes.
+INC1409,2026-03-15 09:21:00,Hongxing Road,roadworks,low,258,"Bridge joint repair near Hongxing Road, width restriction."
+INC1342,2026-03-15 10:35:00,Second Ring Road North,congestion,low,47,Queues building at Second Ring Road North because of signal failure.
+INC1619,2026-03-15 10:38:00,Shuangqiao Road,breakdown,low,16,Broken down lorry on the hard shoulder at Shuangqiao Road.
+INC1233,2026-03-15 10:43:00,Jiuli Dyke,breakdown,low,59,Car out of fuel blocking the centre lane near Jiuli Dyke.
+INC1494,2026-03-15 10:56:00,Renmin South Road,collision,high,67,Side impact between a taxi and a van at Renmin South Road junction.
+INC1253,2026-03-15 11:00:00,Hongxing Road,congestion,low,76,Slow traffic approaching Hongxing Road after an event let out.
+INC1336,2026-03-15 11:08:00,Renmin South Road,breakdown,low,22,Bus engine failure at Renmin South Road. Passengers transferred.
+INC1257,2026-03-15 11:18:00,Second Ring Road North,breakdown,medium,78,Bus engine failure at Second Ring Road North. Passengers transferred.
+INC1602,2026-03-15 11:37:00,Airport Expressway,congestion,low,62,Stop-start traffic through Airport Expressway for the last forty minutes.
+INC1077,2026-03-15 11:46:00,Chenghua Avenue,weather,high,162,Surface water and spray reported along Chenghua Avenue.
+INC1453,2026-03-15 12:16:00,Hongxing Road,breakdown,low,17,Car out of fuel blocking the offside lane near Hongxing Road.
+INC1482,2026-03-15 12:17:00,Airport Expressway,breakdown,low,16,Vehicle with a flat tyre stopped in the nearside lane at Airport Expressway.
+INC1468,2026-03-15 12:34:00,Second Ring Road North,weather,medium,89,"Poor visibility in fog near Second Ring Road North, speed limit reduced."
+INC1086,2026-03-15 13:11:00,Third Ring Road South,congestion,low,25,Slow traffic approaching Third Ring Road South after an event let out.
+INC1218,2026-03-15 13:15:00,Shuangqiao Road,collision,low,80,Multi-vehicle collision on the approach to Shuangqiao Road.
+INC1546,2026-03-15 14:07:00,Tianfu Avenue,roadworks,low,216,Planned resurfacing at Tianfu Avenue. nearside lane closed overnight.
+INC1392,2026-03-15 14:47:00,Second Ring Road North,breakdown,low,39,Vehicle with a flat tyre stopped in the right lane at Second Ring Road North.
+INC1220,2026-03-15 14:49:00,Renmin South Road,congestion,low,74,Queues building at Renmin South Road because of signal failure.
+INC1366,2026-03-15 15:09:00,Tianfu Avenue,weather,high,89,Standing water in the nearside lane at Tianfu Avenue after heavy rain.
+INC1107,2026-03-15 15:14:00,Shuangqiao Road,collision,high,56,Side impact between a taxi and a van at Shuangqiao Road junction.
+INC1418,2026-03-15 16:09:00,Second Ring Road North,breakdown,high,33,Bus engine failure at Second Ring Road North. Passengers transferred.
+INC1057,2026-03-15 16:33:00,Second Ring Road North,roadworks,high,182,Planned resurfacing at Second Ring Road North. nearside lane closed overnight.
+INC1499,2026-03-15 17:03:00,Shuangqiao Road,collision,low,107,Two cars collided in the centre lane near Shuangqiao Road. One lane blocked.
+INC1064,2026-03-15 17:11:00,Chenghua Avenue,congestion,medium,58,Stop-start traffic through Chenghua Avenue for the last forty minutes.
+INC1413,2026-03-15 17:15:00,Chenghua Avenue,collision,low,68,Side impact between a taxi and a van at Chenghua Avenue junction.
+INC1017,2026-03-15 17:51:00,Renmin South Road,collision,low,41,Two cars collided in the right lane near Renmin South Road. One lane blocked.
+INC1081,2026-03-15 18:11:00,Shuangqiao Road,weather,low,80,Surface water and spray reported along Shuangqiao Road.
+INC1001,2026-03-15 18:15:00,Jinxiu Avenue,congestion,low,49,Queues building at Jinxiu Avenue because of signal failure.
+INC1486,2026-03-15 18:40:00,Chenghua Avenue,weather,medium,97,"Poor visibility in fog near Chenghua Avenue, speed limit reduced."
+INC1476,2026-03-15 18:46:00,Jiuli Dyke,collision,medium,9,Multi-vehicle collision on the approach to Jiuli Dyke.
+INC1378,2026-03-15 18:48:00,Jinxiu Avenue,congestion,high,29,Heavy queueing at Jinxiu Avenue with no obvious cause.
+INC1084,2026-03-15 18:59:00,Chenghua Avenue,breakdown,high,41,Broken down lorry on the hard shoulder at Chenghua Avenue.
+INC1125,2026-03-15 19:35:00,Hongxing Road,collision,high,79,Rear-end collision at Hongxing Road. Minor injuries reported.
+INC1157,2026-03-15 21:26:00,Shuangqiao Road,weather,low,73,Standing water in the right lane at Shuangqiao Road after heavy rain.
+INC1421,2026-03-15 21:54:00,Airport Expressway,breakdown,low,52,Car out of fuel blocking the left lane near Airport Expressway.
+INC1496,2026-03-15 22:19:00,Third Ring Road South,collision,low,104,Side impact between a taxi and a van at Third Ring Road South junction.
+INC1439,2026-03-15 22:36:00,Shuangqiao Road,congestion,medium,71,Slow traffic approaching Shuangqiao Road after an event let out.
+INC1603,2026-03-15 22:50:00,Hongxing Road,weather,medium,92,Standing water in the centre lane at Hongxing Road after heavy rain.

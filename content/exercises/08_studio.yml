@@ -1,0 +1,509 @@
+# The two project studio sessions.
+
+exercises:
+
+  - id: sa-01-scope-your-project
+    title: Scope it so it can be finished
+    session: studio-a
+    notebook: 08_studio_a.ipynb
+    skills: [scoping, planning, judgement]
+    difficulty: 2
+    time_minutes: 25
+    runtime: browser
+    brief: |
+      Most student projects fail for one reason: they were too big to
+      finish, so nothing got done properly.
+
+      Write a project scope. Six headings, and keep it to one page.
+
+      1. **Question** — one sentence, ending in a question mark.
+      2. **Data** — which files in this repository, and which columns.
+      3. **Method** — what you will actually do. Name the baseline first.
+      4. **Success** — a number or an outcome that tells you it worked.
+      5. **Risks** — what could stop this, and what you will do instead.
+      6. **Out of scope** — what you are deliberately not doing.
+
+      Heading 6 is the one that saves you. Write it last and be ruthless.
+    rubric:
+      - The question can be answered with the data in this repository
+      - Every data source named is a file that actually exists
+      - A baseline is named, and it is something simple
+      - Success is stated as something you could measure on the day
+      - At least one real risk, with a fallback that is genuinely smaller
+      - Out of scope has at least three things in it
+    hints:
+      - "Start from the data, not the idea. Open the files, look at the columns, and ask what question they could honestly answer. An idea with no data behind it is where most projects die."
+      - "If your success criterion contains the word \"good\" or \"accurate\", it is not measurable yet. Replace it with a number and a comparison: \"beats predicting the average by at least 20%\"."
+      - "For out of scope, write down the three most interesting things you thought of and are not going to do. Naming them stops them creeping back in during week two."
+    starter: |
+      scope = """
+      QUESTION
+
+      DATA
+
+      METHOD
+
+      SUCCESS
+
+      RISKS
+
+      OUT OF SCOPE
+      """
+      print(scope)
+    solution: |
+      scope = """
+      QUESTION
+      Does road collision severity in Leeds and Sheffield depend on the
+      lighting conditions, once the speed limit and road type are taken into
+      account?
+
+      DATA
+      data/stats19/collisions.csv — 9,018 collisions, 2021 to 2024.
+      Columns: collision_severity, light_conditions, speed_limit, road_type,
+      urban_or_rural_area, city, datetime.
+      Labels from data/stats19/code_lookups.csv via
+      transport_ai.safety.load_collisions(labelled=True).
+
+      METHOD
+      1. Baseline: the overall share of collisions that are fatal or serious
+         (about 30%). Any model must beat predicting that for everything.
+      2. Cross-tabulate severity by lighting, then by lighting within each
+         speed limit band, to see whether the effect survives.
+      3. Logistic regression predicting killed-or-serious from lighting,
+         speed limit, road type and urban/rural.
+      4. Only if time allows: a small neural network, compared honestly
+         against the logistic regression.
+
+      SUCCESS
+      A clear statement, with numbers, about whether lighting still matters
+      after controlling for speed limit — plus an honest account of what this
+      data cannot tell me. I do not need the model to be good. I need the
+      answer to be defensible.
+
+      RISKS
+      - The effect might vanish once speed limit is controlled for. That is a
+        real result and I will report it as one.
+      - Classes are unbalanced (30% serious), so accuracy will be misleading.
+        I will report the confusion matrix and the rate per group instead.
+      - If the modelling runs late, the cross-tabulation alone answers the
+        question. That is my fallback.
+
+      OUT OF SCOPE
+      - Mapping. I will not plot collisions on the road network.
+      - Comparing Leeds with Sheffield. Different cities, no denominators.
+      - Casualty-level analysis. Collisions only, one unit throughout.
+      - Anything needing data not already in this repository.
+      """
+      print(scope)
+    walkthrough: |
+      Look at what that scope does for you.
+
+      **The question is answerable.** It names the effect, the controls, and
+      the data. You could check it in an afternoon.
+
+      **The baseline comes first.** 30% of collisions are serious, so a model
+      that predicts "serious" for everything is 30% right. Knowing that
+      before you start stops you being pleased with a useless result.
+
+      **Success does not require the model to work.** It requires the
+      *answer* to be defensible. That is a much better target, and it is the
+      standard real analysis is held to. A project that concludes "lighting
+      does not matter once speed is accounted for" is a success.
+
+      **The risks have fallbacks, and the fallbacks are smaller.** "If the
+      modelling runs late, the cross-tabulation answers the question." That
+      sentence means the project cannot fail completely.
+
+      **Out of scope is doing real work.** Mapping is the thing everybody
+      wants to do, because maps look impressive. It would take a whole studio
+      session and add nothing to the question. Writing it down is how you
+      stop yourself at 2pm on the second day.
+
+      ### The test to apply to your own scope
+
+      Could somebody else read it and know what to do on Monday morning?
+
+      If not, it is still a wish rather than a plan.
+    discussion: |
+      Swap scopes with somebody else. Try to find one thing in theirs that
+      would take longer than they think. Almost every scope has one.
+
+  - id: sa-02-look-before-you-model
+    title: Look at the data before you model it
+    session: studio-a
+    notebook: 08_studio_a.ipynb
+    skills: [data-quality, pandas, reusable-code]
+    difficulty: 2
+    time_minutes: 20
+    runtime: notebook
+    brief: |
+      Every project in this room will use a table of data. Before any of you
+      model anything, write a function that checks it.
+
+      Write `first_look(frame)` which returns a dictionary with:
+
+      - `rows`, `columns` — the shape
+      - `missing` — a dict of column name to count, for columns with any
+        missing values
+      - `constant` — a list of columns with only one distinct value
+      - `duplicated` — how many fully duplicated rows there are
+      - `numeric_ranges` — a dict of column name to (min, max) for every
+        numeric column
+
+      Then run it on a dataset you intend to use, and say out loud what
+      surprised you.
+    starter: |
+      import pandas as pd
+
+      from transport_ai import data
+
+
+      def first_look(frame):
+          """Return a summary of the things that commonly go wrong."""
+          ...
+
+
+      sensors = data.load_road_sensors()
+      first_look(sensors)
+    hints:
+      - "Build the dictionary one key at a time. `len(frame)` and `len(frame.columns)` give the shape; `frame.isna().sum()` gives the missing counts."
+      - "For the missing values, keep only the columns where the count is above zero: a dictionary comprehension over `frame.isna().sum().items()` does it in one line."
+      - "`frame.select_dtypes(include=\"number\")` gives only the numeric columns, which is what you need for the ranges. `frame.duplicated().sum()` counts repeated rows, and `frame[col].nunique() <= 1` finds constant ones."
+    solution: |
+      import pandas as pd
+
+      from transport_ai import data
+
+
+      def first_look(frame):
+          """Return a summary of the things that commonly go wrong.
+
+          Run this on every new dataset before you do anything else. It takes
+          a second and it catches most of the problems that would otherwise
+          quietly ruin an analysis.
+          """
+          numeric = frame.select_dtypes(include="number")
+
+          return {
+              "rows": len(frame),
+              "columns": len(frame.columns),
+              "missing": {
+                  column: int(count)
+                  for column, count in frame.isna().sum().items()
+                  if count > 0
+              },
+              "constant": [
+                  column for column in frame.columns
+                  if frame[column].nunique(dropna=True) <= 1
+              ],
+              "duplicated": int(frame.duplicated().sum()),
+              "numeric_ranges": {
+                  column: (float(numeric[column].min()),
+                           float(numeric[column].max()))
+                  for column in numeric.columns
+              },
+          }
+
+
+      sensors = data.load_road_sensors()
+      report = first_look(sensors)
+
+      print(f"{report['rows']:,} rows, {report['columns']} columns")
+      print(f"fully duplicated rows: {report['duplicated']}")
+      print(f"columns with missing values: {report['missing']}")
+      print()
+      print("numeric ranges — look for impossible numbers:")
+      for column, (low, high) in report["numeric_ranges"].items():
+          print(f"  {column:16s} {low:>10.2f}  to {high:>10.2f}")
+    walkthrough: |
+      Run it on the sensor data and three things jump out:
+
+      - **39 fully duplicated rows.** The feed delivered some readings twice.
+      - **253 missing values** in each of three columns — detectors offline.
+      - **`speed_kph` runs from -1 to over 200.** Neither end is a speed.
+
+      Each of those would quietly corrupt an average, and none of them would
+      raise an error.
+
+      ### Why write it as a function
+
+      Because you will use it on every dataset, in every notebook, for the
+      rest of the module. A function you can call in one line gets used. Four
+      lines you have to remember to type do not.
+
+      This is the Tutorial 1 lesson arriving where it matters: the moment a
+      check becomes a habit is the moment it becomes a function.
+
+      Put it in `src/transport_ai/` and you can `from transport_ai.quality
+      import first_look` in every project notebook. Write a test for it while
+      you are there.
+
+      ### What to do with what it finds
+
+      Nothing automatically. The point is to **see** the problems and then
+      decide, in the open, what to do about each one — and to write that
+      decision down. "I dropped 253 rows where the detector was offline" is
+      a sentence that belongs in your report. An analysis where those rows
+      quietly became zeros is one nobody can check.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      from transport_ai import data
+      report = first_look(data.load_road_sensors())
+      assert set(report) >= {"rows", "columns", "missing", "constant",
+                             "duplicated", "numeric_ranges"}
+      assert report["rows"] == 10791
+      assert report["duplicated"] > 0, "the sensor file does contain duplicates"
+      assert "speed_kph" in report["missing"]
+      low, high = report["numeric_ranges"]["speed_kph"]
+      assert low < 0 and high > 150, "the impossible speeds should show up here"
+      # It must work on a different table too, not just this one.
+      other = first_look(data.load_journey_survey())
+      assert other["rows"] == 480
+
+  - id: sb-01-where-is-it-wrong
+    title: Find out where your model is wrong
+    session: studio-b
+    notebook: 09_studio_b.ipynb
+    skills: [evaluation, error-analysis, judgement]
+    difficulty: 3
+    time_minutes: 25
+    runtime: notebook
+    brief: |
+      One overall score hides everything useful. A model that is 90%
+      accurate overall might be 99% accurate on the common case and 20% on
+      the case you actually care about.
+
+      Write `error_by_group(frame, truth, prediction, group)` which returns
+      one row per group with:
+
+      - `n` — how many rows in that group
+      - `mean_error` — the mean absolute error in that group
+      - `bias` — the mean signed error, so you can see which way it is wrong
+
+      Then use it on the bus delay model and find the group it handles worst.
+
+      `bias` is the column that will teach you something. Think about why
+      before you look.
+    starter: |
+      import pandas as pd
+
+
+      def error_by_group(frame, truth, prediction, group):
+          """Break a model's error down by a grouping column."""
+          ...
+    hints:
+      - "Add two columns to a copy of the frame first: the absolute error, and the signed error. Then `groupby(group)` and aggregate both."
+      - "`frame.groupby(group).agg(n=(truth, \"size\"), mean_error=(\"abs_error\", \"mean\"), bias=(\"signed_error\", \"mean\"))` does the whole thing in one call."
+      - "Sort by `mean_error` descending so the worst group is at the top. That is the row you will spend the rest of the session on."
+    solution: |
+      import pandas as pd
+
+
+      def error_by_group(frame, truth, prediction, group):
+          """Break a model's error down by a grouping column.
+
+          frame      -- DataFrame holding the true values, the predictions
+                        and the grouping column
+          truth      -- name of the column with the real answer
+          prediction -- name of the column with the model's answer
+          group      -- name of the column to break the error down by
+
+          Returns one row per group, worst mean error first.
+
+          `bias` is the mean signed error. A positive bias means the model
+          predicts too high for that group; negative means too low. A model
+          can have small average error overall and still be consistently
+          wrong in one direction for a group that matters.
+          """
+          working = frame.copy()
+          working["signed_error"] = working[prediction] - working[truth]
+          working["abs_error"] = working["signed_error"].abs()
+
+          summary = working.groupby(group, observed=True).agg(
+              n=(truth, "size"),
+              mean_error=("abs_error", "mean"),
+              bias=("signed_error", "mean"),
+          )
+          return summary.sort_values("mean_error", ascending=False).round(3)
+    walkthrough: |
+      Run this on the bus delay model, grouped by `weather`, and the result
+      is stark. The model is far worse on heavy rain days than on dry ones,
+      and the bias is strongly **negative**: it predicts delays that are too
+      small.
+
+      That makes sense. Heavy rain is one day in fourteen, so the model has
+      barely seen it and is pulled towards ordinary days.
+
+      ### Why bias matters more than error
+
+      A model can be wrong in two ways. It can be *noisy* — wrong in both
+      directions, averaging out. Or it can be *biased* — consistently wrong
+      the same way for a particular group.
+
+      Noise is usually tolerable. Bias is not, because it is the kind of
+      error that accumulates and that affects the same people every time.
+
+      Here, the model under-predicts delay in bad weather. If an operator
+      used it to set a timetable, the timetable would be too optimistic
+      precisely on the days when passengers are already having the worst
+      time. The overall error figure of 1.2 minutes hides that completely.
+
+      ### Do this for your project
+
+      Break your error down by at least two groupings. Good candidates:
+
+      - **time** — hour of day, weekday against weekend, season
+      - **place** — route, sensor, city, urban against rural
+      - **conditions** — weather, lighting, how busy it was
+      - **size of the true value** — is it worse on the extreme cases?
+
+      That last one catches a lot of models. Many do well in the middle and
+      badly at the ends, and the ends are usually what somebody cares about.
+
+      **One or two sentences about where your model fails is worth more in
+      your report than any amount of tuning to improve the overall number.**
+      It is also the part that shows you understand what you built.
+    check: |
+      import pandas as pd
+      frame = pd.DataFrame({
+          "actual": [1.0, 2.0, 3.0, 10.0, 12.0, 14.0],
+          "predicted": [1.5, 2.5, 3.5, 6.0, 8.0, 10.0],
+          "weather": ["dry", "dry", "dry", "rain", "rain", "rain"],
+      })
+      result = error_by_group(frame, "actual", "predicted", "weather")
+      assert list(result.columns) == ["n", "mean_error", "bias"]
+      assert len(result) == 2
+      # Rain is handled much worse, so it must come first.
+      assert result.index[0] == "rain"
+      assert result.loc["rain", "n"] == 3
+      assert abs(result.loc["dry", "mean_error"] - 0.5) < 1e-6
+      assert abs(result.loc["rain", "mean_error"] - 4.0) < 1e-6
+      # Dry is predicted too high, rain much too low.
+      assert result.loc["dry", "bias"] > 0
+      assert result.loc["rain", "bias"] < -3
+
+  - id: sb-02-say-what-it-cannot-do
+    title: Write down what your work cannot tell anyone
+    session: studio-b
+    notebook: 09_studio_b.ipynb
+    skills: [communication, limitations, ethics]
+    difficulty: 2
+    time_minutes: 20
+    runtime: browser
+    brief: |
+      Every piece of analysis has limits. Writing them down is not modesty
+      and it is not a disclaimer. It is the part that makes the rest of your
+      work usable, because it tells the reader what they may safely do with
+      it.
+
+      Write the limitations section for your project. Four headings, two or
+      three sentences each.
+
+      1. **The data** — what it does not contain, and who is missing from it.
+      2. **The method** — what it assumes.
+      3. **The result** — what it does *not* show.
+      4. **Using it** — what somebody must not do with this.
+
+      Heading 4 is the one that matters most and the one almost everybody
+      leaves out.
+    rubric:
+      - Names a specific gap in the data, not a general one
+      - States an assumption that could actually be wrong
+      - Distinguishes clearly between association and cause
+      - Names at least one decision this work must not be used for
+      - Written for a reader who is not a programmer
+    hints:
+      - "Start with the data. Who or what is missing from it? Not \"it might have errors\" — name the specific group or situation that is under-represented, and say why."
+      - "For the result, write the sentence \"this does not show that X causes Y\" and then finish it with a concrete reason. What else differs between your groups that you did not control for?"
+      - "For the last heading, imagine the worst sentence somebody could write in a press release using your work. Then write the sentence that stops them: name the decision this must not be used for, and say what would be needed instead."
+    starter: |
+      limitations = """
+      THE DATA
+
+      THE METHOD
+
+      THE RESULT
+
+      USING IT
+      """
+      print(limitations)
+    solution: |
+      limitations = """
+      THE DATA
+      STATS19 records only collisions reported to the police. Research
+      consistently finds that many are never reported, especially those where
+      a cyclist is hurt and no other vehicle is involved. So this is a record
+      of road danger that got written down, which is not the same as road
+      danger. The gap is not random: it is largest for exactly the road users
+      this analysis is most concerned with.
+
+      The extract also stops at 2024 because the 2025 data has no Sheffield
+      records at all. I did not investigate why.
+
+      THE METHOD
+      Logistic regression assumes each factor adds to the risk independently.
+      That is unlikely to be exactly true — darkness on a 60 mph rural road
+      is probably worse than darkness and high speed considered separately.
+      I did not test for interactions, so any such effect is missing from my
+      results.
+
+      I also treated every collision as one observation regardless of how
+      many people were hurt, which weights a four-casualty collision the same
+      as a one-casualty collision.
+
+      THE RESULT
+      I found that collisions in unlit darkness are more likely to be serious
+      than those in daylight, and that this holds within speed limit bands.
+
+      This does not show that darkness causes the difference. Roads that are
+      unlit differ from lit roads in many ways — they are more rural, carry
+      faster traffic, and are further from a hospital. I controlled for speed
+      limit and road type, not for any of the rest.
+
+      It also says nothing about how often collisions happen, only about how
+      serious they are when they do.
+
+      USING IT
+      This must not be used to decide where to install street lighting. That
+      decision needs collision *rates* per distance travelled, which needs
+      traffic volume data I do not have, and it needs a causal design rather
+      than a comparison between groups.
+
+      It is a reasonable basis for asking a better question, and for deciding
+      where to look next. It is not a basis for spending money.
+      """
+      print(limitations)
+    walkthrough: |
+      Notice what that section is doing.
+
+      **It is specific.** "The data may have errors" is useless. "Cycling
+      collisions with no other vehicle are systematically under-reported, and
+      that is the group I most care about" tells the reader exactly how much
+      to trust which part.
+
+      **It separates association from cause, in plain words.** Not "further
+      research is needed", but *"roads that are unlit differ from lit roads
+      in many ways"* — a concrete reason, that a non-specialist can follow.
+
+      **It says what the work must not be used for.** This is the heading
+      people leave out, and it is the one that protects both the reader and
+      you. Analysis gets quoted out of context by default. A sentence saying
+      "this is not a basis for spending money" travels with the result.
+
+      ### Why this is not a weakness
+
+      Students often think admitting limitations makes their work look worse.
+      It is the opposite. A confident claim with no limits reads as naive to
+      anybody experienced, because they know the limits exist and can see you
+      have not noticed them.
+
+      The strongest thing you can write is: *here is what I found, here is
+      exactly how far it goes, and here is what I would need to go further.*
+      That is what professional analysis looks like, and the gap between a
+      good project and an excellent one in this module is usually this
+      section.
+    discussion: |
+      Read somebody else's limitations section. Can you think of a limitation
+      they missed? Can they think of one you missed? This works much better
+      in pairs than alone.

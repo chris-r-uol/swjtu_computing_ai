@@ -1,0 +1,511 @@
+# Tutorial 3, second part: building and training a model properly.
+
+exercises:
+
+  - id: t3-06-build-a-model
+    title: Build a model out of layers
+    session: tutorial-3
+    notebook: 06_training_a_model.ipynb
+    skills: [pytorch, neural-networks, layers]
+    difficulty: 2
+    time_minutes: 10
+    runtime: notebook
+    brief: |
+      Build a small network to predict bus delay.
+
+      It should take 10 input features and produce 1 number, with one hidden
+      layer of 32 units and a ReLU in between. Call it `model`.
+
+      Then print how many numbers it has to learn.
+    starter: |
+      import torch
+      from torch import nn
+
+      torch.manual_seed(0)
+
+      n_features = 10
+
+      # Your turn: build `model`.
+    hints:
+      - "`nn.Sequential(...)` stacks layers in order. The layer that does the work is `nn.Linear(inputs, outputs)`."
+      - "You need three things in the stack: `nn.Linear(n_features, 32)`, then `nn.ReLU()`, then `nn.Linear(32, 1)`."
+      - "To count the parameters: `sum(p.numel() for p in model.parameters())`. `numel` means number of elements."
+    solution: |
+      import torch
+      from torch import nn
+
+      torch.manual_seed(0)
+
+      n_features = 10
+
+      model = nn.Sequential(
+          nn.Linear(n_features, 32),
+          nn.ReLU(),
+          nn.Linear(32, 1),
+      )
+
+      total = sum(p.numel() for p in model.parameters())
+
+      print(model)
+      print()
+      print(f"Numbers to learn: {total}")
+    walkthrough: |
+      **385 parameters.** Where they come from:
+
+      - First layer: 10 inputs × 32 outputs = 320 weights, plus 32 biases = 352
+      - Second layer: 32 inputs × 1 output = 32 weights, plus 1 bias = 33
+      - Total: 352 + 33 = 385
+
+      Count it yourself with `for name, p in model.named_parameters()` and
+      you can see each piece. Being able to account for every number in a
+      model is a good habit — when a shape error appears, this is how you
+      find it.
+
+      ### Why the ReLU matters
+
+      Take it out and the model collapses.
+
+      Two linear layers with nothing between them are mathematically the same
+      as one linear layer. Multiplying by one matrix and then another is just
+      multiplying by a third matrix. All those extra parameters would buy you
+      nothing at all.
+
+      `nn.ReLU()` is what stops that. It is a very simple function — negative
+      becomes zero, positive stays as it is — and that small bend is enough
+      to make the stack genuinely more expressive than one layer. Stack a few
+      and the model can represent curves, interactions and thresholds.
+
+      **This is the whole idea of deep learning**: alternate something linear
+      with something that bends, and repeat.
+
+      ### Why no activation at the end
+
+      We are predicting a delay in minutes, which can be any number, including
+      a negative one when a bus runs early. A ReLU on the output would make
+      every prediction zero or positive and the model could never predict an
+      early bus.
+
+      Match the last layer to the thing you are predicting. For a number, end
+      with a plain `Linear`. For a yes-or-no answer, the loss function usually
+      handles it. For several classes, end with `Linear(hidden, n_classes)`
+      and let `CrossEntropyLoss` do the rest.
+    check: |
+      import torch
+      from torch import nn
+      out = model(torch.zeros(5, 10))
+      assert out.shape == torch.Size([5, 1]), f"got {out.shape}"
+      assert sum(p.numel() for p in model.parameters()) == 385
+      kinds = [type(layer).__name__ for layer in model]
+      assert "ReLU" in kinds, "without an activation this is just one linear layer"
+      # The output must be able to go negative, for buses that run early.
+      big = model(torch.randn(200, 10) * 5)
+      assert big.min().item() < 0
+
+  - id: t3-07-write-the-training-loop
+    title: Write the training loop
+    session: tutorial-3
+    notebook: 06_training_a_model.ipynb
+    skills: [pytorch, training, optimisation]
+    difficulty: 3
+    time_minutes: 18
+    runtime: notebook
+    brief: |
+      The same five steps you wrote by hand, now with PyTorch's own tools.
+
+      Train the model for 300 epochs on the scaled bus features. Use
+      `nn.MSELoss()` and the `Adam` optimiser with a learning rate of 0.01.
+
+      Record each epoch's loss in `losses`.
+    starter: |
+      import torch
+      from torch import nn
+
+      from transport_ai import data
+
+      torch.manual_seed(0)
+
+      features = data.bus_delay_features()
+      X_raw = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                           dtype=torch.float32)
+      X = (X_raw - X_raw.mean(dim=0)) / (X_raw.std(dim=0) + 1e-8)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      model = nn.Sequential(nn.Linear(X.shape[1], 32), nn.ReLU(), nn.Linear(32, 1))
+      loss_function = nn.MSELoss()
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+
+      losses = []
+
+      # Your loop here.
+    hints:
+      - "The five steps are the same as before: predict, measure the loss, `backward()`, step, clear. PyTorch gives you the last two: `optimiser.step()` and `optimiser.zero_grad()`."
+      - "Inside `for epoch in range(300):` the order is: `optimiser.zero_grad()`, then `prediction = model(X)`, then `loss = loss_function(prediction, y)`, then `loss.backward()`, then `optimiser.step()`."
+      - "Add `losses.append(loss.item())` after computing the loss. Use `.item()` and not the tensor itself, or you keep the whole gradient graph alive and the notebook slowly runs out of memory."
+    solution: |
+      import torch
+      from torch import nn
+
+      from transport_ai import data
+
+      torch.manual_seed(0)
+
+      features = data.bus_delay_features()
+      X_raw = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                           dtype=torch.float32)
+      X = (X_raw - X_raw.mean(dim=0)) / (X_raw.std(dim=0) + 1e-8)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      model = nn.Sequential(nn.Linear(X.shape[1], 32), nn.ReLU(), nn.Linear(32, 1))
+      loss_function = nn.MSELoss()
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+
+      losses = []
+
+      for epoch in range(300):
+          optimiser.zero_grad()              # forget the last round
+          prediction = model(X)              # guess
+          loss = loss_function(prediction, y)  # how wrong
+          loss.backward()                    # which way is downhill
+          optimiser.step()                   # move
+
+          losses.append(loss.item())
+
+          if epoch % 60 == 0:
+              print(f"epoch {epoch:4d}   loss {loss.item():.4f}")
+
+      print()
+      print(f"Started at {losses[0]:.3f}, finished at {losses[-1]:.3f}")
+    walkthrough: |
+      The loss starts around 10 and falls to roughly 2.3.
+
+      Those are **squared** minutes, because that is what mean squared error
+      measures. Take the square root and you get about 1.5 minutes, which is
+      a number you can actually talk about: the model is typically out by
+      around a minute and a half.
+
+      Always convert back to real units before telling anyone a result. "The
+      MSE is 2.3" means nothing to a transport planner. "It predicts delay to
+      within about a minute and a half" means something.
+
+      ### The same five steps
+
+      | By hand | With PyTorch |
+      |---|---|
+      | `pred = x @ w + b` | `prediction = model(X)` |
+      | `loss = ((pred - y) ** 2).mean()` | `loss = loss_function(prediction, y)` |
+      | `loss.backward()` | `loss.backward()` |
+      | `w -= lr * w.grad` | `optimiser.step()` |
+      | `w.grad.zero_()` | `optimiser.zero_grad()` |
+
+      Nothing new is happening. PyTorch is keeping track of which tensors are
+      parameters so you do not have to name each one.
+
+      ### Why Adam
+
+      Plain gradient descent uses one learning rate for every parameter.
+      Adam keeps a separate step size for each one and adapts it as it goes,
+      so parameters with small gradients still move. That is exactly the
+      problem you saw when the bias crawled towards 6 while the weight raced
+      ahead.
+
+      Adam is the sensible default. Start with `lr=0.01` or `lr=0.001`.
+
+      ### Three mistakes to recognise
+
+      **Loss is `nan`.** Learning rate too high, or a missing `zero_grad()`.
+
+      **Loss does not move.** Learning rate too low, or you forgot
+      `optimiser.step()`, or you forgot to scale the inputs.
+
+      **Loss falls then rises.** Usually a learning rate slightly too high.
+      Divide it by ten.
+    check: |
+      import sys, torch
+      sys.path.insert(0, "src")
+      assert len(losses) == 300
+      assert losses[-1] < losses[0] * 0.5, "the loss should fall clearly"
+      assert not any(value != value for value in losses), "the loss became nan"
+      with torch.no_grad():
+          error = (model(X) - y).abs().mean().item()
+      assert error < 1.6, f"mean error is {error:.2f} minutes, which is too high"
+
+  - id: t3-08-hold-some-data-back
+    title: Hold some data back
+    session: tutorial-3
+    notebook: 06_training_a_model.ipynb
+    skills: [pytorch, validation, overfitting]
+    difficulty: 2
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      A model that has seen a row can repeat its answer without having
+      learned anything. The only honest measure is performance on data it has
+      never seen.
+
+      Split the bus data into 80% training and 20% validation. Train for 300
+      epochs, and each epoch record **both** losses: `train_losses` and
+      `val_losses`.
+
+      The validation loss must not affect training. Think about what that
+      means for where you compute it.
+    starter: |
+      import torch
+      from torch import nn
+
+      from transport_ai import data
+
+      torch.manual_seed(0)
+
+      features = data.bus_delay_features()
+      X_raw = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                           dtype=torch.float32)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      # Your turn: shuffle, split, scale, train, record both losses.
+    hints:
+      - "Shuffle first with `torch.randperm(len(X_raw))`, then take the first 80% of those positions for training and the rest for validation. Shuffling matters because the rows are in date order."
+      - "Scale using the **training** mean and standard deviation only, and apply those same numbers to the validation set. Using statistics from the whole dataset lets information leak out of the validation set."
+      - "Compute the validation loss inside `with torch.no_grad():`, which stops PyTorch recording gradients for it. Never call `backward()` on the validation loss."
+    solution: |
+      import torch
+      from torch import nn
+
+      from transport_ai import data
+
+      torch.manual_seed(0)
+
+      features = data.bus_delay_features()
+      X_raw = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                           dtype=torch.float32)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      # Shuffle, because the rows are in date order.
+      order = torch.randperm(len(X_raw))
+      cut = int(len(X_raw) * 0.8)
+      train_rows, val_rows = order[:cut], order[cut:]
+
+      # Scale using the TRAINING statistics only.
+      means = X_raw[train_rows].mean(dim=0)
+      sds = X_raw[train_rows].std(dim=0) + 1e-8
+
+      X_train = (X_raw[train_rows] - means) / sds
+      X_val = (X_raw[val_rows] - means) / sds
+      y_train, y_val = y[train_rows], y[val_rows]
+
+      model = nn.Sequential(nn.Linear(X_raw.shape[1], 32), nn.ReLU(),
+                            nn.Linear(32, 1))
+      loss_function = nn.MSELoss()
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+
+      train_losses, val_losses = [], []
+
+      for epoch in range(300):
+          model.train()
+          optimiser.zero_grad()
+          loss = loss_function(model(X_train), y_train)
+          loss.backward()
+          optimiser.step()
+          train_losses.append(loss.item())
+
+          model.eval()
+          with torch.no_grad():
+              val_losses.append(loss_function(model(X_val), y_val).item())
+
+      print(f"train {train_losses[-1]:.3f}   validation {val_losses[-1]:.3f}")
+      print(f"Typical error: {val_losses[-1] ** 0.5:.2f} minutes")
+    walkthrough: |
+      Both losses land near 2.3, and the validation loss tracks the training
+      loss closely. That is a healthy picture: the model has learned
+      something general rather than memorising rows.
+
+      ### Three things that are easy to get wrong
+
+      **Shuffle before splitting.** Our rows are in date order. Taking the
+      last 20% without shuffling would validate on the final three days only
+      — a different mix of weather and weekdays — and you would be measuring
+      the weather, not the model.
+
+      There is an important exception. If you are predicting the **future**,
+      you must split by time and not shuffle, because shuffling lets the
+      model learn from Thursday to predict Wednesday. That is called leakage,
+      and it produces wonderful results that collapse in production. For this
+      exercise we are not forecasting, so shuffling is right.
+
+      **Scale with training statistics only.** If the mean comes from all the
+      data, something about the validation rows has reached the training
+      process. The effect is small here and can be large elsewhere, and it
+      always flatters the model.
+
+      **`no_grad` for validation.** Without it PyTorch builds a gradient
+      graph you never use, which wastes memory and time. It does not corrupt
+      training — `backward()` is what would do that — but it is wasteful and
+      it signals that you have not separated the two phases in your head.
+
+      ### `model.train()` and `model.eval()`
+
+      These do nothing at all for this model. They matter once you add
+      dropout or batch normalisation, which behave differently while
+      training. Get into the habit now, because finding out later that your
+      evaluation numbers were wrong for three weeks is a miserable
+      experience.
+    check: |
+      import sys, torch
+      sys.path.insert(0, "src")
+      assert len(train_losses) == 300 and len(val_losses) == 300
+      assert val_losses[-1] < val_losses[0] * 0.6
+      assert X_train.shape[0] == 3225 and X_val.shape[0] == 807
+      # The two must track each other: no big overfitting gap on this data.
+      assert val_losses[-1] < train_losses[-1] * 1.6
+      assert abs(X_train.mean().item()) < 0.05, "scale using training statistics"
+
+  - id: t3-09-beat-the-baseline
+    title: Is the neural network worth it?
+    session: tutorial-3
+    notebook: 06_training_a_model.ipynb
+    skills: [evaluation, baselines, judgement]
+    difficulty: 3
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      You have a trained neural network. Before you are allowed to be pleased
+      with it, compare it with two much simpler things:
+
+      1. `baseline_error` — always predict the average delay. Mean absolute
+         error, in minutes.
+      2. `linear_error` — ordinary linear regression, from scikit-learn.
+      3. `network_error` — your network.
+
+      All three on the **same validation rows**, in minutes.
+
+      Then answer honestly: was the network worth it?
+    starter: |
+      import torch
+      from sklearn.linear_model import LinearRegression
+
+      # Carries on from the previous exercise: X_train, X_val, y_train, y_val,
+      # and the trained `model`.
+
+      # Your turn: work out the three errors.
+    hints:
+      - "The baseline predicts one number for everything: the mean of `y_train`. Its error is `(y_val - y_train.mean()).abs().mean()`."
+      - "For scikit-learn, convert with `.numpy()` and flatten the target with `.ravel()`. Then `LinearRegression().fit(X_train.numpy(), y_train.numpy().ravel())`."
+      - "For the network, wrap the prediction in `with torch.no_grad():` and compare the same way: `(model(X_val) - y_val).abs().mean().item()`."
+    solution: |
+      import torch
+      from sklearn.linear_model import LinearRegression
+      from torch import nn
+
+      from transport_ai import data
+
+      # --- Rebuilt here so this cell runs on its own -------------------
+      torch.manual_seed(0)
+      features = data.bus_delay_features()
+      X_raw = torch.tensor(features.drop(columns=["delay_minutes"]).values,
+                           dtype=torch.float32)
+      y = torch.tensor(features["delay_minutes"].values,
+                       dtype=torch.float32).reshape(-1, 1)
+
+      order = torch.randperm(len(X_raw))
+      cut = int(len(X_raw) * 0.8)
+      train_rows, val_rows = order[:cut], order[cut:]
+
+      means = X_raw[train_rows].mean(dim=0)
+      sds = X_raw[train_rows].std(dim=0) + 1e-8
+      X_train = (X_raw[train_rows] - means) / sds
+      X_val = (X_raw[val_rows] - means) / sds
+      y_train, y_val = y[train_rows], y[val_rows]
+
+      model = nn.Sequential(nn.Linear(X_raw.shape[1], 32), nn.ReLU(),
+                            nn.Linear(32, 1))
+      optimiser = torch.optim.Adam(model.parameters(), lr=0.01)
+      loss_function = nn.MSELoss()
+      for _ in range(300):
+          optimiser.zero_grad()
+          loss_function(model(X_train), y_train).backward()
+          optimiser.step()
+      # -----------------------------------------------------------------
+
+      # 1. Predict the average, every time.
+      baseline_error = (y_val - y_train.mean()).abs().mean().item()
+
+      # 2. Linear regression.
+      linear = LinearRegression().fit(X_train.numpy(), y_train.numpy().ravel())
+      linear_predictions = linear.predict(X_val.numpy())
+      linear_error = abs(linear_predictions - y_val.numpy().ravel()).mean()
+
+      # 3. The neural network.
+      model.eval()
+      with torch.no_grad():
+          network_error = (model(X_val) - y_val).abs().mean().item()
+
+      print(f"Always guess the average : {baseline_error:.3f} minutes")
+      print(f"Linear regression        : {linear_error:.3f} minutes")
+      print(f"Neural network           : {network_error:.3f} minutes")
+      print()
+      improvement = (baseline_error - network_error) / baseline_error * 100
+      print(f"The network beats the do-nothing baseline by {improvement:.0f}%.")
+      print(f"It beats linear regression by "
+            f"{(linear_error - network_error) / linear_error * 100:.1f}%.")
+    walkthrough: |
+      Roughly what you should see:
+
+      | Method | Error |
+      |---|---|
+      | Always guess the average | about 1.66 minutes |
+      | Linear regression | about 1.18 minutes |
+      | Neural network | about 1.18 minutes |
+
+      The network beats doing nothing by around 29%. It beats linear
+      regression by **almost nothing**.
+
+      ### This is the right answer, not a failure
+
+      Your network has 385 parameters, took 300 epochs, needed scaling,
+      needed a learning rate, and can produce `nan` if you look at it wrongly.
+      Linear regression has 11 numbers, fits instantly, has no settings, and
+      you can read its coefficients and explain them to somebody.
+
+      On this problem, linear regression is the better choice. Honestly
+      reporting that is better work than quietly leaving the comparison out.
+
+      ### Why it happened
+
+      Look at how the data was built, in `tools/make_data.py`. Delay grows
+      steadily along the route, rain adds some, the peak adds some. Those
+      effects mostly **add up**. A linear model is exactly the right shape
+      for things that add up, so there is very little left for a more
+      flexible model to find.
+
+      Neural networks earn their keep when the relationship is not like that:
+      images, text, audio, sequences, and problems with strong interactions
+      between inputs. On small tables of numbers, linear models and gradient
+      boosting are usually as good or better. This is well known among people
+      who do it for a living, and it is often left out of introductory
+      courses.
+
+      ### The habit to take away
+
+      **Always compute a baseline first.** Two of them, if you can: predict
+      the average, and fit something simple. They cost three lines.
+
+      Without them, "my model gets 1.18 minutes of error" is unreadable.
+      Nobody can tell whether that is excellent or useless. With them, you
+      know what your work was actually worth — which is sometimes a lot, and
+      sometimes nothing, and you need to be the kind of person who finds out
+      either way.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert 1.5 < baseline_error < 1.9, f"baseline is {baseline_error}"
+      assert linear_error < baseline_error, "linear should beat guessing"
+      assert network_error < baseline_error, "the network should beat guessing"
+      # The honest finding: the network does not meaningfully beat linear here.
+      assert abs(network_error - linear_error) < 0.15
+    discussion: |
+      Your model predicts delay to within about 1.2 minutes. A bus operator
+      asks whether they can use it to re-time the timetable. What do you tell
+      them, and what would you need to check first?

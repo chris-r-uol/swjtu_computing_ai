@@ -1,0 +1,13 @@
+# Optional extra: TensorFlow / Keras.
+#
+# Tutorial 3 teaches PyTorch as the main framework, then shows the same model
+# written with Keras so you can read both. The Keras section is optional: the
+# notebook runs and makes sense without TensorFlow installed.
+#
+# Install it with:
+#   pip install -r requirements-deep.txt
+#
+# This download is large (several hundred megabytes). On a slow connection:
+#   pip install -r requirements-deep.txt -i https://pypi.tuna.tsinghua.edu.cn/simple
+
+tensorflow-cpu==2.21.0

@@ -1,0 +1,98 @@
+name: checks
+
+# Everything that keeps the course honest:
+#   - the module works
+#   - the data is what we say it is
+#   - every published answer still passes its own checks
+#   - the notebooks are in step with their sources
+#
+# The last two matter most. An answer that has quietly stopped working is
+# worse than no answer, because students trust it.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+
+      - name: Build the data
+        run: python tools/make_data.py
+
+      - name: The generated data must be reproducible
+        # A hint that says "you should get 86.9%" is only true if everybody
+        # gets the same numbers. If regenerating changes a file, the seed has
+        # stopped being deterministic and every hint is suspect.
+        run: |
+          python tools/make_data.py
+          git diff --exit-code -- data/synthetic/ \
+            || (echo "::error::make_data.py is not deterministic any more" && exit 1)
+
+      - name: Lint
+        run: ruff check src/ tools/ tests/
+
+      - name: Unit tests
+        run: pytest tests/ -q
+
+      - name: Doctests in the course module
+        run: pytest --doctest-modules src/transport_ai/metrics.py src/transport_ai/geo.py -q
+
+      - name: Notebooks are in step with their sources
+        run: python tools/build_notebooks.py --check
+
+      - name: Every answer still works, and the site data builds
+        run: python tools/build.py
+
+      - name: The site data must be committed
+        run: |
+          git diff --exit-code -- docs/data/exercises.json \
+            || (echo "::error::docs/data/exercises.json is out of date — run: python tools/build.py" && exit 1)
+
+      - name: Setup check
+        run: python tools/doctor.py
+
+  notebooks:
+    # Running every notebook end to end is slow, so it is its own job.
+    # A teaching notebook that breaks halfway down stops a whole room of
+    # students at the same moment, which is why we check it at all.
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+
+      - name: Install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install -e .
+          pip install nbclient nbformat ipykernel
+
+      - name: Build the data
+        run: python tools/make_data.py
+
+      - name: Run every notebook
+        run: python tools/run_notebooks.py --timeout 900

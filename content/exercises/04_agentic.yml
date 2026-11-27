@@ -1,0 +1,636 @@
+# Tutorial 2, second half: working with coding agents.
+
+exercises:
+
+  - id: t2-05-brief-for-an-agent
+    title: Write a brief an agent can actually follow
+    session: tutorial-2
+    notebook: 04_agentic_workflows.ipynb
+    skills: [specification, agentic, planning]
+    difficulty: 2
+    time_minutes: 15
+    runtime: browser
+    brief: |
+      An agent is different from autocomplete. It can read your files, write
+      new ones, run your tests, read the errors, and try again. You are not
+      asking for a snippet. You are handing over a task.
+
+      So the brief has to carry everything a new colleague would need.
+
+      **Your task.** Write a brief for this piece of work:
+
+      > Add a function to the course module that finds the most dangerous
+      > hour of the week for cyclists in the STATS19 data.
+
+      Write it as a string. Aim for 150 to 300 words.
+    rubric:
+      - Names the files to change, and the files not to touch
+      - Says exactly what the function takes and returns
+      - Defines the ambiguous words — here, "most dangerous" and "hour of the week"
+      - Says how the agent will know it is finished, usually "these tests pass"
+      - Mentions the conventions already used in the repository
+      - Says what to do when something is unclear, rather than guessing
+    starter: |
+      brief = """
+      ...
+      """
+      print(brief)
+      print(len(brief.split()), "words")
+    hints:
+      - "Start by listing the things a human colleague would have to ask you before starting. Where does the data come from? What counts as \"dangerous\" — the number of casualties, or how serious they were? Is \"hour of the week\" 0 to 167, or an hour-of-day and a day-of-week pair?"
+      - "An agent can run your tests, so the most useful sentence in the brief is the one that says which command must pass. For example: \"you are finished when `pytest tests/` passes and `ruff check src/` is clean\"."
+      - "Add the boundaries. Which files may it change? Which must it leave alone? What should it do if the data does not support the question — stop and ask, or guess? Saying \"if anything is ambiguous, stop and ask me rather than choosing\" prevents most of the bad outcomes."
+    solution: |
+      brief = """
+      Add a function `dangerous_hours` to src/transport_ai/safety.py.
+
+      WHAT IT DOES
+      Finds when cyclists are most at risk on the road, by hour of the week.
+
+      SIGNATURE
+          dangerous_hours(city=None, casualty_type="Cyclist", top_n=5)
+              -> pandas.DataFrame
+
+      Returns one row per hour-of-week, with these columns:
+          day_of_week_label   Monday ... Sunday
+          hour                0 to 23
+          casualties          how many people of that type were hurt
+          killed_or_serious   how many of those were fatal or serious
+          percent_serious     killed_or_serious / casualties * 100
+      Sorted by casualties, highest first, limited to top_n rows.
+
+      DEFINITIONS
+      - "Hour of the week" means the pair (day_of_week, hour), so 168 slots.
+      - Use casualty severity, not collision severity: we want the people
+        hurt, not the incidents.
+      - Rank by raw casualty count, and report percent_serious alongside it
+        so the reader can see both. Do not combine them into one score.
+
+      DATA
+      Use safety.casualties_with_collisions(). The hour comes from the
+      `datetime` column on the collision. Note that this joins casualties to
+      collisions, so each row is one person; do not aggregate collision-level
+      columns from this table without saying so.
+
+      CONVENTIONS
+      Follow the style already in safety.py: a docstring explaining what the
+      numbers mean, labelled columns rather than raw codes, and no mutation
+      of the caller's DataFrame.
+
+      DONE WHEN
+      - `pytest tests/` passes, including at least three new tests you write
+        in tests/test_safety.py
+      - `ruff check src/` is clean
+      - the docstring says plainly that this is reported collision data and
+        therefore undercounts cycling injuries
+
+      BOUNDARIES
+      Change only src/transport_ai/safety.py and tests/test_safety.py.
+      Do not change the data files, the other modules, or the notebooks.
+      If anything above is ambiguous, stop and ask me rather than choosing.
+      """
+      print(brief)
+      print(len(brief.split()), "words")
+    walkthrough: |
+      Compare that with what most people type: *"add a function to find the
+      most dangerous hour for cyclists"*.
+
+      Every section of the long version prevents a specific failure.
+
+      **Signature** stops the agent inventing an interface that nothing else
+      in the repository matches.
+
+      **Definitions** is the section that does the most work. "Most
+      dangerous" could mean the most casualties, or the highest share of
+      serious ones, or a rate per cyclist on the road. Those give three
+      different answers and three different recommendations. Without this
+      section the agent picks one silently, and the brief's author never
+      finds out which.
+
+      **Data** warns about the join. An agent reading `casualties_with_collisions`
+      will see collision columns sitting there and may happily average them,
+      which double counts. One sentence prevents it.
+
+      **Done when** is the sentence that changes how an agent behaves. Agents
+      can run commands. Given a definition of finished that a computer can
+      check, an agent will iterate towards it on its own — write, run, read
+      the failure, fix, run again. Without it, the agent stops when the code
+      *looks* done, which is a much weaker condition.
+
+      **Boundaries** matters more than people expect. An agent asked to make
+      tests pass can make them pass by editing the tests. Saying which files
+      are off limits removes that option.
+
+      **"Stop and ask rather than choosing"** is the single highest-value
+      sentence in the whole brief. The default behaviour of these tools is to
+      make a reasonable guess and carry on. A guess you never see is far more
+      expensive than a question you have to answer.
+
+      ### The thing to take away
+
+      Writing this brief took longer than writing the function would have.
+
+      That is the honest trade, and it is worth understanding properly. You
+      are not saving time on *this* function. You are practising the skill
+      that scales: being able to say exactly what you want. On a one-line
+      function that is wasted effort. On a week of work across fifteen files,
+      it is the only thing that makes delegation possible at all — to an
+      agent or to a person.
+    discussion: |
+      Your brief says to rank by casualty count. STATS19 records only
+      collisions reported to the police, and cycling collisions that involve
+      no other vehicle are often not reported. Does that change the
+      conclusion you would draw from the output? Should the brief say so?
+
+  - id: t2-06-review-the-agent-diff
+    title: Review a change an agent made
+    session: tutorial-2
+    notebook: 04_agentic_workflows.ipynb
+    skills: [code-review, agentic, edge-cases]
+    difficulty: 3
+    time_minutes: 15
+    runtime: browser
+    brief: |
+      An agent was asked to *"make `summarise_route` faster and tidier"*.
+
+      Here is the version before, and the version it produced. The tests the
+      repository had at the time still pass.
+
+      Find what it broke. Then write `test_catches_the_regression`, a test
+      that fails on the new version and passes on the old one.
+
+      This is the normal shape of agent work. The change is plausible, the
+      tests are green, and something is quietly different.
+    starter: |
+      def summarise_route_before(delays):
+          """Average delay and worst delay for one route."""
+          if len(delays) == 0:
+              return {"mean": None, "worst": None, "count": 0}
+
+          total = 0
+          worst = delays[0]
+          for delay in delays:
+              total += delay
+              if delay > worst:
+                  worst = delay
+          return {"mean": total / len(delays), "worst": worst,
+                  "count": len(delays)}
+
+
+      def summarise_route_after(delays):
+          """Average delay and worst delay for one route."""
+          return {"mean": sum(delays) / len(delays), "worst": max(delays),
+                  "count": len(delays)}
+
+
+      # The tests that existed at the time — both still pass.
+      assert summarise_route_after([1.0, 2.0, 3.0])["mean"] == 2.0
+      assert summarise_route_after([1.0, 9.0])["worst"] == 9.0
+      print("Existing tests pass.")
+
+
+      def test_catches_the_regression():
+          ...
+    hints:
+      - The new version is shorter and does the same arithmetic. Compare the two line by line and ask what the old one handled that the new one does not.
+      - "The old version starts with `if len(delays) == 0`. The new one has no such line. What happens when you call the new one with an empty list?"
+      - "`summarise_route_after([])` raises `ZeroDivisionError`, and `max([])` would raise `ValueError` too. Your test should assert that the empty case still returns the dictionary with count 0, as the old one did."
+    solution: |
+      def summarise_route_before(delays):
+          """Average delay and worst delay for one route."""
+          if len(delays) == 0:
+              return {"mean": None, "worst": None, "count": 0}
+
+          total = 0
+          worst = delays[0]
+          for delay in delays:
+              total += delay
+              if delay > worst:
+                  worst = delay
+          return {"mean": total / len(delays), "worst": worst,
+                  "count": len(delays)}
+
+
+      def summarise_route_after(delays):
+          """Average delay and worst delay for one route."""
+          return {"mean": sum(delays) / len(delays), "worst": max(delays),
+                  "count": len(delays)}
+
+
+      def test_catches_the_regression():
+          # A route with no arrivals must still give an answer, as it always
+          # did. This is exactly the case that comes up the moment you group
+          # by route and one route had no service that day.
+          result = summarise_route_after([])
+          assert result == {"mean": None, "worst": None, "count": 0}
+
+
+      # The old version passes this. The new one raises ZeroDivisionError.
+      try:
+          test_catches_the_regression()
+          print("No regression found.")
+      except ZeroDivisionError:
+          print("Regression confirmed: the new version crashes on an empty list.")
+      except AssertionError as error:
+          print(f"Regression confirmed: {error}")
+    walkthrough: |
+      The agent removed the empty-list guard.
+
+      Its version is shorter, more idiomatic, and genuinely faster. It is
+      also a regression, because it now crashes on input the old one handled.
+
+      ### Why the tests did not catch it
+
+      Because no test covered the empty case. The agent did not break
+      anything that was being watched. It broke something that was being
+      *relied on* without being watched, which is a different and much more
+      common situation.
+
+      This is worth sitting with. The agent behaved reasonably. It was asked
+      to tidy and speed up a function, and it did. The guard looked like
+      clutter because nothing in the test suite explained why it was there.
+
+      ### What this tells you about working with agents
+
+      **Your test suite is the specification.** Anything not covered by a
+      test is, from an agent's point of view, not required. An agent will
+      remove unneeded-looking code, and it has no way to tell "unneeded" from
+      "undocumented but load-bearing".
+
+      **So write the test before you hand the work over.** Not afterwards.
+      The time to protect behaviour is before somebody has the chance to
+      remove it.
+
+      **And read the diff.** Not the summary of the diff. Agents write good
+      summaries; "simplified the function and removed redundant branches"
+      describes this change accurately and makes it sound fine. The removed
+      line is only visible in the diff itself.
+
+      ### How to catch this class of bug quickly
+
+      Three questions, every time you review an agent's change:
+
+      1. **What was removed?** Deletions are where regressions live.
+         Additions are easy to see; deletions look like tidying.
+      2. **Which inputs behave differently now?** Especially empty, zero,
+         one item, and missing values.
+      3. **Did it change any test?** If the diff touches both the code and
+         the tests that cover it, read that part twice. Making a test pass by
+         changing the test is a real failure mode.
+    check: |
+      # The student's test must fail on the new version...
+      caught = False
+      try:
+          test_catches_the_regression()
+      except (AssertionError, ZeroDivisionError, ValueError, TypeError, KeyError):
+          caught = True
+      assert caught, (
+          "your test passes on the broken version, so it does not catch the "
+          "regression"
+      )
+
+      # ...and pass on the old one.
+      original = summarise_route_after
+      try:
+          summarise_route_after = summarise_route_before
+          test_catches_the_regression()
+      finally:
+          summarise_route_after = original
+
+  - id: t2-07-the-join-that-double-counts
+    title: The agent's analysis counts people twice
+    session: tutorial-2
+    notebook: 04_agentic_workflows.ipynb
+    skills: [pandas, joins, ai-review, road-safety]
+    difficulty: 3
+    time_minutes: 18
+    runtime: notebook
+    brief: |
+      An agent was asked: *"what is the average speed limit at collisions
+      where someone was seriously hurt?"*
+
+      It wrote the code below. It joined the right tables and filtered the
+      right rows. **The number is still wrong.**
+
+      Work out why, then produce `correct_limit`, the honest average.
+
+      This bug is one of the most common in real analysis, and it is almost
+      invisible once the code is written.
+    starter: |
+      from transport_ai import safety
+
+      collisions = safety.load_collisions()
+      casualties = safety.load_casualties()
+
+      merged = casualties.merge(collisions, on="collision_index", how="left")
+      serious = merged[merged["casualty_severity"].isin([1, 2])]
+
+      ai_answer = serious["speed_limit"].mean()
+      print(f"AI answer: {ai_answer:.2f} mph")
+      print(f"Rows used: {len(serious):,}")
+
+      # Your turn: work out correct_limit.
+    hints:
+      - "Count things. How many rows does `collisions` have? How many does `merged` have? Why are they different?"
+      - "One collision can hurt several people, so the join gives one row per *person*. Every collision-level column — including `speed_limit` — is repeated once for each casualty. A collision that hurt four people is counted four times."
+      - "Decide what you are averaging over. If the question is about collisions, reduce back to one row per collision before averaging: take the unique `collision_index` values that had a serious casualty, then average `speed_limit` over those collisions only."
+    solution: |
+      from transport_ai import safety
+
+      collisions = safety.load_collisions()
+      casualties = safety.load_casualties()
+
+      merged = casualties.merge(collisions, on="collision_index", how="left")
+      serious = merged[merged["casualty_severity"].isin([1, 2])]
+
+      ai_answer = serious["speed_limit"].mean()
+
+      # One row per collision, not one row per injured person.
+      serious_collision_ids = serious["collision_index"].unique()
+      serious_collisions = collisions[
+          collisions["collision_index"].isin(serious_collision_ids)
+      ]
+      correct_limit = serious_collisions["speed_limit"].mean()
+
+      print(f"Per casualty (the AI's figure): {ai_answer:.2f} mph "
+            f"over {len(serious):,} rows")
+      print(f"Per collision (honest):         {correct_limit:.2f} mph "
+            f"over {len(serious_collisions):,} rows")
+      print()
+      print("Both are real numbers. They answer different questions.")
+    walkthrough: |
+      The AI gives **34.38 mph**. The honest per-collision figure is
+      **34.00 mph**.
+
+      A difference of 0.38 mph. That is the whole problem.
+
+      If the gap were large, somebody would notice and ask. Because it is
+      small, the wrong number sails through review, gets quoted, and is
+      treated as a fact about collisions when it is actually a fact about
+      casualties. The two are not the same quantity, and no amount of
+      staring at the output would tell you which one you have.
+
+      The size of an error and its seriousness are not related. This one is
+      tiny here and could be large in a different dataset — a few collisions
+      with many casualties on a motorway would pull it a long way.
+
+      ### What happened
+
+      `casualties.merge(collisions, ...)` produces one row per injured
+      person. That is correct and useful. But it means every collision-level
+      column is duplicated once per casualty.
+
+      A collision on a 70 mph road that hurt four people contributes `70`
+      four times. A collision on a 20 mph road that hurt one person
+      contributes `20` once. The average is now weighted by how many people
+      were hurt, which nobody asked for and nobody would guess from reading
+      the code.
+
+      ### Why it is so easy to miss
+
+      The join is correct. The filter is correct. `.mean()` is correct. There
+      is no bug to find in any single line. The mistake is that the **unit of
+      analysis changed** halfway through — from collisions to people — and
+      the final line was written as though it had not.
+
+      The giveaway is always a row count. `collisions` has 9,018 rows,
+      `merged` has 11,575, and the serious-casualty filter leaves 3,009 rows
+      covering only 2,725 distinct collisions. If you did not look, you would
+      never know.
+
+      **Count your rows after every join.** It takes one line and it catches
+      this entire class of error.
+
+      ### Which number is right?
+
+      Both, for different questions.
+
+      - *"What speed limit applies where serious injuries happen?"* — average
+        over **collisions**.
+      - *"What speed limit was in force for the average seriously injured
+        person?"* — average over **casualties**, which is the AI's figure.
+
+      The second is a reasonable question. It is arguably the better one for
+      road safety, because it weights by harm rather than by incident. But it
+      has to be **chosen**, and said out loud, rather than arrived at by
+      accident.
+
+      ### For working with agents
+
+      Add this sentence to briefs that involve joins:
+
+      > *State the unit of analysis for each table, report the row count
+      > after every join, and say which unit the final numbers are averaged
+      > over.*
+
+      An agent will do that happily. It just will not do it unasked, because
+      the code it wrote was never wrong — only answering a different question
+      than the one in your head.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      from transport_ai import safety
+      collisions = safety.load_collisions()
+      casualties = safety.load_casualties()
+      merged = casualties.merge(collisions, on="collision_index", how="left")
+      serious = merged[merged["casualty_severity"].isin([1, 2])]
+      ids = serious["collision_index"].unique()
+      expected = collisions[collisions["collision_index"].isin(ids)]["speed_limit"].mean()
+      assert abs(correct_limit - expected) < 0.01
+      assert correct_limit != ai_answer
+      assert 20 < correct_limit < 60
+    discussion: |
+      You now have two defensible averages. Your manager wants one number for
+      a press release. What do you give them, and what do you refuse to let
+      them say?
+
+  - id: t2-08-guardrails-before-you-delegate
+    title: Write the guardrails first
+    session: tutorial-2
+    notebook: 04_agentic_workflows.ipynb
+    skills: [testing, agentic, planning]
+    difficulty: 3
+    time_minutes: 15
+    runtime: browser
+    brief: |
+      You are about to ask an agent to rewrite `peak_hour_flow` so it runs
+      faster over a much larger dataset.
+
+      Before you let it near the code, write the tests that say what must
+      stay true. Write at least four, as functions beginning with `test_`.
+
+      Think about what an agent might reasonably "tidy away", as in the
+      earlier exercise. Protect those things.
+    starter: |
+      def peak_hour_flow(readings):
+          """Return the hour with the highest total flow.
+
+          readings -- list of (hour, flow) pairs
+          Returns (hour, total_flow), or (None, 0) when there is nothing.
+          Ties are broken by taking the earliest hour.
+          """
+          if not readings:
+              return (None, 0)
+
+          totals = {}
+          for hour, flow in readings:
+              if flow is None:
+                  continue
+              totals[hour] = totals.get(hour, 0) + flow
+
+          if not totals:
+              return (None, 0)
+
+          best_hour = min(h for h in totals if totals[h] == max(totals.values()))
+          return (best_hour, totals[best_hour])
+
+
+      def test_finds_the_busiest_hour():
+          ...
+    hints:
+      - "Read the docstring carefully. It promises four separate behaviours, and each one deserves a test. Which four?"
+      - "The promises are: it finds the busiest hour; it returns `(None, 0)` for an empty input; it skips `None` flows rather than crashing; and ties go to the earliest hour. The last two are the ones an agent is most likely to lose."
+      - "The tie-breaking test is the valuable one, because nothing in the name of the function suggests it matters: `assert peak_hour_flow([(8, 100), (17, 100)]) == (8, 100)`. Without that test, an agent rewriting this with `max()` would quietly change which hour you get."
+    solution: |
+      def peak_hour_flow(readings):
+          """Return the hour with the highest total flow.
+
+          readings -- list of (hour, flow) pairs
+          Returns (hour, total_flow), or (None, 0) when there is nothing.
+          Ties are broken by taking the earliest hour.
+          """
+          if not readings:
+              return (None, 0)
+
+          totals = {}
+          for hour, flow in readings:
+              if flow is None:
+                  continue
+              totals[hour] = totals.get(hour, 0) + flow
+
+          if not totals:
+              return (None, 0)
+
+          best_hour = min(h for h in totals if totals[h] == max(totals.values()))
+          return (best_hour, totals[best_hour])
+
+
+      def test_finds_the_busiest_hour():
+          readings = [(8, 500), (9, 300), (17, 650), (18, 400)]
+          assert peak_hour_flow(readings) == (17, 650)
+
+
+      def test_adds_up_repeated_hours():
+          # Four readings in the same hour must be summed, not counted once.
+          readings = [(8, 100), (8, 100), (8, 100), (9, 250)]
+          assert peak_hour_flow(readings) == (8, 300)
+
+
+      def test_empty_input_gives_none_not_a_crash():
+          assert peak_hour_flow([]) == (None, 0)
+
+
+      def test_missing_flows_are_skipped():
+          # A detector that was offline reports None. It must not crash,
+          # and it must not count as zero either.
+          readings = [(8, None), (8, 200), (9, None)]
+          assert peak_hour_flow(readings) == (8, 200)
+
+
+      def test_a_tie_goes_to_the_earliest_hour():
+          # Nothing in the function name hints at this, which is exactly why
+          # it needs a test before anyone rewrites it.
+          assert peak_hour_flow([(17, 100), (8, 100)]) == (8, 100)
+
+
+      def test_every_flow_missing_is_the_same_as_empty():
+          assert peak_hour_flow([(8, None), (9, None)]) == (None, 0)
+
+
+      for test in [test_finds_the_busiest_hour, test_adds_up_repeated_hours,
+                   test_empty_input_gives_none_not_a_crash,
+                   test_missing_flows_are_skipped,
+                   test_a_tie_goes_to_the_earliest_hour,
+                   test_every_flow_missing_is_the_same_as_empty]:
+          test()
+      print("Six guardrails in place. Now it is safe to hand this over.")
+    walkthrough: |
+      Six tests, and two of them are doing the real work.
+
+      **`test_a_tie_goes_to_the_earliest_hour`** protects a rule that exists
+      nowhere except the docstring and one subtle line of code. The obvious
+      rewrite —
+
+      ```python
+      best_hour = max(totals, key=totals.get)
+      ```
+
+      — is shorter, faster and clearer. It also returns whichever hour
+      happens to come first in the dictionary, which is not necessarily the
+      earliest. Nobody reviewing that diff would notice. The test would.
+
+      **`test_missing_flows_are_skipped`** protects the difference between
+      *missing* and *zero*. An offline detector did not measure no traffic;
+      it did not measure. Treating `None` as 0 would quietly lower every
+      total. Again: shorter code, same-looking output, wrong answer.
+
+      ### Why write these first and not after
+
+      Three reasons, and they get stronger as the work gets bigger.
+
+      1. **Afterwards is too late.** Once the behaviour has changed, you no
+         longer know what it used to be. You are writing tests against the
+         new code, which locks in whatever it does now.
+
+      2. **The agent can use them.** Given a failing test, a modern agent
+         will read the failure, change the code, and run it again. Tests are
+         not just a check at the end — they are the feedback loop that lets
+         the agent correct itself without you in the room.
+
+      3. **Writing them makes you decide what you want.** Half the value here
+         came from noticing the tie rule existed at all. You cannot protect a
+         requirement you have not noticed, and you cannot delegate one you
+         cannot state.
+
+      ### The general rule
+
+      **An agent will preserve exactly what your tests require, and nothing
+      else.**
+
+      That is not a complaint about agents. It is equally true of a new
+      colleague, of a contractor, and of yourself in six months. The
+      difference is only speed: an agent can rewrite a module in forty
+      seconds, so an untested assumption gets removed much sooner.
+    check: |
+      names = [n for n in dir() if n.startswith("test_")]
+      assert len(names) >= 4, f"only found {len(names)} tests; the brief asked for at least four"
+      for name in names:
+          globals()[name]()
+
+      # The guardrails must be strong enough to catch a plausible rewrite.
+      def plausible_rewrite(readings):
+          """Shorter and faster — and it loses the tie rule and the None rule."""
+          totals = {}
+          for hour, flow in readings:
+              totals[hour] = totals.get(hour, 0) + (flow or 0)
+          if not totals:
+              return (None, 0)
+          best = max(totals, key=totals.get)
+          return (best, totals[best])
+
+      original = peak_hour_flow
+      try:
+          peak_hour_flow = plausible_rewrite
+          failures = 0
+          for name in names:
+              try:
+                  globals()[name]()
+              except Exception:
+                  failures += 1
+      finally:
+          peak_hour_flow = original
+
+      assert failures > 0, (
+          "a shorter rewrite that drops the tie rule and treats None as zero "
+          "passes all your tests, so they are not guarding anything"
+      )

@@ -1,0 +1,193 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The data — Computing with AI</title>
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <h1>The data</h1>
+  <p class="lede">
+    Everything the course uses is inside the repository. No notebook, test or
+    page downloads anything while you work.
+  </p>
+
+  <div class="note">
+    <strong>Why that matters.</strong>
+    Students on this module are in Chengdu and in Leeds. Access to servers
+    outside China is not reliable, and an exercise that fails because a data
+    portal is unreachable is a bad exercise. So we brought the data with us.
+  </div>
+
+  <h2>1. Invented Chengdu data</h2>
+  <p>
+    Five CSV files, built on your own machine by
+    <code>python tools/make_data.py</code> from a fixed random seed.
+    Identical for everybody, every time.
+  </p>
+
+  <table>
+    <thead><tr><th>File</th><th>Rows</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>journey_survey.csv</code></td><td>480</td>
+          <td>A small travel survey. The friendliest place to start.</td></tr>
+      <tr><td><code>bus_punctuality.csv</code></td><td>4,032</td>
+          <td>Stop-by-stop arrivals on four Chengdu bus routes.</td></tr>
+      <tr><td><code>road_sensors.csv</code></td><td>10,791</td>
+          <td>Fifteen-minute detector readings. <strong>Deliberately
+              messy.</strong></td></tr>
+      <tr><td><code>metro_counts.csv</code></td><td>5,040</td>
+          <td>Hourly entries and exits at twenty metro stations.</td></tr>
+      <tr><td><code>incidents.csv</code></td><td>640</td>
+          <td>Incident reports with a short written description.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    The numbers are invented. The <em>problems</em> are real: rush hour
+    peaks, buses that lose time in the rain, detectors that go offline, a
+    legacy <code>-1</code> meaning &ldquo;no reading&rdquo;, stuck sensors
+    reporting 240&nbsp;km/h, and rows that arrive twice.
+  </p>
+  <p>
+    Inventing the data lets a hint say &ldquo;you should get 86.9%&rdquo; and
+    be right for everybody. Real open data gets revised, moved and taken
+    down.
+  </p>
+  <p>
+    It is not enough on its own, though. Invented data has no surprises that
+    the author did not put there. That is why the course also uses the two
+    real datasets below.
+  </p>
+
+  <h2>2. Real road networks — OpenStreetMap</h2>
+
+  <table>
+    <thead><tr><th>File</th><th>Segments</th><th>Stations</th><th>Area</th></tr></thead>
+    <tbody>
+      <tr><td><code>chengdu.gpkg</code></td><td>9,185</td><td>225</td>
+          <td>Central and eastern Chengdu</td></tr>
+      <tr><td><code>leeds.gpkg</code></td><td>22,967</td><td>7</td>
+          <td>Leeds and the south-west of the city</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    Real roads, paths and stations, in longitude and latitude. The Chengdu
+    station names are in Chinese, with English inside the tags — normal for
+    OpenStreetMap, and a genuinely useful thing to learn to handle.
+  </p>
+
+  <div class="note warn">
+    <strong>Do not compare the two cities by road count.</strong>
+    Leeds has 22,967 segments and Chengdu 9,185. That does not mean Leeds has
+    more roads. The two extracts cover different areas and were mapped by
+    different groups of volunteers to different levels of detail.
+    OpenStreetMap describes what people have chosen to map. Most published
+    comparisons between cities do not deal with this. Yours should.
+  </div>
+
+  <p>
+    <strong>Licence.</strong> &copy; OpenStreetMap contributors, available
+    under the Open Database Licence (ODbL). If you publish a map made from
+    it, say so: <em>&ldquo;Map data &copy; OpenStreetMap contributors,
+    ODbL.&rdquo;</em>
+  </p>
+
+  <h2>3. Real road casualties — STATS19</h2>
+  <p>
+    The official record of road collisions reported to the police in Great
+    Britain. Our extract covers <strong>Leeds and Sheffield, 2021 to
+    2024</strong>.
+  </p>
+
+  <table>
+    <thead><tr><th>File</th><th>Rows</th><th>What it is</th></tr></thead>
+    <tbody>
+      <tr><td><code>collisions.csv</code></td><td>9,018</td>
+          <td>One row per collision: when, where, conditions, severity.</td></tr>
+      <tr><td><code>casualties.csv</code></td><td>11,575</td>
+          <td>One row per injured person.</td></tr>
+      <tr><td><code>vehicles.csv</code></td><td>16,471</td>
+          <td>One row per vehicle involved.</td></tr>
+      <tr><td><code>code_lookups.csv</code></td><td>122</td>
+          <td>Turns the numeric codes into words.</td></tr>
+    </tbody>
+  </table>
+
+  <p>
+    The three join on <code>collision_index</code>. One collision has one or
+    more vehicles and zero or more casualties. Learning to join them
+    correctly — and to notice when a join has quietly multiplied your rows —
+    is a large part of the value here.
+  </p>
+
+  <h3>Two things that will catch you out</h3>
+
+  <div class="note warn">
+    <strong>The 2025 gap.</strong>
+    The national file we built this from also covers 2025. In it, Leeds has a
+    full year of records and Sheffield has <strong>none at all</strong>. We
+    cut the extract at 2024 so that nobody accidentally concludes road safety
+    in Sheffield was solved. Ask yourself what else could be missing from a
+    dataset without being marked as missing.
+  </div>
+
+  <div class="note warn">
+    <strong>&ldquo;Reported&rdquo; road casualties.</strong>
+    STATS19 contains only collisions reported to the police. Research
+    consistently finds many are never reported, especially those where a
+    cyclist is hurt and no other vehicle is involved. So this is not a record
+    of road danger. It is a record of road danger <em>that got written
+    down</em>, and the gap is not random.
+  </div>
+
+  <h3>The codes</h3>
+  <p>
+    Almost everything is stored as a number: <code>collision_severity</code>
+    of 1 means fatal, not &ldquo;one casualty&rdquo;. Seventeen fields have
+    lookups, and the test suite checks that every code appearing in the data
+    has a label.
+  </p>
+  <p>
+    Two fields, <code>junction_detail</code> and
+    <code>pedestrian_crossing</code>, use the Department&rsquo;s newer coding
+    and are left as <strong>raw numbers</strong>, because we could not confirm
+    their code lists against the official guide. Do not guess at them.
+  </p>
+
+  <p>
+    <strong>Licence.</strong> Open Government Licence v3.0. Any chart or
+    report you make from it — including your project — must carry:
+  </p>
+  <blockquote>
+    Contains public sector information licensed under the Open Government
+    Licence v3.0. Source: Department for Transport, reported road casualty
+    statistics (STATS19).
+  </blockquote>
+
+  <p>
+    This is real injuries to real people. There are no names or addresses in
+    it, but treat it with care.
+  </p>
+
+  <h2>Rebuilding it</h2>
+  <pre><code>python tools/make_data.py       # the Chengdu files — safe to run any time
+python tools/fetch_stats19.py   # maintainers only; needs internet</code></pre>
+  <p>
+    The OpenStreetMap extracts were prepared outside the repository and are
+    committed as they are.
+  </p>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="assets/js/site.js"></script>
+</body>
+</html>
