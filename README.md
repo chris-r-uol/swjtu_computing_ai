@@ -6,6 +6,9 @@ taught through transport data.
 A collaboration between **Southwest Jiaotong University**, Chengdu, and the
 **Institute for Transport Studies, University of Leeds**.
 
+**Website:** <https://chris-r-uol.github.io/swjtu_computing_ai/>
+**Repository:** <https://github.com/chris-r-uol/swjtu_computing_ai>
+
 Students need no Python before they start. By the end they can load and clean
 real data, write tests, use AI coding tools critically, train a neural
 network, and — most importantly — tell when a correct-looking number is

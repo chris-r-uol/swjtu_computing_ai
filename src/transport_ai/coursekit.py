@@ -242,7 +242,7 @@ def list_exercises(session: str | None = None,
 
 def website(exercise_id: str | None = None) -> None:
     """Print the web address for an exercise, or for the course site."""
-    base = "https://swjtu-leeds.github.io/computing-with-ai"
+    base = "https://chris-r-uol.github.io/swjtu_computing_ai"
     if exercise_id:
         _get(exercise_id)
         _show(f"Open this exercise on the website: "
