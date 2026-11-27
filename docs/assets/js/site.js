@@ -36,6 +36,7 @@
 
 const NAV = [
   ["index.html", "Home"],
+  ["contents.html", "Contents"],
   ["exercises.html", "Exercises"],
   ["ideas.html", "Ideas"],
   ["data.html", "The data"],
@@ -255,6 +256,72 @@ async function loadExercises() {
   return exerciseCache;
 }
 
+/* ------------------------------------------------- notebook <-> website */
+
+/* The single most common complaint about a course with two surfaces is not
+   knowing which part of one matches which part of the other. These helpers
+   render that link from the map tools/build.py derives out of the notebook
+   sources, so what the site claims is always what the notebook contains. */
+
+function notebookNumber(filename) {
+  const match = /^(\d+)_/.exec(filename || "");
+  return match ? match[1] : "";
+}
+
+/** "Notebook 01 · section 5 — Loops do something to every item" */
+function whereLabel(where) {
+  if (!where) return "";
+  const number = notebookNumber(where.notebook);
+  const section = where.section ? ` &middot; section ${where.section}` : "";
+  return `Notebook ${number}${section} &mdash; ${escapeHtml(where.heading)}`;
+}
+
+/** The box at the top of an explainer saying which section it belongs to. */
+async function mountExplainerContext(host) {
+  const id = host.dataset.explainer;
+  let data;
+  try {
+    data = await loadExercises();
+  } catch (error) {
+    return;                       // the page is still perfectly readable
+  }
+
+  let found = null;
+  for (const notebook of data.notebooks || []) {
+    for (const section of notebook.sections || []) {
+      if (section.explainer && section.explainer.id === id) {
+        found = { notebook, section };
+      }
+    }
+  }
+  if (!found) return;
+
+  const { notebook, section } = found;
+  const number = notebookNumber(notebook.notebook);
+  const exercises = (section.exercises || []).map((exerciseId) =>
+    `<a href="../exercise.html?id=${encodeURIComponent(exerciseId)}">${exerciseId}</a>`
+  ).join(", ");
+
+  host.className = "note";
+  host.innerHTML = `
+    <strong>Where this fits</strong>
+    <p style="margin:0.3rem 0 0">
+      This page goes with <strong>notebook
+      ${escapeHtml(notebook.notebook)}</strong>, section
+      <strong>${section.number}</strong> &mdash;
+      &ldquo;${escapeHtml(section.heading)}&rdquo;.
+      In the notebook that section calls
+      <code>see_also("${escapeHtml(id)}")</code>, which links back here.
+    </p>
+    ${exercises ? `<p style="margin:0.4rem 0 0">
+      Exercise in that section: ${exercises}
+    </p>` : ""}
+    <p style="margin:0.4rem 0 0;font-size:0.88rem">
+      <a href="../contents.html#nb-${number}">See the whole of notebook
+      ${number}</a>
+    </p>`;
+}
+
 const SESSION_NAMES = {
   "tutorial-1": "Tutorial 1 — Python foundations",
   "tutorial-2": "Tutorial 2 — Working with AI",
@@ -268,4 +335,6 @@ const DIFFICULTY_NAMES = { 1: "warm-up", 2: "normal", 3: "stretch" };
 document.addEventListener("DOMContentLoaded", () => {
   buildHeader();
   buildFooter();
+  document.querySelectorAll("[data-explainer]")
+    .forEach((host) => mountExplainerContext(host));
 });

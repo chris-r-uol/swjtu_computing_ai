@@ -21,7 +21,7 @@
 # changes that have already been made, so the review skills work either way.
 
 # %%
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 # %% [markdown]
 # ## 1. What changes when the tool can act
@@ -59,13 +59,38 @@ from transport_ai.coursekit import check, exercise, hint, solution
 # between a tool that saves an afternoon and one that costs you two.
 
 # %% [markdown]
-# ## 3. The brief
+# ## 3. Before you write anything, what would you ask?
+#
+# The brief comes next, and writing one is harder than it sounds. So start
+# with the easier half of the same skill: noticing what you have not been
+# told.
+
+# %%
+exercise("t2-06-questions-before-you-start")
+
+# %%
+questions = [
+    "...?",
+]
+
+for number, question in enumerate(questions, start=1):
+    print(f"{number}. {question}")
+
+
+# %%
+check("t2-06-questions-before-you-start", globals())
+
+# %%
+solution("t2-06-questions-before-you-start")
+
+# %% [markdown]
+# ## 4. The brief
 #
 # An agent will do roughly what you ask. The difficulty is that "what you
 # ask" turns out to be much less than what you meant.
 
 # %%
-exercise("t2-05-brief-for-an-agent")
+exercise("t2-07-brief-for-an-agent")
 
 # %%
 brief = """
@@ -75,7 +100,7 @@ print(brief)
 print(len(brief.split()), "words")
 
 # %%
-solution("t2-05-brief-for-an-agent")
+solution("t2-07-brief-for-an-agent")
 
 # %% [markdown]
 # ### Ask for the plan first
@@ -94,7 +119,7 @@ solution("t2-05-brief-for-an-agent")
 # is not.
 
 # %% [markdown]
-# ## 4. Guardrails: write the tests first
+# ## 5. Guardrails: write the tests first
 #
 # Your test suite is the specification. Anything not covered by a test is,
 # from an agent's point of view, not required.
@@ -140,12 +165,12 @@ check("t2-08-guardrails-before-you-delegate", globals())
 solution("t2-08-guardrails-before-you-delegate")
 
 # %% [markdown]
-# ## 5. Review: read the diff, not the summary
+# ## 6. Review: read the diff, not the summary
 #
 # Agents write good summaries. That is the problem.
 
 # %%
-exercise("t2-06-review-the-agent-diff")
+exercise("t2-09-review-the-agent-diff")
 
 # %%
 def summarise_route_before(delays):
@@ -179,10 +204,10 @@ def test_catches_the_regression():
 
 
 # %%
-check("t2-06-review-the-agent-diff", globals())
+check("t2-09-review-the-agent-diff", globals())
 
 # %%
-solution("t2-06-review-the-agent-diff")
+solution("t2-09-review-the-agent-diff")
 
 # %% [markdown]
 # ### Three questions for any agent diff
@@ -210,13 +235,17 @@ solution("t2-06-review-the-agent-diff")
 # ```
 
 # %% [markdown]
-# ## 6. The bug an agent will not catch for you
+# ## 7. The bug an agent will not catch for you
 #
 # Everything so far has been about code. This one is about meaning, and it is
 # the kind that survives every test you write.
 
+
 # %%
-exercise("t2-07-the-join-that-double-counts")
+see_also("joins")
+
+# %%
+exercise("t2-10-the-join-that-double-counts")
 
 # %%
 from transport_ai import safety
@@ -235,7 +264,7 @@ print(f"Rows used: {len(serious):,}")
 
 
 # %%
-check("t2-07-the-join-that-double-counts", globals())
+check("t2-10-the-join-that-double-counts", globals())
 
 # %% [markdown]
 # ### Count your rows after every join
@@ -253,10 +282,10 @@ print("Collisions by number of casualties:")
 print(collisions["number_of_casualties"].value_counts().head().to_string())
 
 # %%
-solution("t2-07-the-join-that-double-counts")
+solution("t2-10-the-join-that-double-counts")
 
 # %% [markdown]
-# ## 7. Doing it live
+# ## 8. Doing it live
 #
 # ### If you have an agent available
 #
@@ -288,7 +317,7 @@ solution("t2-07-the-join-that-double-counts")
 # and ask which of your ambiguities an agent would have had to guess at.
 
 # %% [markdown]
-# ## 8. When not to use an agent
+# ## 9. When not to use an agent
 #
 # This is as much a part of the skill as using one.
 #

@@ -2,147 +2,89 @@
 
 exercises:
 
-  - id: t2-01-average-of-averages
-    title: The answer looks right and is not
+  - id: t2-01-check-what-exists
+    title: Check it before you run it
     session: tutorial-2
     notebook: 03_ai_assisted_coding.ipynb
-    skills: [ai-review, pandas, statistics, transport]
-    difficulty: 3
-    time_minutes: 15
+    skills: [ai-review, modules, debugging]
+    difficulty: 1
+    time_minutes: 6
     runtime: notebook
     brief: |
-      Somebody asked an AI assistant: *"what is the average speed on our road
-      network?"*
+      An assistant was asked to load the Chengdu bus data and summarise it.
+      This is what it produced:
 
-      This is what it wrote. It runs. It has a docstring. It is careful about
-      missing data. **The number it gives is about 25% too high.**
+      ```python
+      buses = data.load_chengdu_buses(clean=True, year=2026)
+      buses.summarise_punctuality(window="uk_standard")
+      ```
 
-      Work out why, then produce `driver_speed` — the average speed an actual
-      driver experiences.
+      Every line of that is invented. The function does not exist, the
+      method does not exist, and neither does the argument.
 
-      A hint about where to look: the detectors report every 15 minutes, all
-      day and all night. Ask yourself whether every one of those readings
-      should count the same amount.
+      **Do not guess at the right names.** Ask Python what is actually
+      there, then load the bus data into a variable called `buses`.
     starter: |
-      from transport_ai import clean, data
+      from transport_ai import data
 
-      sensors = clean.clean_sensors(data.load_road_sensors())
-      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
-      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
-
-
-      def network_average_speed(trusted):
-          """Return the average speed across the network in km/h."""
-          return trusted["speed_kph"].mean()
-
-
-      ai_answer = network_average_speed(trusted)
-      print(f"AI answer: {ai_answer:.2f} km/h")
-
-      # Your turn: work out driver_speed.
+      # Your turn.
+      # 1. Ask Python what this module really contains.
+      # 2. Load the bus data into `buses`.
     hints:
-      - There are 10,162 readings and they all count equally. But a 15 minute slot at 3am with eleven cars on the road counts exactly as much as a 15 minute slot at 8am with six hundred. Which of those describes what drivers experience?
-      - "Speed and traffic are linked: the road is slowest exactly when the most vehicles are on it. So the quiet, fast readings are over-represented in a plain average, and the busy, slow ones are drowned out."
-      - "Weight each reading by how many vehicles it represents: multiply speed by flow, add those up, and divide by the total flow. In pandas that is `(t['speed_kph'] * t['flow_vehicles']).sum() / t['flow_vehicles'].sum()`."
+      - "Python can tell you. `dir(data)` lists every name in a module, and `help(something)` prints what it does and what it takes."
+      - "`dir(data)` includes a lot of private names beginning with an underscore. Filter them out: `[n for n in dir(data) if not n.startswith(\"_\")]`. One of the remaining names clearly loads bus data."
+      - "The function is `data.load_bus_punctuality`. Run `help(data.load_bus_punctuality)` to see what it takes — the answer is nothing at all."
     solution: |
-      from transport_ai import clean, data
+      from transport_ai import data
 
-      sensors = clean.clean_sensors(data.load_road_sensors())
-      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
-      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+      # 1. What is actually in this module?
+      print([name for name in dir(data) if not name.startswith("_")])
 
+      # 2. What does the likely one take?
+      help(data.load_bus_punctuality)
 
-      def network_average_speed(trusted):
-          """Return the average speed across the network in km/h."""
-          return trusted["speed_kph"].mean()
-
-
-      def driver_average_speed(trusted):
-          """Average speed weighted by how many vehicles were there.
-
-          A plain average treats every 15 minute slot alike. This one treats
-          every vehicle alike, which is the figure that describes what people
-          driving on the road actually experience.
-          """
-          weighted_total = (trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
-          return weighted_total / trusted["flow_vehicles"].sum()
-
-
-      ai_answer = network_average_speed(trusted)
-      driver_speed = driver_average_speed(trusted)
-
-      print(f"Average of detector readings: {ai_answer:.2f} km/h")
-      print(f"What a driver experiences:    {driver_speed:.2f} km/h")
-      print(f"The AI overstates it by:      {ai_answer - driver_speed:.2f} km/h "
-            f"({(ai_answer - driver_speed) / driver_speed * 100:.0f}%)")
+      # 3. Use it.
+      buses = data.load_bus_punctuality()
+      print(buses.shape)
+      buses.head()
     walkthrough: |
-      The AI gives **46.4 km/h**. A driver experiences **37.2 km/h**.
-      The AI is 25% too optimistic.
+      `data.load_bus_punctuality()` takes no arguments and gives you 4,032
+      rows.
 
-      ### What went wrong
+      ### What the assistant did
 
-      The detectors record every 15 minutes, day and night. A plain average
-      gives every one of those slots the same weight.
+      It produced three things that do not exist, in the same confident tone
+      as working code. This is the third of the three failure modes, and it
+      is the **least dangerous** one — because it is loud. Run it and you get
+      `AttributeError: module 'transport_ai.data' has no attribute
+      'load_chengdu_buses'`. You find out immediately.
 
-      But the slots are not alike. At 3am the road is empty and fast. At 8am
-      it is full and slow. A plain average counts the empty 3am road as
-      heavily as the jammed 8am one — and there are far more quiet slots in a
-      day than busy ones.
+      That is worth saying plainly, because people new to these tools often
+      worry most about this kind of error. It is the one to worry about
+      least. The failures to fear are the quiet ones, and you meet those next.
 
-      Worse, the two things are **linked**. Roads are slow precisely because
-      a lot of vehicles are on them. So the readings that describe most
-      people's journeys are exactly the readings that a plain average
-      under-counts.
+      ### The habit
 
-      Weighting by flow fixes it. Then every *vehicle* counts once, instead of
-      every *quarter of an hour* counting once.
+      Two commands, and they are never wrong, because they read the real code
+      instead of remembering it:
 
-      ### Why this matters beyond the arithmetic
+      ```python
+      dir(thing)      # what names exist here?
+      help(thing)     # what does this one do, and what does it take?
+      ```
 
-      This exact mistake, made at scale, is how a network can be reported as
-      performing well while the people using it are stuck in traffic. The
-      figure is not a lie, and nobody has done anything dishonest. It simply
-      answers a question nobody asked: *what would the road be like at a
-      randomly chosen moment?* rather than *what is it like for the people on
-      it?*
+      In a notebook you can also type `data.` and press **Tab**, or put a
+      question mark after a name — `data.load_bus_punctuality?` — to see the
+      documentation.
 
-      Transport is full of this. The same idea explains why the average bus
-      is less crowded than the bus the average passenger is on, and why the
-      average class size is smaller than the class the average student sits
-      in. Whenever you average over time slots, vehicles, or services, stop
-      and ask what the thing being counted once actually is.
-
-      ### Why the AI could not have known
-
-      Nothing in `trusted["speed_kph"].mean()` is wrong as code. It computes
-      exactly what it says. The error is in the gap between the question and
-      the code: the request said "average speed", the code answered "mean of
-      detector readings", and only somebody who knows how traffic behaves can
-      tell those apart.
-
-      **This is the central lesson of the session.** AI tools are good at
-      writing code that does what it says. They cannot tell that what it says
-      is not what you needed. That judgement is yours, and it is the part of
-      the job that does not get automated.
-
-      ### What to ask for instead
-
-      > *Work out the average speed on the network. Say explicitly whether
-      > you are weighting by time period or by vehicle, explain which one
-      > describes driver experience, and give me both numbers.*
+      Thirty seconds of this beats ten minutes of guessing at plausible
+      names, and it works on any library, not just ours.
     check: |
       import sys
       sys.path.insert(0, "src")
-      expected = ((trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
-                  / trusted["flow_vehicles"].sum())
-      assert abs(driver_speed - expected) < 0.01
-      # The weighted figure must be clearly lower than the naive one.
-      assert driver_speed < ai_answer - 5
-      assert 30 < driver_speed < 45
-    discussion: |
-      Which of the two numbers would you put in a report for a city transport
-      department, and what one sentence would you write beside it so nobody
-      misreads it?
+      assert buses.shape == (4032, 10), f"expected 4032 rows, got {buses.shape}"
+      assert "delay_minutes" in buses.columns
+      assert "route_id" in buses.columns
 
   - id: t2-02-missing-data-ruins-the-mean
     title: The AI forgot to look at the data first
@@ -364,7 +306,149 @@ exercises:
       Your prompt said what to do with missing values. How would you have
       known there were any, before asking?
 
-  - id: t2-04-test-the-ai-code
+  - id: t2-04-average-of-averages
+    title: The answer looks right and is not
+    session: tutorial-2
+    notebook: 03_ai_assisted_coding.ipynb
+    skills: [ai-review, pandas, statistics, transport]
+    difficulty: 3
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      Somebody asked an AI assistant: *"what is the average speed on our road
+      network?"*
+
+      This is what it wrote. It runs. It has a docstring. It is careful about
+      missing data. **The number it gives is about 25% too high.**
+
+      Work out why, then produce `driver_speed` — the average speed an actual
+      driver experiences.
+
+      A hint about where to look: the detectors report every 15 minutes, all
+      day and all night. Ask yourself whether every one of those readings
+      should count the same amount.
+    starter: |
+      from transport_ai import clean, data
+
+      sensors = clean.clean_sensors(data.load_road_sensors())
+      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
+      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+
+
+      def network_average_speed(trusted):
+          """Return the average speed across the network in km/h."""
+          return trusted["speed_kph"].mean()
+
+
+      ai_answer = network_average_speed(trusted)
+      print(f"AI answer: {ai_answer:.2f} km/h")
+
+      # Your turn: work out driver_speed.
+    hints:
+      - There are 10,162 readings and they all count equally. But a 15 minute slot at 3am with eleven cars on the road counts exactly as much as a 15 minute slot at 8am with six hundred. Which of those describes what drivers experience?
+      - "Speed and traffic are linked: the road is slowest exactly when the most vehicles are on it. So the quiet, fast readings are over-represented in a plain average, and the busy, slow ones are drowned out."
+      - "Weight each reading by how many vehicles it represents: multiply speed by flow, add those up, and divide by the total flow. In pandas that is `(t['speed_kph'] * t['flow_vehicles']).sum() / t['flow_vehicles'].sum()`."
+    solution: |
+      from transport_ai import clean, data
+
+      sensors = clean.clean_sensors(data.load_road_sensors())
+      trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
+      trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+
+
+      def network_average_speed(trusted):
+          """Return the average speed across the network in km/h."""
+          return trusted["speed_kph"].mean()
+
+
+      def driver_average_speed(trusted):
+          """Average speed weighted by how many vehicles were there.
+
+          A plain average treats every 15 minute slot alike. This one treats
+          every vehicle alike, which is the figure that describes what people
+          driving on the road actually experience.
+          """
+          weighted_total = (trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
+          return weighted_total / trusted["flow_vehicles"].sum()
+
+
+      ai_answer = network_average_speed(trusted)
+      driver_speed = driver_average_speed(trusted)
+
+      print(f"Average of detector readings: {ai_answer:.2f} km/h")
+      print(f"What a driver experiences:    {driver_speed:.2f} km/h")
+      print(f"The AI overstates it by:      {ai_answer - driver_speed:.2f} km/h "
+            f"({(ai_answer - driver_speed) / driver_speed * 100:.0f}%)")
+    walkthrough: |
+      The AI gives **46.4 km/h**. A driver experiences **37.2 km/h**.
+      The AI is 25% too optimistic.
+
+      ### What went wrong
+
+      The detectors record every 15 minutes, day and night. A plain average
+      gives every one of those slots the same weight.
+
+      But the slots are not alike. At 3am the road is empty and fast. At 8am
+      it is full and slow. A plain average counts the empty 3am road as
+      heavily as the jammed 8am one — and there are far more quiet slots in a
+      day than busy ones.
+
+      Worse, the two things are **linked**. Roads are slow precisely because
+      a lot of vehicles are on them. So the readings that describe most
+      people's journeys are exactly the readings that a plain average
+      under-counts.
+
+      Weighting by flow fixes it. Then every *vehicle* counts once, instead of
+      every *quarter of an hour* counting once.
+
+      ### Why this matters beyond the arithmetic
+
+      This exact mistake, made at scale, is how a network can be reported as
+      performing well while the people using it are stuck in traffic. The
+      figure is not a lie, and nobody has done anything dishonest. It simply
+      answers a question nobody asked: *what would the road be like at a
+      randomly chosen moment?* rather than *what is it like for the people on
+      it?*
+
+      Transport is full of this. The same idea explains why the average bus
+      is less crowded than the bus the average passenger is on, and why the
+      average class size is smaller than the class the average student sits
+      in. Whenever you average over time slots, vehicles, or services, stop
+      and ask what the thing being counted once actually is.
+
+      ### Why the AI could not have known
+
+      Nothing in `trusted["speed_kph"].mean()` is wrong as code. It computes
+      exactly what it says. The error is in the gap between the question and
+      the code: the request said "average speed", the code answered "mean of
+      detector readings", and only somebody who knows how traffic behaves can
+      tell those apart.
+
+      **This is the central lesson of the session.** AI tools are good at
+      writing code that does what it says. They cannot tell that what it says
+      is not what you needed. That judgement is yours, and it is the part of
+      the job that does not get automated.
+
+      ### What to ask for instead
+
+      > *Work out the average speed on the network. Say explicitly whether
+      > you are weighting by time period or by vehicle, explain which one
+      > describes driver experience, and give me both numbers.*
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      expected = ((trusted["speed_kph"] * trusted["flow_vehicles"]).sum()
+                  / trusted["flow_vehicles"].sum())
+      assert abs(driver_speed - expected) < 0.01
+      # The weighted figure must be clearly lower than the naive one.
+      assert driver_speed < ai_answer - 5
+      assert 30 < driver_speed < 45
+    discussion: |
+      Which of the two numbers would you put in a report for a city transport
+      department, and what one sentence would you write beside it so nobody
+      misreads it?
+
+  - id: t2-05-test-the-ai-code
     title: Write the test that catches it
     session: tutorial-2
     notebook: 03_ai_assisted_coding.ipynb

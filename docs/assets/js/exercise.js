@@ -83,10 +83,14 @@ async function start() {
 
   document.title = `${exercise.title} — Computing with AI`;
 
+  const where = exercise.where;
+
   host.innerHTML = `
     <p class="crumbs">
       <a href="exercises.html">Exercises</a> &rsaquo;
-      ${SESSION_NAMES[exercise.session] || exercise.session}
+      <a href="contents.html#nb-${where ? notebookNumber(where.notebook) : ""}">${
+        SESSION_NAMES[exercise.session] || exercise.session}</a>
+      ${where ? `&rsaquo; ${whereLabel(where)}` : ""}
     </p>
 
     <h1>${exercise.title}</h1>
@@ -119,13 +123,31 @@ async function start() {
     <div id="answer" style="margin-top:2rem"></div>
 
     <hr>
-    <p style="font-size:0.9rem;color:var(--ink-faint)">
-      In the Codespace this is
-      <code>notebooks/${exercise.notebook}</code>, where you can also run
-      <code>hint("${exercise.id}")</code> and
-      <code>solution("${exercise.id}")</code> — the same words you see here,
-      read from the same file.
-    </p>`;
+    <div class="note">
+      <strong>Where this is in the notebook</strong>
+      <p style="margin:0.3rem 0 0">
+        ${where
+          ? `<code>notebooks/${escapeHtml(where.notebook)}</code>, section
+             <strong>${where.section}</strong> &mdash;
+             &ldquo;${escapeHtml(where.heading)}&rdquo;.`
+          : `<code>notebooks/${escapeHtml(exercise.notebook)}</code>.`}
+      </p>
+      <p style="margin:0.4rem 0 0">
+        There you can run <code>exercise("${exercise.id}")</code>,
+        <code>hint("${exercise.id}")</code> and
+        <code>solution("${exercise.id}")</code> — the same words as on this
+        page, read from the same file.
+      </p>
+      ${where && where.also_in && where.also_in.length ? `
+      <p style="margin:0.4rem 0 0;font-size:0.9rem">
+        Also shown in ${where.also_in.map((a) =>
+          `<code>${escapeHtml(a.notebook)}</code>`).join(", ")}.
+      </p>` : ""}
+      <p style="margin:0.5rem 0 0;font-size:0.9rem">
+        <a href="contents.html#nb-${where ? notebookNumber(where.notebook)
+          : ""}">See the whole notebook, section by section</a>
+      </p>
+    </div>`;
 
   mountRunner(document.getElementById("runner"), exercise);
   hintLadder(document.getElementById("hints"), exercise.hints || []);

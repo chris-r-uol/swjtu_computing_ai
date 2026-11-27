@@ -1,0 +1,72 @@
+# Where each website explainer belongs in the notebooks.
+#
+# This is the only part of the notebook-to-website mapping that has to be
+# written by hand. Everything else — which sections a notebook has, and which
+# exercises sit in which section — is read straight out of notebooks_src/ by
+# tools/build.py, so it cannot drift.
+#
+# `section` is the number in the notebook heading, so section 5 is the one
+# that starts "## 5. ...". tools/build.py checks that the section exists and
+# that `heading` still matches it, and fails the build if either has changed.
+
+explainers:
+
+  - id: loops
+    page: pages/loops.html
+    title: Watch a loop run
+    notebook: 01_python_foundations.ipynb
+    section: 5
+    heading: Loops do something to every item
+    does: |
+      Steps through the loop one line at a time, showing the counter change
+      and which lines run on each pass.
+
+  - id: averages
+    page: pages/averages.html
+    title: Which average?
+    notebook: 03_ai_assisted_coding.ipynb
+    section: 6
+    heading: "Failure three: the one that survives a good prompt"
+    does: |
+      Lets you drag the traffic up and down and watch the gap open between
+      the average of the readings and the average a driver experiences.
+
+  - id: joins
+    page: pages/joins.html
+    title: The join that counts twice
+    notebook: 04_agentic_workflows.ipynb
+    section: 7
+    heading: The bug an agent will not catch for you
+    does: |
+      Shows four collisions becoming six rows, and the average quietly
+      becoming an average of something else.
+
+  - id: shapes
+    page: pages/shapes.html
+    title: Shapes and broadcasting
+    notebook: 05_tensors_and_autograd.ipynb
+    section: 2
+    heading: Shapes
+    does: |
+      Pick two shapes and see what PyTorch does with them, including the
+      silent case that gives you a number instead of an error.
+
+  - id: gradient-descent
+    page: pages/gradient-descent.html
+    title: Learning rate
+    notebook: 05_tensors_and_autograd.ipynb
+    section: 5
+    heading: Train something, with no framework at all
+    does: |
+      Move the learning rate and watch both failures happen: too small and
+      nothing moves, too large and it explodes.
+
+  - id: convolution
+    page: pages/convolution.html
+    title: Why convolutions exist
+    notebook: 07_vision_and_frameworks.ipynb
+    section: 3
+    heading: The experiment that explains convolutions
+    does: |
+      Drag a sign around the frame and watch a flat model collapse while a
+      sliding filter keeps finding it.

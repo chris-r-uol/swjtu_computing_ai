@@ -87,17 +87,28 @@ has already been generated.
 | Time | What |
 |---|---|
 | 0:00 | Three tools, three failure modes |
-| 0:15 | `t2-01` — the average that is 25% too high |
-| 0:45 | Prompting as specification |
+| 0:10 | `t2-01` — the invented function (warm-up; everybody gets this one) |
+| 0:25 | `t2-02` — it cannot see your data |
+| 0:40 | `t2-03` — prompting as specification |
 | 1:00 | Break |
-| 1:10 | Agents: the loop, and the brief |
-| 1:35 | `t2-06` and `t2-07` — reviewing a diff, and the join |
+| 1:10 | `t2-04` — the average that is 25% too high |
+| 1:30 | Agents: the loop, the questions, the brief |
+| 1:45 | `t2-09` and `t2-10` — reviewing a diff, and the join |
 | 2:00 | End |
+
+Each session runs warm-up, then normal, then stretch, and that is enforced
+rather than hoped for: `tools/build.py` fails the build if a notebook opens
+with a stretch exercise, or if a session reaches one before offering a
+warm-up.
 
 ### The moment that matters
 
-`t2-01-average-of-averages`. The AI's code computes the mean of detector
-readings: 46.4 km/h. The honest figure, weighted by how many vehicles were
+`t2-04-average-of-averages`, which is the **fourth** exercise, not the first.
+It used to open the session. Opening on the hardest thing in the notebook is
+a good way to lose the students who most need the session, so they now reach
+it having already got three right.
+
+The AI's code computes the mean of detector readings: 46.4 km/h. The honest figure, weighted by how many vehicles were
 there, is 37.2.
 
 Students find this hard to believe until they see the chart in the notebook,
@@ -264,7 +275,7 @@ their accuracy.
 ## Assessment notes
 
 The exercise bank has `rubric:` entries on the open-ended tasks
-(`t2-03`, `t2-05`, `sa-01`, `sb-02`). They are written as observable criteria
+(`t2-03`, `t2-06`, `t2-07`, `sa-01`, `sb-02`). They are written as observable criteria
 and transfer straight into a marking scheme.
 
 Things worth weighting heavily:

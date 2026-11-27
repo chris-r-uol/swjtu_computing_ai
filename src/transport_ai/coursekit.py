@@ -11,6 +11,7 @@ Four functions, and you will use all of them:
     hint("t1-04-count-late-buses")       one hint, a little more each time
     solution("t1-04-count-late-buses")   the answer, when you are ready
     check("t1-04-count-late-buses")      test your own code against it
+    see_also("loops")                    the matching page on the website
 
 A word about `solution`. Looking at the answer is allowed. Looking at the
 answer *before you have written anything* is how you finish the session with
@@ -30,6 +31,10 @@ from transport_ai.data import course_root
 
 # How many hints each exercise has given out so far in this session.
 _hints_given: dict[str, int] = {}
+
+# The published course website. Every link printed in a notebook is built
+# from this, so there is one place to change if it ever moves.
+SITE = "https://chris-r-uol.github.io/swjtu_computing_ai"
 
 
 # ---------------------------------------------------------------------------
@@ -111,6 +116,10 @@ def exercise(exercise_id: str) -> None:
         "",
         f"Stuck? `hint(\"{exercise_id}\")` — there are {total}. "
         f"Then `solution(\"{exercise_id}\")`.",
+        "",
+        f"Same exercise on the website, with the hints and the answer laid "
+        f"out on one page: [{exercise_id}]({SITE}/exercise.html"
+        f"?id={exercise_id})",
     ]
     _show("\n".join(parts))
 
@@ -210,6 +219,45 @@ def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> None:
     _show(f"**Correct.** Well done — `{exercise_id}` passes every check.")
 
 
+@lru_cache(maxsize=1)
+def _explainers() -> dict[str, dict[str, Any]]:
+    try:
+        import yaml
+    except ImportError:  # pragma: no cover
+        return {}
+    path = course_root() / "content" / "explainers.yml"
+    if not path.exists():
+        return {}
+    document = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    return {str(e["id"]): e for e in document.get("explainers", [])}
+
+
+def see_also(explainer_id: str) -> None:
+    """Point at the website page that covers this part of the notebook.
+
+    Call it at the top of a section. The text comes from
+    `content/explainers.yml`, which also records which notebook and section
+    the page belongs to — and `tools/build.py` checks that the section here
+    is the section the file claims. So the two surfaces cannot drift apart
+    without the build saying so.
+    """
+    entry = _explainers().get(explainer_id)
+    if entry is None:
+        known = sorted(_explainers())
+        _show(f"There is no explainer called `{explainer_id}`. "
+              f"These exist: {known}")
+        return
+
+    url = f"{SITE}/{entry['page']}"
+    does = " ".join(str(entry.get("does", "")).split())
+    _show(
+        f"> **On the website: [{entry['title']}]({url})**  \n"
+        f"> {does}  \n"
+        f"> *This page covers {entry['notebook']} section "
+        f"{entry['section']}, which is this one.*"
+    )
+
+
 # ---------------------------------------------------------------------------
 # Finding your way around
 # ---------------------------------------------------------------------------
@@ -244,7 +292,7 @@ def list_exercises(session: str | None = None,
 
 def website(exercise_id: str | None = None) -> None:
     """Print the web address for an exercise, or for the course site."""
-    base = "https://chris-r-uol.github.io/swjtu_computing_ai"
+    base = SITE
     if exercise_id:
         _get(exercise_id)
         _show(f"Open this exercise on the website: "

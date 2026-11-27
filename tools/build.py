@@ -40,6 +40,8 @@ import yaml
 
 ROOT = Path(__file__).resolve().parent.parent
 EXERCISE_DIR = ROOT / "content" / "exercises"
+EXPLAINER_FILE = ROOT / "content" / "explainers.yml"
+NOTEBOOK_SRC = ROOT / "notebooks_src"
 SITE_DATA = ROOT / "docs" / "data"
 NOTEBOOK_DIR = ROOT / "notebooks"
 
@@ -226,6 +228,300 @@ def check_notebook_references(exercises: list[dict[str, Any]]) -> list[str]:
 
 
 # ---------------------------------------------------------------------------
+# The map between the notebooks and the website
+# ---------------------------------------------------------------------------
+
+SECTION_PATTERN = re.compile(r"^# ## (?:(\d+)\.\s*)?(.+)$")
+TITLE_PATTERN = re.compile(r"^# # (?:\d+\.\s*)?(.+)$")
+EXERCISE_CALL = re.compile(r'exercise\("([a-z0-9-]+)"\)')
+SEE_ALSO_CALL = re.compile(r'see_also\("([a-z0-9-]+)"\)')
+
+
+def read_notebook_structure() -> list[dict[str, Any]]:
+    """Work out the shape of each notebook by reading its source.
+
+    A student moving between the notebook and the website needs to know
+    which part of one matches which part of the other. Rather than write
+    that mapping down twice and hope it stays true, we read it out of the
+    notebook sources: the `## 5. Loops ...` headings become sections, and
+    whichever `exercise("...")` calls appear under a heading belong to that
+    section.
+
+    The only consequence that matters: renaming a section heading cannot
+    silently break the website, because the website is generated from the
+    heading rather than from a copy of it.
+    """
+    notebooks: list[dict[str, Any]] = []
+
+    for path in sorted(NOTEBOOK_SRC.glob("*.py")):
+        title = path.stem.replace("_", " ")
+        sections: list[dict[str, Any]] = []
+        current: dict[str, Any] | None = None
+
+        for line in path.read_text(encoding="utf-8").splitlines():
+            heading = TITLE_PATTERN.match(line)
+            if heading and not sections:
+                title = heading.group(1).strip()
+                continue
+
+            section = SECTION_PATTERN.match(line)
+            if section:
+                current = {
+                    "number": int(section.group(1)) if section.group(1) else None,
+                    "heading": section.group(2).strip(),
+                    "exercises": [],
+                    "see_also": [],
+                }
+                sections.append(current)
+                continue
+
+            found = EXERCISE_CALL.search(line)
+            if found and current is not None:
+                if found.group(1) not in current["exercises"]:
+                    current["exercises"].append(found.group(1))
+
+            pointer = SEE_ALSO_CALL.search(line)
+            if pointer and current is not None:
+                if pointer.group(1) not in current["see_also"]:
+                    current["see_also"].append(pointer.group(1))
+
+        notebooks.append({
+            "notebook": path.stem + ".ipynb",
+            "title": title,
+            "sections": sections,
+        })
+
+    return notebooks
+
+
+def load_explainers() -> list[dict[str, Any]]:
+    if not EXPLAINER_FILE.exists():
+        return []
+    document = yaml.safe_load(EXPLAINER_FILE.read_text(encoding="utf-8")) or {}
+    return document.get("explainers", [])
+
+
+def build_map(exercises: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str]]:
+    """Join the notebook structure, the exercises and the explainers together."""
+    problems: list[str] = []
+    notebooks = read_notebook_structure()
+    explainers = load_explainers()
+
+    by_notebook = {entry["notebook"]: entry for entry in notebooks}
+    known_exercises = {str(e["id"]): e for e in exercises}
+
+    # Collect every place each exercise is shown. An exercise can legitimately
+    # appear more than once — 00_start_here demonstrates one of Tutorial 1's
+    # exercises while explaining how hints work — so the question is not
+    # "where does it appear" but "which one is its home".
+    appearances: dict[str, list[dict[str, Any]]] = {}
+    for entry in notebooks:
+        for section in entry["sections"]:
+            for identifier in section["exercises"]:
+                appearances.setdefault(identifier, []).append({
+                    "notebook": entry["notebook"],
+                    "notebook_title": entry["title"],
+                    "section": section["number"],
+                    "heading": section["heading"],
+                })
+
+    # The bank decides the home, and the notebook has to actually contain it.
+    # If those disagree, a student following one of them ends up in the wrong
+    # place, which is the whole problem this map exists to prevent.
+    placement: dict[str, dict[str, Any]] = {}
+    for identifier, exercise in known_exercises.items():
+        seen = appearances.get(identifier, [])
+        if not seen:
+            problems.append(
+                f"exercise '{identifier}' is in the bank but no notebook "
+                f"calls exercise(\"{identifier}\")")
+            continue
+
+        home = next((a for a in seen
+                     if a["notebook"] == exercise.get("notebook")), None)
+        if home is None:
+            problems.append(
+                f"exercise '{identifier}' says it is in "
+                f"{exercise.get('notebook')}, but it only appears in "
+                f"{', '.join(sorted({a['notebook'] for a in seen}))}")
+            continue
+
+        home = dict(home)
+        elsewhere = [a for a in seen if a is not None
+                     and a["notebook"] != home["notebook"]]
+        if elsewhere:
+            home["also_in"] = elsewhere
+        placement[identifier] = home
+
+    # An exercise shown in a notebook but missing from the bank would give a
+    # student a hint panel pointing at nothing.
+    for identifier in appearances:
+        if identifier not in known_exercises:
+            problems.append(
+                f"notebooks call exercise(\"{identifier}\"), which is not "
+                "in the bank")
+
+    known_explainers = {e["id"] for e in explainers}
+    for entry in notebooks:
+        for section in entry["sections"]:
+            for pointer in section.get("see_also", []):
+                if pointer not in known_explainers:
+                    problems.append(
+                        f"{entry['notebook']} calls see_also(\"{pointer}\"), "
+                        "which is not in content/explainers.yml")
+
+    # Attach the explainers to their sections.
+    for explainer in explainers:
+        entry = by_notebook.get(explainer["notebook"])
+        if entry is None:
+            problems.append(
+                f"explainer '{explainer['id']}' points at "
+                f"{explainer['notebook']}, which does not exist")
+            continue
+
+        match = next((s for s in entry["sections"]
+                      if s["number"] == explainer["section"]), None)
+        if match is None:
+            problems.append(
+                f"explainer '{explainer['id']}' points at "
+                f"{explainer['notebook']} section {explainer['section']}, "
+                f"which does not exist")
+            continue
+
+        if match["heading"] != explainer["heading"]:
+            problems.append(
+                f"explainer '{explainer['id']}' expects section "
+                f"{explainer['section']} to be called "
+                f"'{explainer['heading']}' but it is now "
+                f"'{match['heading']}' — update content/explainers.yml")
+            continue
+
+        if not (ROOT / "docs" / explainer["page"]).exists():
+            problems.append(
+                f"explainer '{explainer['id']}' page docs/"
+                f"{explainer['page']} is missing")
+
+        # Both halves must agree. The file says this page belongs to this
+        # section; the section has to actually point back at the page, or a
+        # student working in the notebook never learns the page exists.
+        if explainer["id"] not in match.get("see_also", []):
+            problems.append(
+                f"{explainer['notebook']} section {explainer['section']} "
+                f"should call see_also(\"{explainer['id']}\"), because "
+                f"content/explainers.yml says the page belongs there")
+
+        match["explainer"] = {
+            "id": explainer["id"],
+            "page": explainer["page"],
+            "title": explainer["title"],
+            "does": " ".join(str(explainer.get("does", "")).split()),
+        }
+
+    return {"notebooks": notebooks, "placement": placement}, problems
+
+
+# Short references like `t2-03` in the prose, which are not full ids and so
+# survive a rename without complaint. This caught a stale timetable in the
+# tutor notes the first time it ran.
+SHORT_REFERENCE = re.compile(r"`((?:t[123]|s[ab])-\d{2})`")
+PROSE_FILES = ["README.md", "teaching/README.md", "content/README.md"]
+
+
+def check_short_references(exercises: list[dict[str, Any]]) -> list[str]:
+    """Check that `t2-03` style references in the prose still point somewhere."""
+    problems: list[str] = []
+    prefixes = {str(e["id"])[:5] for e in exercises}
+
+    for name in PROSE_FILES:
+        path = ROOT / name
+        if not path.exists():
+            continue
+        for match in sorted(set(SHORT_REFERENCE.findall(path.read_text("utf-8")))):
+            if match not in prefixes:
+                problems.append(
+                    f"{name} mentions `{match}`, which is not an exercise any "
+                    "more — it was probably renumbered")
+    return problems
+
+
+# ---------------------------------------------------------------------------
+# How hard the exercises get, and in what order
+# ---------------------------------------------------------------------------
+
+# The studios are not a difficulty ladder. They are scaffolding for a project
+# the student chose, worked through in the order the session runs, so the
+# rule below does not apply to them.
+LADDER_EXEMPT = {"studio-a", "studio-b"}
+
+
+def check_difficulty_order(exercises: list[dict[str, Any]],
+                           course_map: dict[str, Any]) -> list[str]:
+    """A session should start gently and build.
+
+    A student who meets a stretch exercise as the very first thing they are
+    asked to do learns that this subject is not for them. That is a bad
+    lesson and an avoidable one, so it is checked rather than left to
+    whoever edits the notebooks next.
+
+    Two rules, both about the start rather than the whole curve:
+
+    * no notebook opens with a stretch exercise
+    * every taught session offers a warm-up before its first stretch
+
+    Dips later on are fine, and often deliberate — an easier exercise after a
+    hard one is a rest, not a mistake.
+    """
+    problems: list[str] = []
+    bank = {str(e["id"]): e for e in exercises}
+
+    ordered: dict[str, list[str]] = {}
+    for notebook in course_map["notebooks"]:
+        ids = [identifier
+               for section in notebook["sections"]
+               for identifier in section["exercises"]
+               if course_map["placement"].get(identifier, {}).get("notebook")
+               == notebook["notebook"]]
+        if ids:
+            ordered[notebook["notebook"]] = ids
+
+    for filename, ids in ordered.items():
+        session = bank[ids[0]].get("session")
+        if session in LADDER_EXEMPT:
+            continue
+        first = bank[ids[0]]
+        if first.get("difficulty") == 3:
+            problems.append(
+                f"{filename} opens with a stretch exercise "
+                f"('{first['id']}'). Put a warm-up or a normal one first — a "
+                "student who cannot do the very first thing tends to stop.")
+
+    by_session: dict[str, list[str]] = {}
+    for _filename, ids in sorted(ordered.items()):
+        for identifier in ids:
+            session = bank[identifier].get("session")
+            by_session.setdefault(session, []).append(identifier)
+
+    for session, ids in by_session.items():
+        if session in LADDER_EXEMPT:
+            continue
+        levels = [bank[i].get("difficulty") for i in ids]
+        if 1 not in levels:
+            problems.append(
+                f"session '{session}' has no warm-up exercise at all. "
+                "Every taught session needs somewhere gentle to start.")
+            continue
+        first_warm = levels.index(1)
+        first_stretch = levels.index(3) if 3 in levels else len(levels)
+        if first_warm > first_stretch:
+            problems.append(
+                f"session '{session}' asks for a stretch exercise "
+                f"('{ids[first_stretch]}') before it offers any warm-up "
+                f"(the first is '{ids[first_warm]}').")
+
+    return problems
+
+
+# ---------------------------------------------------------------------------
 # Writing the website data
 # ---------------------------------------------------------------------------
 
@@ -234,12 +530,21 @@ PUBLIC_FIELDS = ["id", "title", "session", "notebook", "skills", "difficulty",
                  "solution", "walkthrough", "check", "discussion", "rubric"]
 
 
-def build_site_data(exercises: list[dict[str, Any]]) -> dict[str, Any]:
+def build_site_data(exercises: list[dict[str, Any]],
+                    course_map: dict[str, Any]) -> dict[str, Any]:
     """Shape the bank into the JSON the website reads."""
+    placement = course_map["placement"]
+
     public = []
     for exercise in exercises:
         entry = {field: exercise.get(field) for field in PUBLIC_FIELDS
                  if exercise.get(field) is not None}
+        # Carry the notebook section with every exercise, so the website can
+        # tell a student exactly where this sits in the notebook rather than
+        # just naming the file.
+        where = placement.get(str(exercise.get("id")))
+        if where:
+            entry["where"] = where
         public.append(entry)
 
     sessions: dict[str, int] = {}
@@ -255,6 +560,7 @@ def build_site_data(exercises: list[dict[str, Any]]) -> dict[str, Any]:
         "sessions": dict(sorted(sessions.items())),
         "skills": dict(sorted(skills.items(), key=lambda kv: (-kv[1], kv[0]))),
         "exercises": public,
+        "notebooks": course_map["notebooks"],
     }
 
 
@@ -289,6 +595,27 @@ def main() -> int:
     all_problems.extend(reference_problems)
     print(f"  {len(reference_problems)} problems")
 
+    print("\nMapping the notebooks to the website...")
+    course_map, map_problems = build_map(exercises)
+    all_problems.extend(map_problems)
+    section_count = sum(len(n["sections"]) for n in course_map["notebooks"])
+    explainer_count = sum(
+        1 for n in course_map["notebooks"] for s in n["sections"]
+        if s.get("explainer"))
+    print(f"  {len(course_map['notebooks'])} notebooks, {section_count} "
+          f"sections, {explainer_count} explainers, "
+          f"{len(map_problems)} problems")
+
+    print("\nChecking the prose still refers to real exercises...")
+    prose_problems = check_short_references(exercises)
+    all_problems.extend(prose_problems)
+    print(f"  {len(prose_problems)} problems")
+
+    print("\nChecking each session starts gently and builds...")
+    order_problems = check_difficulty_order(exercises, course_map)
+    all_problems.extend(order_problems)
+    print(f"  {len(order_problems)} problems")
+
     if args.skip_checks:
         print("\nSkipping the solution checks (--skip-checks).")
     else:
@@ -309,7 +636,7 @@ def main() -> int:
 
     SITE_DATA.mkdir(parents=True, exist_ok=True)
     target = SITE_DATA / "exercises.json"
-    payload = build_site_data(exercises)
+    payload = build_site_data(exercises, course_map)
     target.write_text(json.dumps(payload, indent=2, ensure_ascii=False) + "\n",
                       encoding="utf-8")
 

@@ -18,7 +18,7 @@
 # %%
 import torch
 
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 print("PyTorch", torch.__version__)
 
@@ -57,6 +57,10 @@ print(delays[delays > 5]) # only the late ones
 #
 # Nearly every PyTorch error you will ever see is a shape error, so it is
 # worth spending ten minutes here rather than two hours later.
+
+
+# %%
+see_also("shapes")
 
 # %%
 values = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
@@ -228,6 +232,10 @@ print("after clearing:     ", x.grad.item())
 #
 # Five steps. Everything in the next notebook is a tidier way of writing
 # exactly these.
+
+
+# %%
+see_also("gradient-descent")
 
 # %%
 exercise("t3-05-gradient-descent-by-hand")

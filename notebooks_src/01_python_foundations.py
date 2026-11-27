@@ -12,7 +12,7 @@
 # Run every cell. Change the numbers in them. Break them on purpose.
 
 # %%
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 # %% [markdown]
 # ## 1. A variable is a name for a value
@@ -253,6 +253,10 @@ solution("t1-03-classify-one-delay")
 # ## 5. Loops do something to every item
 #
 # This is where programming starts to save you time.
+
+
+# %%
+see_also("loops")
 
 # %%
 for delay in delays:

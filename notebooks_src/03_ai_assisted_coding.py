@@ -18,7 +18,7 @@
 # the same either way. Where live tools help, it says so.
 
 # %%
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 # %% [markdown]
 # ## 1. Three different tools
@@ -53,90 +53,74 @@ from transport_ai.coursekit import check, exercise, hint, solution
 # This leads to three failure modes, and they are worth naming because you
 # will meet all of them today.
 #
-# **1. Plausible but wrong.** The code runs, the number looks reasonable, and
-# it answers a slightly different question than the one you asked.
+# **1. Confidently invented.** Function names and arguments that do not
+# exist, delivered in exactly the same tone as the correct ones.
 #
 # **2. No idea what your data looks like.** It cannot see your file. It will
 # assume the column is clean, because most columns in its training data were.
 #
-# **3. Confidently invented.** Function names and arguments that do not
-# exist, delivered in exactly the same tone as the correct ones.
+# **3. Plausible but wrong.** The code runs, the number looks reasonable, and
+# it answers a slightly different question than the one you asked.
 #
-# The rest of this notebook is practice at catching each one.
+# We meet them in that order, which is also the order of how hard they are to
+# catch. The first one shouts at you. The last one goes into a report.
 
 # %% [markdown]
-# ## 3. Failure one: plausible but wrong
+# ## 3. Failure one: confidently invented
 #
-# This is the dangerous one. There is no error message and nothing to read
-# that would tell you.
+# Ask for something that does not exist and you will often get it anyway.
+#
+# Real example of the kind of thing produced for "load the Chengdu bus data":
+#
+# ```python
+# from transport_ai import data
+#
+# buses = data.load_chengdu_buses(clean=True, year=2026)
+# buses.summarise_punctuality(window="uk_standard")
+# ```
+#
+# Every line is wrong. `load_chengdu_buses` does not exist, DataFrames have
+# no `summarise_punctuality` method, and there is no `window` argument
+# anywhere. It is written in exactly the same confident tone as working code.
+#
+# Try it and see.
 
 # %%
-exercise("t2-01-average-of-averages")
+# allow-fail
+from transport_ai import data
 
-# %%
-from transport_ai import clean, data
-
-sensors = clean.clean_sensors(data.load_road_sensors())
-trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
-trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
-
-
-def network_average_speed(trusted):
-    """Return the average speed across the network in km/h."""
-    return trusted["speed_kph"].mean()
-
-
-ai_answer = network_average_speed(trusted)
-print(f"AI answer: {ai_answer:.2f} km/h")
-
-# Your turn: work out driver_speed.
-
-
-# %%
-check("t2-01-average-of-averages", globals())
-
-# %%
-solution("t2-01-average-of-averages")
+buses = data.load_chengdu_buses(clean=True, year=2026)
 
 # %% [markdown]
-# ### See it for yourself
+# `AttributeError: module 'transport_ai.data' has no attribute
+# 'load_chengdu_buses'`.
 #
-# Look at when the road is busy and when it is fast.
+# This failure is the **least** dangerous of the three, because it is loud.
+# Run the code and you know immediately. The two that follow are quiet, and
+# those are the ones to worry about.
+#
+# First, the habit that makes this one a non-event.
 
 # %%
-import matplotlib.pyplot as plt
+exercise("t2-01-check-what-exists")
 
-from transport_ai import plots
+# %%
+from transport_ai import data
 
-plots.use_course_style()
+# Your turn.
+# 1. Ask Python what this module really contains.
+# 2. Load the bus data into `buses`.
 
-by_hour = trusted.copy()
-by_hour["hour"] = by_hour["timestamp"].dt.hour
-hourly = by_hour.groupby("hour").agg(
-    speed=("speed_kph", "mean"),
-    flow=("flow_vehicles", "sum"),
-)
 
-fig, ax1 = plt.subplots()
-ax1.plot(hourly.index, hourly["speed"], color=plots.INK, label="speed")
-ax1.set_xlabel("hour of day")
-ax1.set_ylabel("mean speed (km/h)", color=plots.INK)
+# %%
+check("t2-01-check-what-exists", globals())
 
-ax2 = ax1.twinx()
-ax2.fill_between(hourly.index, hourly["flow"], color=plots.ACCENT, alpha=0.2)
-ax2.set_ylabel("total vehicles", color=plots.ACCENT)
-ax2.grid(False)
-
-ax1.set_title("The road is slowest exactly when most people are on it")
-plt.show()
+# %%
+solution("t2-01-check-what-exists")
 
 # %% [markdown]
-# The orange area is where the vehicles are. The blue line dips in exactly
-# those hours.
-#
-# A plain average over 15-minute slots counts the empty, fast night-time
-# hours as heavily as the packed, slow rush hours — and there are far more of
-# them. That is the whole bug, and you can see it in one picture.
+# `dir()` and `help()` are the fastest fact-check you have, and they are
+# always right, because they read the real code rather than remembering it.
 
 # %% [markdown]
 # ## 4. Failure two: it cannot see your data
@@ -184,53 +168,7 @@ print("Maximum:", sensors_raw["speed_kph"].max())
 # file. It is also the cheapest useful thing you will ever do.
 
 # %% [markdown]
-# ## 5. Failure three: confidently invented
-#
-# Ask for something that does not exist and you will often get it anyway.
-#
-# Real example of the kind of thing produced for "load the Chengdu bus data":
-#
-# ```python
-# from transport_ai import data
-#
-# buses = data.load_chengdu_buses(clean=True, year=2026)
-# buses.summarise_punctuality(window="uk_standard")
-# ```
-#
-# Every line is wrong. `load_chengdu_buses` does not exist, DataFrames have
-# no `summarise_punctuality` method, and there is no `window` argument
-# anywhere. It is written in exactly the same confident tone as working code.
-#
-# Try it and see.
-
-# %%
-# allow-fail
-buses = data.load_chengdu_buses(clean=True, year=2026)
-
-# %% [markdown]
-# `AttributeError: module 'transport_ai.data' has no attribute
-# 'load_chengdu_buses'`.
-#
-# This failure is the **least** dangerous of the three, because it is loud.
-# Run the code and you know immediately.
-#
-# Two ways to check before you run anything:
-
-# %%
-# What does this module actually contain?
-print([name for name in dir(data) if not name.startswith("_")])
-
-# %%
-# What does this function actually take?
-help(data.load_road_sensors)
-
-# %% [markdown]
-# `dir()` and `help()` are the fastest fact-check you have, and they are
-# always right, because they are reading the real code rather than
-# remembering it.
-
-# %% [markdown]
-# ## 6. Asking well
+# ## 5. Asking well
 #
 # Most bad AI output is a reasonable answer to a badly asked question.
 
@@ -278,6 +216,84 @@ solution("t2-03-prompt-that-gets-good-code")
 # far more expensive than a question you have to answer.
 
 # %% [markdown]
+# ## 6. Failure three: the one that survives a good prompt
+#
+# This is the dangerous one. There is no error message and nothing to read
+# that would tell you.
+
+
+# %%
+see_also("averages")
+
+# %%
+exercise("t2-04-average-of-averages")
+
+# %%
+from transport_ai import clean, data
+
+sensors = clean.clean_sensors(data.load_road_sensors())
+trusted = sensors[~sensors["speed_suspect"] & ~sensors["flow_suspect"]]
+trusted = trusted.dropna(subset=["speed_kph", "flow_vehicles"])
+
+
+def network_average_speed(trusted):
+    """Return the average speed across the network in km/h."""
+    return trusted["speed_kph"].mean()
+
+
+ai_answer = network_average_speed(trusted)
+print(f"AI answer: {ai_answer:.2f} km/h")
+
+# Your turn: work out driver_speed.
+
+
+# %%
+check("t2-04-average-of-averages", globals())
+
+# %%
+solution("t2-04-average-of-averages")
+
+# %% [markdown]
+# ### See it for yourself
+#
+# Look at when the road is busy and when it is fast.
+
+# %%
+import matplotlib.pyplot as plt
+
+from transport_ai import plots
+
+plots.use_course_style()
+
+by_hour = trusted.copy()
+by_hour["hour"] = by_hour["timestamp"].dt.hour
+hourly = by_hour.groupby("hour").agg(
+    speed=("speed_kph", "mean"),
+    flow=("flow_vehicles", "sum"),
+)
+
+fig, ax1 = plt.subplots()
+ax1.plot(hourly.index, hourly["speed"], color=plots.INK, label="speed")
+ax1.set_xlabel("hour of day")
+ax1.set_ylabel("mean speed (km/h)", color=plots.INK)
+
+ax2 = ax1.twinx()
+ax2.fill_between(hourly.index, hourly["flow"], color=plots.ACCENT, alpha=0.2)
+ax2.set_ylabel("total vehicles", color=plots.ACCENT)
+ax2.grid(False)
+
+ax1.set_title("The road is slowest exactly when most people are on it")
+plt.show()
+
+# %% [markdown]
+# The orange area is where the vehicles are. The blue line dips in exactly
+# those hours.
+#
+# A plain average over 15-minute slots counts the empty, fast night-time
+# hours as heavily as the packed, slow rush hours — and there are far more of
+# them. That is the whole bug, and you can see it in one picture.
+
+# %% [markdown]
 # ## 7. Checking by testing, not by reading
 #
 # Reading code to find bugs is slow and people are bad at it — especially
@@ -286,7 +302,7 @@ solution("t2-03-prompt-that-gets-good-code")
 # Writing a test is faster and it leaves something behind.
 
 # %%
-exercise("t2-04-test-the-ai-code")
+exercise("t2-05-test-the-ai-code")
 
 # %%
 def headways(arrival_times_minutes):
@@ -306,10 +322,10 @@ def test_headways_from_three_buses():
 
 
 # %%
-check("t2-04-test-the-ai-code", globals())
+check("t2-05-test-the-ai-code", globals())
 
 # %%
-solution("t2-04-test-the-ai-code")
+solution("t2-05-test-the-ai-code")
 
 # %% [markdown]
 # ## 8. Using the tools for real

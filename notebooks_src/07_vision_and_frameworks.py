@@ -21,7 +21,7 @@ import torch
 from torch import nn
 
 from transport_ai import vision
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 torch.manual_seed(0)
 
@@ -85,6 +85,10 @@ check("t3-10-image-as-tensor", globals())
 # picture — the way a sign appears in a photograph from a moving vehicle.
 # With `jitter=False` it sits in the middle every time. With `jitter=True`
 # it lands anywhere.
+
+
+# %%
+see_also("convolution")
 
 # %%
 centred, centred_labels = vision.make_scene_dataset(n_per_class=6, jitter=False)

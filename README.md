@@ -62,8 +62,8 @@ a different way, with interactive widgets that do things a notebook cannot —
 stepping through a loop, dragging a sign around a frame, watching a learning
 rate explode.
 
-They are **not** copies of each other. But the hints and answers *are* the
-same, and not by anybody's discipline:
+They are **not** copies of each other. But they line up section by section,
+and the hints and answers *are* the same — neither by anybody's discipline:
 
 ```
 content/exercises/*.yml          ← written once, here
@@ -74,6 +74,19 @@ content/exercises/*.yml          ← written once, here
 
 `tools/build.py` runs every published answer against its own checks before it
 writes anything. An answer that has quietly stopped working fails the build.
+
+The same script reads the notebook sources to work out which sections exist
+and which exercises sit in each, and publishes that as the website's
+**Contents** page. A student in notebook 01 section 5 can find the matching
+page; a student on that page is told which section it belongs to. Rename a
+heading and the website follows. Point an explainer at the wrong section and
+the build says so.
+
+It also checks the **order** exercises are met in. Each taught session starts
+with a warm-up and builds towards the stretch ones: no notebook may open on a
+stretch exercise, and no session may reach one before offering something
+gentle. Meeting the hardest thing first is how you lose the students who most
+need the session.
 
 ---
 

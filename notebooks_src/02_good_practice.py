@@ -346,37 +346,6 @@ result = subprocess.run(
 )
 print(result.stdout[-1500:])
 
-# %%
-exercise("t1-15-test-a-cleaning-function")
-
-# %%
-import numpy as np
-import pandas as pd
-
-from transport_ai import clean
-
-
-def tiny_frame():
-    """Three readings: one good, one sentinel, one good."""
-    return pd.DataFrame({
-        "sensor_id": ["S01", "S01", "S01"],
-        "speed_kph": [45.0, -1.0, 55.0],
-    })
-
-
-def test_sentinel_becomes_missing():
-    ...
-
-
-# Your other two tests here
-
-
-# %%
-check("t1-15-test-a-cleaning-function", globals())
-
-# %%
-solution("t1-15-test-a-cleaning-function")
-
 # %% [markdown]
 # ## 5. Modules: somewhere to put code that works
 #
@@ -436,6 +405,44 @@ def worst_route(buses, n=1):
 
 # %%
 check("t1-16-move-code-into-the-module", globals())
+
+# %% [markdown]
+# ### Now test what you moved
+#
+# Your function is in the module, which means — finally — you can write a
+# real test for it. This is the pay-off for the last two sections, and it is
+# the hardest exercise in the notebook.
+
+# %%
+exercise("t1-15-test-a-cleaning-function")
+
+# %%
+import numpy as np
+import pandas as pd
+
+from transport_ai import clean
+
+
+def tiny_frame():
+    """Three readings: one good, one sentinel, one good."""
+    return pd.DataFrame({
+        "sensor_id": ["S01", "S01", "S01"],
+        "speed_kph": [45.0, -1.0, 55.0],
+    })
+
+
+def test_sentinel_becomes_missing():
+    ...
+
+
+# Your other two tests here
+
+
+# %%
+check("t1-15-test-a-cleaning-function", globals())
+
+# %%
+solution("t1-15-test-a-cleaning-function")
 
 # %% [markdown]
 # ### Actually moving it
