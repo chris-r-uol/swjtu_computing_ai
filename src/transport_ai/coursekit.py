@@ -160,7 +160,7 @@ def solution(exercise_id: str, explain: bool = True) -> None:
     _show("\n".join(parts))
 
 
-def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> bool:
+def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> None:
     """Test *your* code against the exercise's checks.
 
     Call it after you have written your answer, like this:
@@ -172,10 +172,13 @@ def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> bool:
     """
     entry = _get(exercise_id)
     checks = entry.get("check")
+    # Nothing is returned on purpose. A returned True or False would be
+    # echoed under the message in every notebook cell, and the message
+    # already says what happened.
     if not checks:
         _show(f"`{exercise_id}` has no automatic check. "
               "Compare your answer with `solution()` instead.")
-        return True
+        return
 
     if namespace is None:
         _show(
@@ -184,7 +187,7 @@ def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> bool:
             "Without `globals()` this function cannot see the variables you "
             "made."
         )
-        return False
+        return
 
     scope = dict(namespace)
     try:
@@ -194,18 +197,17 @@ def check(exercise_id: str, namespace: dict[str, Any] | None = None) -> bool:
         message = str(error) or "one of the checks did not hold"
         _show(f"**Not yet.** {message}\n\n"
               f"Try `hint(\"{exercise_id}\")`.")
-        return False
+        return
     except NameError as error:
         _show(f"**Something is missing.** {error}\n\n"
               "The check expects a variable your code has not made yet. "
               f"Look at the starter code in `exercise(\"{exercise_id}\")`.")
-        return False
+        return
     except Exception as error:  # noqa: BLE001
         _show(f"**That raised an error.** `{type(error).__name__}: {error}`")
-        return False
+        return
 
     _show(f"**Correct.** Well done — `{exercise_id}` passes every check.")
-    return True
 
 
 # ---------------------------------------------------------------------------

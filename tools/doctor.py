@@ -96,6 +96,64 @@ def check_packages() -> None:
             note(f"{name} is not installed — only needed for {why}", how)
 
 
+def check_notebook_kernel() -> None:
+    """The check that matters most if notebooks will not run.
+
+    "The kernel will not start" is the single most common thing to go wrong
+    in a Codespace, and the error VS Code shows is not very informative. So
+    look at the three things it actually depends on.
+    """
+    heading("Notebook kernel")
+
+    try:
+        import ipykernel
+        ok(f"ipykernel {ipykernel.__version__}")
+    except ImportError:
+        fail("ipykernel is missing, so no notebook can run",
+             "pip install -r requirements.txt")
+        return
+
+    try:
+        from jupyter_client.kernelspec import KernelSpecManager
+        specs = KernelSpecManager().find_kernel_specs()
+        if specs:
+            for name, path in sorted(specs.items()):
+                ok(f"kernel '{name}' at {path}")
+        else:
+            fail("no Jupyter kernels are registered",
+                 "python -m ipykernel install --user --name python3")
+    except ImportError:
+        note("jupyter_client is not installed, so kernels cannot be listed",
+             "pip install -r requirements.txt")
+
+    # VS Code runs notebooks with the interpreter it has selected, which is
+    # not always the one that ran this script. Saying which one this is
+    # lets a student compare it with the one shown in the notebook's kernel
+    # picker, which is usually where the mismatch shows up.
+    ok(f"this Python is {sys.executable}")
+
+
+def check_torch_build() -> None:
+    """Catch the CUDA build of PyTorch, which has no business in a Codespace."""
+    heading("PyTorch build")
+    try:
+        import torch
+    except ImportError:
+        note("torch is not installed", "pip install -r requirements.txt")
+        return
+
+    version = torch.__version__
+    if "+cpu" in version:
+        ok(f"torch {version} — the CPU build, which is what we want")
+    elif "+cu" in version or torch.version.cuda:
+        note(f"torch {version} is the CUDA build",
+             "It works, but it is about 4 GB larger than the CPU build and "
+             "nothing here can use a GPU. To replace it:\n"
+             "         pip install -r requirements.txt --force-reinstall")
+    else:
+        ok(f"torch {version}")
+
+
 def check_course_module() -> None:
     heading("The course module")
     try:
@@ -227,6 +285,8 @@ def main() -> int:
 
     check_python()
     check_packages()
+    check_notebook_kernel()
+    check_torch_build()
     check_course_module()
     check_data()
     check_exercise_bank()

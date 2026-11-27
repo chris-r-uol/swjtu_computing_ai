@@ -219,7 +219,7 @@ def bus_delay_features() -> pd.DataFrame:
     frame = pd.DataFrame({
         "stop_seq": buses["stop_seq"],
         "hour": buses["scheduled_time"].dt.hour,
-        "is_weekend": (buses["date"].dt.dayofweek >= 5).astype(int),
+        "is_weekend": (buses["date"].dt.day_of_week >= 5).astype(int),
         "passengers_boarding": buses["passengers_boarding"],
         "rain": buses["weather"].isin(["rain", "heavy_rain"]).astype(int),
         "delay_minutes": buses["delay_minutes"],

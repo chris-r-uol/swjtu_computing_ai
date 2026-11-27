@@ -35,8 +35,18 @@
   "waitFor": "postCreateCommand",
 
   "remoteEnv": {
-    "PYTHONPATH": "/workspaces/${localWorkspaceFolderBasename}/src",
-    "COURSE_ROOT": "/workspaces/${localWorkspaceFolderBasename}"
+    // ${containerWorkspaceFolder} is the path inside the container. The
+    // obvious-looking ${localWorkspaceFolderBasename} is NOT reliable here:
+    // in a Codespace these two lines silently resolved to nothing at all,
+    // leaving both variables unset.
+    "COURSE_ROOT": "${containerWorkspaceFolder}",
+    "PYTHONPATH": "${containerWorkspaceFolder}/src",
+
+    // pip cannot write to the system site-packages as the vscode user, so it
+    // installs to ~/.local instead and puts jupyter, pytest and ruff in
+    // ~/.local/bin. Debian only adds that to PATH from a login shell, which
+    // is not guaranteed. Say it explicitly so the tools are always findable.
+    "PATH": "/home/vscode/.local/bin:${containerEnv:PATH}"
   },
 
   "portsAttributes": {

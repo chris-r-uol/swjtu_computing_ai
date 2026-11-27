@@ -195,6 +195,13 @@ the course also uses two real datasets, complete with their real problems —
 under-reporting, a missing year for one city, extracts that cover different
 areas.
 
+**The CPU build of PyTorch, pinned deliberately.** Plain `torch` from PyPI
+is the CUDA build on Linux: it pulls in 3.3 GB of NVIDIA libraries and
+900 MB of Triton that a Codespace can never use, taking the environment to
+6.1 GB and making setup slow enough to fail on a small machine. The
+`+cpu` pins in `requirements.txt` avoid that, and `tools/doctor.py` warns if
+somebody ends up with the CUDA build anyway.
+
 **PyTorch first, TensorFlow read-only.** Tutorial 3 teaches PyTorch because
 the training loop is visible, then maps the same model onto Keras so students
 can read the large amount of published transport and vision code written in
