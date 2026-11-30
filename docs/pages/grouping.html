@@ -1,0 +1,192 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Why the metro looks slow — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .bars { display:grid; gap:0.45rem; margin-top:0.8rem; }
+  .bar-row { display:grid; grid-template-columns:7rem 1fr 4.5rem;
+             gap:0.6rem; align-items:center; font-size:0.88rem; }
+  .bar-row .track { height:20px; background:var(--panel-edge);
+                    border-radius:3px; overflow:hidden; }
+  .bar-row .fill { height:100%; background:var(--brand);
+                   transition:width .35s ease; }
+  .bar-row.metro .fill { background:var(--accent); }
+  .bar-row.metro .name { color:var(--accent); font-weight:600; }
+  .bar-row .num { font-family:var(--mono); text-align:right; }
+  .metric-row { display:flex; gap:0.4rem; flex-wrap:wrap; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Why the metro looks slow</h1>
+  <p class="lede">
+    Group 480 journeys by mode, take the average travel time, and the metro
+    comes out slower than walking. The code is right. The conclusion is
+    nonsense. Press the buttons and watch why.
+  </p>
+
+  <div data-explainer="grouping"></div>
+
+  <div class="widget">
+    <h3>480 journeys, grouped by mode</h3>
+
+    <div class="metric-row" style="margin-bottom:0.4rem">
+      <button data-metric="mean_minutes">Average journey time</button>
+      <button data-metric="mean_km">Average distance</button>
+      <button data-metric="speed_kph">Average speed</button>
+    </div>
+
+    <div class="bars" id="bars"></div>
+
+    <p id="say" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+  </div>
+
+  <h2>What happened</h2>
+  <p>
+    By <strong>journey time</strong> the metro looks poor: 33 minutes, worse
+    than walking.
+  </p>
+  <p>
+    By <strong>distance</strong> you can see why. The average metro trip is
+    11.4&nbsp;km. The average walk is 1.5&nbsp;km. People use the metro to go
+    a long way and walk to go a short way.
+  </p>
+  <p>
+    By <strong>speed</strong> the metro is the fastest mode in the data.
+  </p>
+
+  <div class="note accent">
+    <strong>The average journey time per mode measures two things at
+    once:</strong> how fast the mode is, and how far people choose to travel
+    on it. Those move in opposite directions, and the second one wins.
+  </div>
+
+  <h2>Nothing was wrong with the code</h2>
+  <pre><code>survey.groupby("mode")["travel_time_minutes"].mean()</code></pre>
+  <p>
+    That line is correct. It computes exactly what it says. The mistake is
+    one step earlier, in deciding that average journey time answers
+    &ldquo;which mode is fastest&rdquo;. It does not, and no amount of
+    reading the code would tell you.
+  </p>
+  <p>
+    This is the thread running through the whole module:
+    <strong>correct code can still give you the wrong answer, and noticing is
+    the job.</strong>
+  </p>
+
+  <h2>The general shape of it</h2>
+  <p>
+    Whenever you compare groups, ask what else differs between them. Here the
+    groups differ by trip length, and trip length drives the thing being
+    measured. That is a <em>confounder</em>, and it is everywhere in
+    transport:
+  </p>
+  <ul>
+    <li>Rural roads look more dangerous per collision — because the speeds
+        are higher, not because the drivers are worse.</li>
+    <li>Older drivers look safer per licence — because they drive far
+        less.</li>
+    <li>A bus route looks unreliable — because it runs through the busiest
+        part of the city.</li>
+  </ul>
+  <p>
+    The fix is usually the same: find a measure that divides by the thing
+    causing the difference. Time per journey becomes speed. Collisions become
+    collisions per kilometre travelled.
+  </p>
+
+  <div class="note">
+    <strong>Then do it yourself.</strong>
+    <a href="../exercise.html?id=t1-09-first-dataframe">Your first look at a
+    real table</a> walks into this trap on purpose, and
+    <a href="../exercise.html?id=t2-04-average-of-averages">The answer looks
+    right and is not</a> is the same mistake at a scale that matters.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const LABEL = {
+  mean_minutes: ["Average journey time", "min", 1],
+  mean_km: ["Average distance", "km", 1],
+  speed_kph: ["Average speed", "km/h", 1],
+};
+
+const COMMENT = {
+  mean_minutes:
+    "By journey time the metro is the third slowest of the six — worse " +
+    "than walking. " +
+    "This is the number that makes people say the metro is slow.",
+  mean_km:
+    "Here is the reason. Metro trips are long and walks are short. The modes " +
+    "are not being used for the same job, so comparing their journey times " +
+    "compares two different things at once.",
+  speed_kph:
+    "Divide distance by time and the ranking flips: the metro is the " +
+    "fastest mode in the data. Same 480 journeys, same code, opposite " +
+    "conclusion.",
+};
+
+let metric = "mean_minutes";
+let rows = [];
+
+function draw() {
+  const [, unit, places] = LABEL[metric];
+  const sorted = [...rows].sort((a, b) => b[metric] - a[metric]);
+  const biggest = Math.max(...sorted.map((r) => r[metric]));
+
+  document.getElementById("bars").innerHTML = sorted.map((row) => {
+    const width = (row[metric] / biggest) * 100;
+    const isMetro = row.mode === "metro" ? " metro" : "";
+    return `
+      <div class="bar-row${isMetro}">
+        <span class="name">${escapeHtml(row.mode)}</span>
+        <span class="track"><span class="fill" style="width:${width}%"></span></span>
+        <span class="num">${row[metric].toFixed(places)} ${unit}</span>
+      </div>`;
+  }).join("");
+
+  document.querySelectorAll("[data-metric]").forEach((button) => {
+    button.setAttribute("aria-pressed", String(button.dataset.metric === metric));
+  });
+
+  const position = sorted.findIndex((r) => r.mode === "metro") + 1;
+  document.getElementById("say").textContent =
+    `${COMMENT[metric]} (Sorted worst first, metro is ${position} of ` +
+    `${sorted.length}.)`;
+}
+
+async function start() {
+  try {
+    const data = await loadExercises();
+    rows = data.figures.journey_by_mode;
+  } catch (error) {
+    document.getElementById("bars").innerHTML =
+      `<p>Could not load the figures. ${error.message}</p>`;
+    return;
+  }
+
+  document.querySelectorAll("[data-metric]").forEach((button) => {
+    button.addEventListener("click", () => {
+      metric = button.dataset.metric;
+      draw();
+    });
+  });
+  draw();
+}
+
+document.addEventListener("DOMContentLoaded", start);
+</script>
+</body>
+</html>

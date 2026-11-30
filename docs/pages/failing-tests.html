@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A test that cannot fail — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .bug { display:flex; gap:0.6rem; align-items:flex-start; margin-bottom:0.5rem;
+         font-size:0.9rem; }
+  .bug input { margin-top:0.25rem; accent-color:var(--accent); }
+  .bug code { font-size:0.82rem; }
+  .tests { display:grid; gap:0.35rem; margin-top:0.6rem; }
+  .t { display:grid; grid-template-columns:4.2rem 1fr; gap:0.6rem;
+       align-items:baseline; font-size:0.87rem; padding:0.35rem 0.5rem;
+       border-radius:4px; }
+  .t.pass { background:var(--good-soft); }
+  .t.fail { background:var(--accent-soft); }
+  .t .verdict { font-family:var(--mono); font-weight:700; font-size:0.78rem; }
+  .t.pass .verdict { color:var(--good); }
+  .t.fail .verdict { color:var(--accent); }
+  .t .detail { font-family:var(--mono); font-size:0.76rem;
+               color:var(--ink-faint); }
+  .code-view { font-family:var(--mono); font-size:0.82rem; line-height:1.7;
+               background:var(--code-bg); border:1px solid var(--panel-edge);
+               border-radius:var(--radius); padding:0.7rem 1rem;
+               overflow-x:auto; white-space:pre; }
+  .code-view .broken { background:var(--accent-soft); color:var(--accent);
+                       font-weight:600; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>A test that cannot fail</h1>
+  <p class="lede">
+    A test that passes tells you nothing on its own. It has to be able to
+    <em>fail</em>. The way to find out is to break the code on purpose and
+    see which tests notice — so break it below, and watch.
+  </p>
+
+  <div data-explainer="failing-tests"></div>
+
+  <div class="widget">
+    <h3>Put a bug in</h3>
+
+    <div id="bugs"></div>
+
+    <div class="code-view" id="code" style="margin-top:0.9rem"></div>
+
+    <h3 style="margin-top:1.2rem">What the tests say</h3>
+    <div class="tests" id="tests"></div>
+
+    <p id="say" style="margin:1rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+  </div>
+
+  <h2>The one that matters</h2>
+  <p>
+    Tick <strong>&ldquo;exactly 5 minutes late is now counted as late&rdquo;</strong>
+    on its own. Four of the five tests stay green. Only the boundary test
+    goes red.
+  </p>
+  <p>
+    That is the whole argument for testing boundaries. The rule says a bus
+    five minutes late is <em>on time</em>. Change <code>&lt;=</code> to
+    <code>&lt;</code> and the punctuality figure for a whole city shifts
+    slightly — in a direction nobody chose, for a reason nobody can see. The
+    obvious tests, the ones everybody writes first, do not notice.
+  </p>
+
+  <div class="note warn">
+    <strong>Notice what &ldquo;no buses were on time&rdquo; catches.</strong>
+    Tick every bug at once and that test is still green. It passes no matter
+    what you do to the code. It is not a bad test exactly — it is just not
+    doing any work, and a suite full of tests like it feels safe while
+    protecting nothing.
+  </div>
+
+  <h2>How to check your own tests</h2>
+  <p>Three steps, and it takes a minute:</p>
+  <ol>
+    <li>Write the test. Watch it pass.</li>
+    <li><strong>Break the code on purpose.</strong> Change a
+        <code>&lt;=</code> to a <code>&lt;</code>, delete a guard clause,
+        return the wrong variable.</li>
+    <li>If the test still passes, the test is wrong. Fix the test, then undo
+        the damage.</li>
+  </ol>
+  <p>
+    Doing this deliberately has a name — <em>mutation testing</em> — and
+    there are tools that do it for you. Doing it by hand for thirty seconds
+    on the tests that matter gets you most of the value.
+  </p>
+
+  <h2>Why this matters more now</h2>
+  <p>
+    Your test suite is the specification. Anything it does not require is,
+    to anyone editing the code later, not required — and that includes an AI
+    agent, which will happily tidy away a guard clause that looks like
+    clutter because nothing explained why it was there.
+  </p>
+  <p>
+    You meet exactly that in
+    <a href="../exercise.html?id=t2-09-review-the-agent-diff">Review a change
+    an agent made</a>, where the removed line is the empty-list guard you can
+    tick above.
+  </p>
+
+  <div class="note">
+    <strong>Then write some.</strong>
+    <a href="../exercise.html?id=t1-14-write-your-first-test">Write a test
+    that would have caught it</a> runs in your browser, and its check
+    verifies that your boundary test actually fails on broken code.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const BUGS = [
+  { id: "boundary",
+    label: "Exactly 5 minutes late is now counted as late",
+    detail: "<code>&lt;= late_limit</code> becomes <code>&lt; late_limit</code>" },
+  { id: "noGuard",
+    label: "The empty-list guard is deleted",
+    detail: "someone thought the <code>if len(delays) == 0</code> was clutter" },
+  { id: "resetInside",
+    label: "The counter is set up inside the loop",
+    detail: "<code>on_time = 0</code> moves one line down, into the loop" },
+];
+
+const state = { boundary: false, noGuard: false, resetInside: false };
+
+/* The same function as the course module, with the bugs switchable.
+   Throwing stands in for a Python exception. */
+function onTimePercentage(delays) {
+  if (!state.noGuard && delays.length === 0) return NaN;
+
+  let onTime = 0;
+  for (const delay of delays) {
+    if (state.resetInside) onTime = 0;
+    const insideUpper = state.boundary ? delay < 5 : delay <= 5;
+    if (delay >= -1 && insideUpper) onTime += 1;
+  }
+
+  if (delays.length === 0) {
+    throw new Error("ZeroDivisionError: division by zero");
+  }
+  return (onTime / delays.length) * 100;
+}
+
+const TESTS = [
+  { name: "all on time", input: [0, 1, 2], expect: 100,
+    describe: "[0, 1, 2] -> 100.0" },
+  { name: "none on time", input: [30, 45], expect: 0,
+    describe: "[30, 45] -> 0.0" },
+  { name: "exactly 5 minutes late", input: [5.0], expect: 100,
+    describe: "[5.0] -> 100.0  (the boundary)" },
+  { name: "two of three", input: [0, 0, 30], expect: 200 / 3,
+    describe: "[0, 0, 30] -> 66.67" },
+  { name: "no buses at all", input: [], expect: "nan",
+    describe: "[] -> nan, and must not crash" },
+];
+
+function runTest(test) {
+  let got;
+  try {
+    got = onTimePercentage(test.input);
+  } catch (error) {
+    return { ok: false, got: String(error.message) };
+  }
+  if (test.expect === "nan") {
+    return { ok: Number.isNaN(got), got: Number.isNaN(got) ? "nan" : got.toFixed(2) };
+  }
+  const ok = Math.abs(got - test.expect) < 1e-9;
+  return { ok, got: Number.isNaN(got) ? "nan" : got.toFixed(2) };
+}
+
+function draw() {
+  document.getElementById("bugs").innerHTML = BUGS.map((bug) => `
+    <label class="bug">
+      <input type="checkbox" data-bug="${bug.id}" ${state[bug.id] ? "checked" : ""}>
+      <span><strong>${bug.label}</strong><br>
+        <span style="color:var(--ink-faint);font-size:0.84rem">${bug.detail}</span>
+      </span>
+    </label>`).join("");
+
+  const line = (text, broken) =>
+    broken ? `<span class="broken">${text}</span>` : text;
+
+  document.getElementById("code").innerHTML = [
+    "def on_time_percentage(delays):",
+    state.noGuard
+      ? line("    # the guard that used to be here is gone", true)
+      : "    if len(delays) == 0:\n        return float(\"nan\")",
+    "",
+    state.resetInside ? "    for delay in delays:" : "    on_time = 0",
+    state.resetInside
+      ? line("        on_time = 0", true)
+      : "    for delay in delays:",
+    state.boundary
+      ? line("        if -1 <= delay < 5:", true)
+      : "        if -1 <= delay <= 5:",
+    "            on_time += 1",
+    "    return on_time / len(delays) * 100",
+  ].join("\n");
+
+  const results = TESTS.map((test) => ({ test, ...runTest(test) }));
+  document.getElementById("tests").innerHTML = results.map((row) => `
+    <div class="t ${row.ok ? "pass" : "fail"}">
+      <span class="verdict">${row.ok ? "PASS" : "FAIL"}</span>
+      <span>${escapeHtml(row.test.name)}
+        <span class="detail">&nbsp; ${escapeHtml(row.test.describe)}
+          ${row.ok ? "" : `&nbsp;&rarr; got ${escapeHtml(String(row.got))}`}
+        </span>
+      </span>
+    </div>`).join("");
+
+  const bugsOn = BUGS.filter((b) => state[b.id]).length;
+  const caught = results.filter((r) => !r.ok).length;
+  const say = document.getElementById("say");
+
+  if (bugsOn === 0) {
+    say.textContent =
+      "No bugs, every test green. That tells you very little — a test that "
+      + "has never failed has not been shown to work. Tick a bug.";
+  } else if (caught === 0) {
+    say.textContent =
+      "The code is broken and every test is still green. If this were your "
+      + "suite, you would ship it.";
+  } else {
+    const names = results.filter((r) => !r.ok).map((r) => `"${r.test.name}"`);
+    say.textContent =
+      `${caught} of ${TESTS.length} tests noticed: ${names.join(", ")}. `
+      + (caught === 1
+          ? "One test is doing all the work. Delete it and the bug ships."
+          : "The others would have let this through on their own.");
+  }
+}
+
+document.getElementById("bugs").addEventListener("change", (event) => {
+  const box = event.target.closest("[data-bug]");
+  if (!box) return;
+  state[box.dataset.bug] = box.checked;
+  draw();
+});
+
+draw();
+</script>
+</body>
+</html>

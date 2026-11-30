@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Where things are in a list — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .boxes { display:flex; gap:4px; flex-wrap:nowrap; overflow-x:auto;
+           padding:0.3rem 0 0.2rem; }
+  .cell { flex:0 0 auto; width:62px; text-align:center; }
+  .cell .pos { font-family:var(--mono); font-size:0.72rem; color:var(--ink-faint); }
+  .cell .neg { font-family:var(--mono); font-size:0.72rem; color:var(--ink-faint);
+               opacity:0.65; }
+  .cell .val { font-family:var(--mono); font-size:0.86rem; padding:0.4rem 0;
+               border:1px solid var(--panel-edge); border-radius:4px;
+               background:var(--page); }
+  .cell.on .val { background:var(--accent); color:var(--page);
+                  border-color:var(--accent); font-weight:600; }
+  .cell.on .pos, .cell.on .neg { color:var(--accent); font-weight:600; }
+  .cell.edge .val { border-color:var(--accent); border-style:dashed; }
+  .expr { font-family:var(--mono); font-size:1rem; margin:0.9rem 0 0.3rem;
+          color:var(--brand); font-weight:600; }
+  .mode-row { display:flex; gap:0.4rem; margin-bottom:0.9rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Where things are in a list</h1>
+  <p class="lede">
+    Two things about lists catch almost everybody: counting starts at zero,
+    and a slice stops <em>before</em> the number you give it. Both are much
+    easier to see than to read about.
+  </p>
+
+  <div data-explainer="indexing"></div>
+
+  <div class="widget">
+    <h3>One morning of bus delays</h3>
+
+    <div class="mode-row">
+      <button id="mode-one">One item</button>
+      <button id="mode-slice">A slice</button>
+    </div>
+
+    <div class="boxes" id="boxes"></div>
+
+    <div class="controls" style="margin-top:1rem">
+      <div class="control" id="c-index">
+        <label for="idx">Index</label>
+        <input type="range" id="idx" min="-8" max="8" value="0">
+        <output id="idx-out"></output>
+      </div>
+      <div class="control" id="c-start" hidden>
+        <label for="start">Start</label>
+        <input type="range" id="start" min="0" max="8" value="0">
+        <output id="start-out"></output>
+      </div>
+      <div class="control" id="c-stop" hidden>
+        <label for="stop">Stop</label>
+        <input type="range" id="stop" min="0" max="8" value="3">
+        <output id="stop-out"></output>
+      </div>
+    </div>
+
+    <div class="expr" id="expr"></div>
+    <div class="readout" id="result"></div>
+    <p id="say" style="margin:0.8rem 0 0;font-size:0.92rem;color:var(--ink-soft)"></p>
+  </div>
+
+  <h2>Counting starts at zero</h2>
+  <p>
+    The first item is <code>delays[0]</code>, not <code>delays[1]</code>.
+    With eight items the last one is <code>delays[7]</code>, and
+    <code>delays[8]</code> is an error.
+  </p>
+  <p>
+    It feels wrong for about a week and then it stops being a problem. The
+    reason it is worth getting used to rather than fighting: almost every
+    programming language does the same, so the habit transfers.
+  </p>
+
+  <h2>Negative numbers count from the end</h2>
+  <p>
+    <code>delays[-1]</code> is the last item, <code>delays[-2]</code> the one
+    before it. This is genuinely useful, because you do not need to know how
+    long the list is.
+  </p>
+  <div class="note warn">
+    <strong>It is also the cause of a nasty bug.</strong>
+    A loop written <code>for i in range(len(x))</code> that then reads
+    <code>x[i - 1]</code> starts at <code>x[-1]</code> — the <em>last</em>
+    item — instead of failing. In most languages that would be an error you
+    would notice at once. In Python it quietly gives you the wrong answer.
+    You meet exactly this bug in
+    <a href="../exercise.html?id=t2-05-test-the-ai-code">Write the test that
+    catches it</a>.
+  </div>
+
+  <h2>A slice stops before the end number</h2>
+  <p>
+    <code>delays[0:3]</code> gives you items 0, 1 and 2 — <strong>three
+    items, not four</strong>. Read it as &ldquo;from 0, up to but not
+    including 3&rdquo;.
+  </p>
+  <p>
+    The useful consequence: the number of items you get is simply
+    <code>stop - start</code>. And <code>a[:3]</code> followed by
+    <code>a[3:]</code> splits a list in two with nothing lost and nothing
+    repeated.
+  </p>
+
+  <h2>Shorthands</h2>
+  <table>
+    <thead><tr><th>Written</th><th>Means</th></tr></thead>
+    <tbody>
+      <tr><td><code>delays[:3]</code></td><td>from the start, up to 3</td></tr>
+      <tr><td><code>delays[3:]</code></td><td>from 3 to the end</td></tr>
+      <tr><td><code>delays[:]</code></td><td>the whole list (a copy of it)</td></tr>
+      <tr><td><code>delays[-3:]</code></td><td>the last three</td></tr>
+    </tbody>
+  </table>
+
+  <div class="note">
+    <strong>Then try it.</strong>
+    <a href="../exercise.html?id=t1-02-delay-list">Describe a list of
+    delays</a> uses this exact list, and runs in your browser.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const DELAYS = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3];
+let mode = "one";
+
+const boxes = document.getElementById("boxes");
+const expr = document.getElementById("expr");
+const result = document.getElementById("result");
+const say = document.getElementById("say");
+
+const idx = document.getElementById("idx");
+const start = document.getElementById("start");
+const stop = document.getElementById("stop");
+
+function setMode(next) {
+  mode = next;
+  document.getElementById("c-index").hidden = next !== "one";
+  document.getElementById("c-start").hidden = next !== "slice";
+  document.getElementById("c-stop").hidden = next !== "slice";
+  document.getElementById("mode-one").setAttribute(
+    "aria-pressed", String(next === "one"));
+  document.getElementById("mode-slice").setAttribute(
+    "aria-pressed", String(next === "slice"));
+  draw();
+}
+
+function draw() {
+  const i = Number(idx.value);
+  const a = Number(start.value);
+  const b = Number(stop.value);
+
+  let selected = new Set();
+  let edge = new Set();
+
+  if (mode === "one") {
+    const real = i < 0 ? DELAYS.length + i : i;
+    if (real >= 0 && real < DELAYS.length) selected.add(real);
+    idx.nextElementSibling.textContent = i;
+  } else {
+    for (let k = a; k < b; k += 1) selected.add(k);
+    if (b >= 0 && b < DELAYS.length) edge.add(b);
+    start.nextElementSibling.textContent = a;
+    stop.nextElementSibling.textContent = b;
+  }
+
+  boxes.innerHTML = DELAYS.map((value, position) => {
+    const classes = ["cell"];
+    if (selected.has(position)) classes.push("on");
+    if (edge.has(position)) classes.push("edge");
+    return `<div class="${classes.join(" ")}">
+        <div class="pos">${position}</div>
+        <div class="val">${value}</div>
+        <div class="neg">${position - DELAYS.length}</div>
+      </div>`;
+  }).join("");
+
+  if (mode === "one") {
+    expr.textContent = `delays[${i}]`;
+    const real = i < 0 ? DELAYS.length + i : i;
+    if (real < 0 || real >= DELAYS.length) {
+      result.textContent = "IndexError: list index out of range";
+      result.style.color = "var(--accent)";
+      say.textContent =
+        `There is no item ${i}. With ${DELAYS.length} items the valid ` +
+        `numbers are 0 to ${DELAYS.length - 1}, or -1 to -${DELAYS.length} ` +
+        "counting from the end.";
+    } else {
+      result.textContent = String(DELAYS[real]);
+      result.style.color = "";
+      say.textContent = i < 0
+        ? `Negative numbers count from the end, so ${i} is ` +
+          `${-i} from the back — the same item as delays[${real}].`
+        : (i === 0
+            ? "Item 0 is the first one. Counting starts at zero."
+            : `Item ${i} is the ${i + 1}${i === 1 ? "nd" : i === 2 ? "rd" : "th"} ` +
+              "in the list, because counting starts at zero.");
+    }
+  } else {
+    const taken = DELAYS.slice(a, b);
+    expr.textContent = `delays[${a}:${b}]`;
+    result.textContent = `[${taken.join(", ")}]`;
+    result.style.color = "";
+    if (b <= a) {
+      say.textContent =
+        "Stop is not after start, so you get an empty list. Python does not " +
+        "complain about this, which is occasionally annoying.";
+    } else {
+      say.textContent =
+        `${taken.length} item${taken.length === 1 ? "" : "s"}: ` +
+        `${b} minus ${a}. Item ${b} is outlined rather than filled — the ` +
+        "slice stops before it.";
+    }
+  }
+}
+
+document.getElementById("mode-one").addEventListener("click", () => setMode("one"));
+document.getElementById("mode-slice").addEventListener("click", () => setMode("slice"));
+[idx, start, stop].forEach((control) => control.addEventListener("input", draw));
+setMode("one");
+</script>
+</body>
+</html>

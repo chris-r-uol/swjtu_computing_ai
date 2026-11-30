@@ -1561,7 +1561,15 @@
           "exercises": [
             "t1-02-delay-list"
           ],
-          "see_also": []
+          "see_also": [
+            "indexing"
+          ],
+          "explainer": {
+            "id": "indexing",
+            "page": "pages/indexing.html",
+            "title": "Where things are in a list",
+            "does": "Move an index or a slice along a row of values and watch what you get, including why a slice stops before the number you give it."
+          }
         },
         {
           "number": 4,
@@ -1625,7 +1633,15 @@
           "exercises": [
             "t1-09-first-dataframe"
           ],
-          "see_also": []
+          "see_also": [
+            "grouping"
+          ],
+          "explainer": {
+            "id": "grouping",
+            "page": "pages/grouping.html",
+            "title": "Why the metro looks slow",
+            "does": "Switch between comparing modes by time, distance and speed, and watch the ranking flip."
+          }
         },
         {
           "number": 11,
@@ -1654,7 +1670,15 @@
             "t1-11-read-the-traceback",
             "t1-12-find-the-logic-bug"
           ],
-          "see_also": []
+          "see_also": [
+            "traceback"
+          ],
+          "explainer": {
+            "id": "traceback",
+            "page": "pages/traceback.html",
+            "title": "Read the error",
+            "does": "Click any line of a real traceback to see what it tells you, and in what order to read them."
+          }
         },
         {
           "number": 2,
@@ -1676,7 +1700,15 @@
           "exercises": [
             "t1-14-write-your-first-test"
           ],
-          "see_also": []
+          "see_also": [
+            "failing-tests"
+          ],
+          "explainer": {
+            "id": "failing-tests",
+            "page": "pages/failing-tests.html",
+            "title": "A test that cannot fail",
+            "does": "Put bugs into a function and watch which tests notice. Most of them do not."
+          }
         },
         {
           "number": 5,
@@ -2197,5 +2229,57 @@
         }
       ]
     }
-  ]
+  ],
+  "figures": {
+    "journey_by_mode": [
+      {
+        "mode": "e-bike",
+        "trips": 77,
+        "mean_minutes": 15.1,
+        "mean_km": 4.25,
+        "speed_kph": 16.9,
+        "satisfaction": 3.82
+      },
+      {
+        "mode": "shared bike",
+        "trips": 44,
+        "mean_minutes": 18.0,
+        "mean_km": 2.99,
+        "speed_kph": 9.9,
+        "satisfaction": 3.64
+      },
+      {
+        "mode": "walk",
+        "trips": 42,
+        "mean_minutes": 19.8,
+        "mean_km": 1.49,
+        "speed_kph": 4.5,
+        "satisfaction": 3.88
+      },
+      {
+        "mode": "metro",
+        "trips": 147,
+        "mean_minutes": 33.3,
+        "mean_km": 11.42,
+        "speed_kph": 20.6,
+        "satisfaction": 3.97
+      },
+      {
+        "mode": "bus",
+        "trips": 79,
+        "mean_minutes": 38.5,
+        "mean_km": 8.15,
+        "speed_kph": 12.7,
+        "satisfaction": 3.19
+      },
+      {
+        "mode": "car",
+        "trips": 91,
+        "mean_minutes": 42.4,
+        "mean_km": 14.0,
+        "speed_kph": 19.8,
+        "satisfaction": 3.4
+      }
+    ]
+  }
 }

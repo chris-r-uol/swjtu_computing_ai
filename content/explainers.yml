@@ -11,6 +11,46 @@
 
 explainers:
 
+  - id: indexing
+    page: pages/indexing.html
+    title: Where things are in a list
+    notebook: 01_python_foundations.ipynb
+    section: 3
+    heading: Lists hold many values
+    does: |
+      Move an index or a slice along a row of values and watch what you get,
+      including why a slice stops before the number you give it.
+
+  - id: grouping
+    page: pages/grouping.html
+    title: Why the metro looks slow
+    notebook: 01_python_foundations.ipynb
+    section: 10
+    heading: "Real data: pandas"
+    does: |
+      Switch between comparing modes by time, distance and speed, and watch
+      the ranking flip.
+
+  - id: traceback
+    page: pages/traceback.html
+    title: Read the error
+    notebook: 02_good_practice.ipynb
+    section: 1
+    heading: Two kinds of wrong
+    does: |
+      Click any line of a real traceback to see what it tells you, and in
+      what order to read them.
+
+  - id: failing-tests
+    page: pages/failing-tests.html
+    title: A test that cannot fail
+    notebook: 02_good_practice.ipynb
+    section: 4
+    heading: "Tests: checking it stays right"
+    does: |
+      Put bugs into a function and watch which tests notice. Most of them
+      do not.
+
   - id: loops
     page: pages/loops.html
     title: Watch a loop run

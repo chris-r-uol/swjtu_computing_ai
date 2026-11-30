@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Read the error — Computing with AI</title>
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  .tb { font-family:var(--mono); font-size:0.84rem; line-height:1.75;
+        background:var(--code-bg); border:1px solid var(--panel-edge);
+        border-radius:var(--radius); padding:0.8rem 0; overflow-x:auto; }
+  .tb div { padding:0.05rem 1rem; white-space:pre; cursor:pointer;
+            border-left:3px solid transparent; }
+  .tb div:hover { background:var(--panel); }
+  .tb div.on { background:var(--accent-soft); border-left-color:var(--accent); }
+  .tb .order { display:inline-block; width:1.6rem; color:var(--accent);
+               font-weight:700; }
+  .tb .order.blank { color:transparent; }
+  .err-pick { display:flex; gap:0.4rem; flex-wrap:wrap; margin-bottom:0.8rem; }
+  .err-pick button { font-family:var(--mono); font-size:0.8rem; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap"><div class="prose" style="max-width:48rem">
+
+  <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Explainer</p>
+  <h1>Read the error</h1>
+  <p class="lede">
+    A traceback looks like a wall of text, so most people skim it and go back
+    to staring at their code. It is actually a short, precise message, and it
+    is read from the <strong>bottom up</strong>. Click any line below to see
+    what it is telling you.
+  </p>
+
+  <div data-explainer="traceback"></div>
+
+  <div class="widget">
+    <h3>A real one</h3>
+
+    <div class="tb" id="tb"></div>
+
+    <div class="controls" style="margin:0.9rem 0 0">
+      <button id="order">Show the reading order</button>
+      <button id="reset">Clear</button>
+    </div>
+
+    <div class="readout" id="say" style="margin-top:0.8rem">
+      Click a line.
+    </div>
+  </div>
+
+  <h2>Read it bottom up</h2>
+  <ol>
+    <li><strong>The last line</strong> says what went wrong, and it is the
+        only line you always need.</li>
+    <li><strong>The arrow</strong> <code>----&gt;</code> points at the line
+        of code that failed.</li>
+    <li><strong>Everything above</strong> is how Python got there. Useful
+        when the failure is deep inside something you called, ignorable most
+        of the time.</li>
+  </ol>
+  <p>
+    When a traceback is twenty lines long, nineteen of them are usually
+    inside a library. Find the last line, then find the deepest line that
+    mentions <em>your</em> file.
+  </p>
+
+  <h2>What the common ones mean</h2>
+  <div class="err-pick" id="errors"></div>
+  <div class="readout" id="err-detail"></div>
+
+  <div class="note warn">
+    <strong>The error you cannot read is the one that is not there.</strong>
+    A traceback means Python noticed. The dangerous failures are the ones
+    that produce a plausible number and no message at all — which is the
+    whole of
+    <a href="../exercise.html?id=t1-12-find-the-logic-bug">The code runs, but
+    the answer is wrong</a>.
+  </div>
+
+  <div class="note">
+    <strong>Then try it.</strong>
+    <a href="../exercise.html?id=t1-11-read-the-traceback">Read the error and
+    fix it</a> gives you broken code and the message it produces. It runs in
+    your browser.
+  </div>
+
+</div></div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script>
+const LINES = [
+  { text: 'Traceback (most recent call last):',
+    order: null,
+    note: "Just a header. 'Most recent call last' is the important part: the "
+        + "thing that actually failed is at the BOTTOM, not the top." },
+  { text: '  Cell In[4], line 3',
+    order: 3,
+    note: "Where the failure happened — cell 4, line 3. In a script this "
+        + "would be a filename instead. If the traceback is long, look for "
+        + "the deepest line that names YOUR file; above that is library code "
+        + "you probably did not break." },
+  { text: '      1 delays = [1.5, 3.2, "no data", 7.4]',
+    order: null,
+    note: "Python shows the surrounding code for context. This line is not "
+        + "the error — but read it anyway, because the cause is often "
+        + "visible here. A piece of text has got into a list of numbers." },
+  { text: '      2',
+    order: null,
+    note: "Blank context line." },
+  { text: '----> 3 print(sum(delays))',
+    order: 2,
+    note: "The arrow marks the line that failed. This is where you look "
+        + "second, after reading the bottom line." },
+  { text: 'TypeError: unsupported operand type(s) for +: \'int\' and \'str\'',
+    order: 1,
+    note: "READ THIS FIRST. Three facts in one line: the KIND of problem "
+        + "(TypeError, so something is the wrong type), the OPERATION that "
+        + "failed (+), and the two types involved (a number and a piece of "
+        + "text). sum() adds things up, and one of the things is \"no data\"." },
+];
+
+let showOrder = false;
+let selected = null;
+
+function draw() {
+  document.getElementById("tb").innerHTML = LINES.map((line, index) => {
+    const on = index === selected ? " on" : "";
+    const badge = showOrder
+      ? `<span class="order${line.order ? "" : " blank"}">${line.order || "."}</span>`
+      : "";
+    return `<div class="${on.trim()}" data-i="${index}">${badge}${
+      escapeHtml(line.text)}</div>`;
+  }).join("");
+
+  const say = document.getElementById("say");
+  if (selected === null) {
+    say.textContent = showOrder
+      ? "Read them in the order numbered: the message, then the line that "
+        + "failed, then where it happened."
+      : "Click a line.";
+  } else {
+    say.textContent = LINES[selected].note;
+  }
+}
+
+document.getElementById("tb").addEventListener("click", (event) => {
+  const row = event.target.closest("[data-i]");
+  if (!row) return;
+  selected = Number(row.dataset.i);
+  draw();
+});
+document.getElementById("order").addEventListener("click", () => {
+  showOrder = !showOrder;
+  draw();
+});
+document.getElementById("reset").addEventListener("click", () => {
+  selected = null; showOrder = false; draw();
+});
+
+const ERRORS = {
+  TypeError: ["Something is the wrong type.",
+    "Usually text where a number should be. Everything read from a CSV is "
+    + "text until you convert it, so this often means a missing int() or "
+    + "float()."],
+  NameError: ["Python has never heard of that name.",
+    "A typo, or a cell you have not run yet. In a notebook this is very "
+    + "often the second one — Kernel → Restart and Run All will tell you."],
+  IndexError: ["There is no item at that position.",
+    "Counting starts at 0, so a list of 8 goes up to index 7. Also what you "
+    + "get from an empty list."],
+  KeyError: ["There is no such key in the dictionary.",
+    "Check the spelling, and remember keys are case sensitive. In pandas "
+    + "this usually means a column name that does not exist."],
+  AttributeError: ["That thing has no such method or attribute.",
+    "Often a misremembered or invented name. dir(thing) lists what really "
+    + "exists — this is failure mode three from Tutorial 2."],
+  ZeroDivisionError: ["You divided by zero.",
+    "Almost always an empty collection: len() returned 0 and you divided by "
+    + "it. The fix is to decide what an empty input should mean."],
+  IndentationError: ["The spacing is wrong.",
+    "Python uses indentation to decide what belongs to what. Mixing tabs "
+    + "and spaces causes this too, and is invisible on screen."],
+};
+
+document.getElementById("errors").innerHTML = Object.keys(ERRORS)
+  .map((name) => `<button data-err="${name}">${name}</button>`).join("");
+
+document.getElementById("errors").addEventListener("click", (event) => {
+  const button = event.target.closest("[data-err]");
+  if (!button) return;
+  const [means, cause] = ERRORS[button.dataset.err];
+  document.getElementById("err-detail").textContent =
+    `${button.dataset.err}\n\nWhat it means: ${means}\n\nUsual cause: ${cause}`;
+  document.querySelectorAll("[data-err]").forEach((other) =>
+    other.setAttribute("aria-pressed", String(other === button)));
+});
+
+draw();
+document.getElementById("err-detail").textContent =
+  "Pick one to see what it means and what usually causes it.";
+</script>
+</body>
+</html>

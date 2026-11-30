@@ -322,6 +322,34 @@ async function mountExplainerContext(host) {
     </p>`;
 }
 
+/** The grid of explainer pages on the home page, built from the map so a
+    new page appears here the moment it is declared. */
+async function mountExplainerGrid(host) {
+  let data;
+  try {
+    data = await loadExercises();
+  } catch (error) {
+    host.innerHTML = `<p>${error.message}</p>`;
+    return;
+  }
+
+  const cards = [];
+  for (const notebook of data.notebooks || []) {
+    for (const section of notebook.sections || []) {
+      if (!section.explainer) continue;
+      const number = notebookNumber(notebook.notebook);
+      cards.push(`
+        <a class="card" href="${section.explainer.page}">
+          <div class="meta">Notebook ${number} &middot; section ${
+            section.number}</div>
+          <h3>${escapeHtml(section.explainer.title)}</h3>
+          <p>${escapeHtml(section.explainer.does || "")}</p>
+        </a>`);
+    }
+  }
+  host.innerHTML = cards.join("");
+}
+
 const SESSION_NAMES = {
   "tutorial-1": "Tutorial 1 — Python foundations",
   "tutorial-2": "Tutorial 2 — Working with AI",
@@ -337,4 +365,6 @@ document.addEventListener("DOMContentLoaded", () => {
   buildFooter();
   document.querySelectorAll("[data-explainer]")
     .forEach((host) => mountExplainerContext(host));
+  const grid = document.querySelector("[data-explainer-grid]");
+  if (grid) mountExplainerGrid(grid);
 });

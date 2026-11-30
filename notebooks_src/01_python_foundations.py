@@ -134,6 +134,10 @@ check("t1-01-speed-from-distance", globals())
 #
 # One delay is not very interesting. A morning of delays is.
 
+
+# %%
+see_also("indexing")
+
 # %%
 delays = [1.5, 3.2, -0.8, 7.4, 2.1, 0.0, 12.6, 4.3]
 
@@ -504,6 +508,10 @@ check("t1-08-filter-with-comprehension", globals())
 #
 # **pandas** gives you a DataFrame: a table with named columns, like a
 # spreadsheet you talk to in code.
+
+
+# %%
+see_also("grouping")
 
 # %%
 from transport_ai import data

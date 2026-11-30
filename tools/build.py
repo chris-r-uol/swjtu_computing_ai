@@ -522,6 +522,42 @@ def check_difficulty_order(exercises: list[dict[str, Any]],
 
 
 # ---------------------------------------------------------------------------
+# Figures the website draws
+# ---------------------------------------------------------------------------
+
+def build_figures() -> dict[str, Any]:
+    """Numbers the explainer pages need, worked out from the real data.
+
+    The alternative was typing them into the JavaScript, where they would
+    quietly stop being true the first time anybody changed the generator.
+    Deriving them here means a page cannot claim something the data does not
+    say.
+    """
+    import sys
+
+    sys.path.insert(0, str(ROOT / "src"))
+    from transport_ai import data  # noqa: PLC0415
+
+    survey = data.load_journey_survey()
+    grouped = survey.groupby("mode")
+
+    by_mode = []
+    for mode, rows in grouped:
+        minutes = float(rows["travel_time_minutes"].sum())
+        by_mode.append({
+            "mode": str(mode),
+            "trips": int(len(rows)),
+            "mean_minutes": round(float(rows["travel_time_minutes"].mean()), 1),
+            "mean_km": round(float(rows["distance_km"].mean()), 2),
+            "speed_kph": round(float(rows["distance_km"].sum()) / (minutes / 60), 1),
+            "satisfaction": round(float(rows["satisfaction"].mean()), 2),
+        })
+
+    by_mode.sort(key=lambda row: row["mean_minutes"])
+    return {"journey_by_mode": by_mode}
+
+
+# ---------------------------------------------------------------------------
 # Writing the website data
 # ---------------------------------------------------------------------------
 
@@ -561,6 +597,7 @@ def build_site_data(exercises: list[dict[str, Any]],
         "skills": dict(sorted(skills.items(), key=lambda kv: (-kv[1], kv[0]))),
         "exercises": public,
         "notebooks": course_map["notebooks"],
+        "figures": build_figures(),
     }
 
 

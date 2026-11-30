@@ -16,12 +16,16 @@
 # that only works on your laptop on a Tuesday.
 
 # %%
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 # %% [markdown]
 # ## 1. Two kinds of wrong
 #
 # There are only two, and they are nothing alike.
+
+
+# %%
+see_also("traceback")
 
 # %% [markdown]
 # ### The honest kind: it crashes
@@ -240,6 +244,10 @@ solution("t1-13-break-it-with-an-empty-list")
 # 1. **Arrange** — make an input whose answer you already know.
 # 2. **Act** — call the function.
 # 3. **Assert** — say what must be true.
+
+
+# %%
+see_also("failing-tests")
 
 # %%
 def test_two_buses_one_late():
