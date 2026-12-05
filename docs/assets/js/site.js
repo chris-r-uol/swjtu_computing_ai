@@ -354,6 +354,7 @@ const SESSION_NAMES = {
   "tutorial-1": "Tutorial 1 — Python foundations",
   "tutorial-2": "Tutorial 2 — Working with AI",
   "tutorial-3": "Tutorial 3 — Neural networks",
+  "self-study": "Self-study — Choosing a model",
   "studio-a": "Studio A — Build it",
   "studio-b": "Studio B — Make it good",
 };

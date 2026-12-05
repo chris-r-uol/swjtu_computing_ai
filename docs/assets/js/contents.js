@@ -12,9 +12,10 @@ const SESSION_OF_NOTEBOOK = {
   "05": "Tutorial 3 — Neural networks",
   "06": "Tutorial 3 — Neural networks",
   "07": "Tutorial 3 — Neural networks",
-  "08": "Studio A — Build something",
-  "09": "Studio B — Make it good",
-  "10": "After the module",
+  "08": "Self-study — Choosing a model",
+  "09": "Studio A — Build something",
+  "10": "Studio B — Make it good",
+  "11": "After the module",
 };
 
 function sectionRow(section, bank) {

@@ -300,4 +300,4 @@ print(handover)
 #
 # ---
 #
-# **Next:** `09_studio_b.ipynb` — making it good, and making it honest.
+# **Next:** `10_studio_b.ipynb` — making it good, and making it honest.

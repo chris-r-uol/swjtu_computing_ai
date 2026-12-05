@@ -358,7 +358,7 @@ solution("t3-14-same-model-in-keras")
 # its most natural applications.
 #
 # None of those is the focus of this module. All three are now within reach,
-# and `10_where_next.ipynb` suggests how to start on each.
+# and `11_where_next.ipynb` suggests how to start on each.
 
 # %% [markdown]
 # ## What you can do now
@@ -375,4 +375,5 @@ solution("t3-14-same-model-in-keras")
 #
 # ---
 #
-# **Next:** `08_studio_a.ipynb` — choosing something worth building.
+# **Next:** `08_choosing_a_model.ipynb` — the other kinds of model, and
+# how to pick one.

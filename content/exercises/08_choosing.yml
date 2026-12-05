@@ -1,0 +1,710 @@
+# Self-study: choosing a model. Classification, clustering, and the question
+# of which one a transport problem actually needs.
+
+exercises:
+
+  - id: t4-01-what-kind-of-question
+    title: What kind of question is this?
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [model-selection, judgement, planning]
+    difficulty: 1
+    time_minutes: 7
+    runtime: browser
+    brief: |
+      Before choosing a method, work out what sort of question you have.
+      Almost every one falls into three groups:
+
+      - **regression** — predict a number
+      - **classification** — predict which of a few labels
+      - **clustering** — no labels at all; find the groups yourself
+
+      Below are six real transport questions. Put each one in the right
+      group by filling in the dictionary.
+    starter: |
+      questions = {
+          "How many minutes late will the 07:45 bus be?": "",
+          "Will this collision injure someone seriously?": "",
+          "Which of our 400 count points behave alike?": "",
+          "Is this sign a stop sign or a speed limit?": "",
+          "What will tomorrow's peak flow be on the ring road?": "",
+          "Are there natural types of station in our network?": "",
+      }
+
+      for question, answer in questions.items():
+          print(f"{answer:<15} {question}")
+    hints:
+      - "Ask what comes out of the model. A number? One of a few labels? Or nothing — because you are asking the data to suggest the groups?"
+      - "'How many minutes' and 'what will the flow be' both want a number, so both are regression. 'Will it injure someone seriously' is yes or no, which is classification."
+      - "The clustering ones are the two where nobody has told you what the groups are: 'which count points behave alike' and 'are there natural types of station'. Nothing in the data says which group each belongs to — that is the whole difference."
+    solution: |
+      questions = {
+          "How many minutes late will the 07:45 bus be?": "regression",
+          "Will this collision injure someone seriously?": "classification",
+          "Which of our 400 count points behave alike?": "clustering",
+          "Is this sign a stop sign or a speed limit?": "classification",
+          "What will tomorrow's peak flow be on the ring road?": "regression",
+          "Are there natural types of station in our network?": "clustering",
+      }
+
+      for question, answer in questions.items():
+          print(f"{answer:<15} {question}")
+    walkthrough: |
+      Two of each.
+
+      ### The line that matters
+
+      Regression and classification are both **supervised**: somebody has
+      already written down the right answer for the rows you train on. You
+      know the delay was 7.4 minutes; you know that collision was serious.
+      The model learns to reproduce the answers it was shown.
+
+      Clustering is **unsupervised**. Nothing says which group a count point
+      belongs to, because the groups do not exist until you make them. The
+      model proposes an arrangement; whether it means anything is your
+      judgement, not a score.
+
+      That difference decides how you check your work, which is why it is
+      worth getting right before you write any code:
+
+      | | How you check it |
+      |---|---|
+      | regression | hold data back, compare the error with a simple baseline |
+      | classification | hold data back, and look at *which* errors, not just how many |
+      | clustering | there is no held-back answer — check stability, sizes, and whether the groups match something you did not cluster on |
+
+      ### Where neural networks fit
+
+      Nowhere in particular, and that is the point. A neural network can do
+      regression or classification; it is a *shape of model*, not a kind of
+      question. You choose it when the relationship is complicated enough to
+      need it — images, text, sequences — and not because it is the newest
+      thing in the room.
+
+      On a table of numbers like the ones in this course, linear and
+      tree-based models are usually as good and much easier to explain. You
+      saw that yourself in Tutorial 3, where the network tied with linear
+      regression.
+    check: |
+      expected = {
+          "How many minutes late will the 07:45 bus be?": "regression",
+          "Will this collision injure someone seriously?": "classification",
+          "Which of our 400 count points behave alike?": "clustering",
+          "Is this sign a stop sign or a speed limit?": "classification",
+          "What will tomorrow's peak flow be on the ring road?": "regression",
+          "Are there natural types of station in our network?": "clustering",
+      }
+      assert set(questions) == set(expected), "do not change the questions"
+      wrong = {q: questions[q] for q in expected if questions[q] != expected[q]}
+      assert not wrong, f"not right yet: {sorted(wrong)}"
+
+  - id: t4-02-fit-a-classifier
+    title: Fit a classifier to a real question
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [classification, scikit-learn, road-safety]
+    difficulty: 2
+    time_minutes: 14
+    runtime: notebook
+    brief: |
+      **The question:** from the conditions at the scene, can you tell
+      whether a collision will be serious?
+
+      Fit a logistic regression on the Leeds and Sheffield collisions.
+      Predict `killed_or_serious` — severity 1 or 2 — from speed limit,
+      light, weather, road surface, road type, urban or rural, and the
+      number of vehicles.
+
+      Hold back 25% of the rows, fit on the rest, and report the accuracy on
+      the held-back rows as `accuracy`.
+
+      Do not be pleased with the number yet. The next exercise is about what
+      it hides.
+    starter: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      from transport_ai import safety
+
+      collisions = safety.load_collisions()
+
+      FEATURES = ["speed_limit", "light_conditions", "weather_conditions",
+                  "road_surface_conditions", "road_type",
+                  "urban_or_rural_area", "number_of_vehicles"]
+
+      # Your turn: build X and y, split, fit, and work out `accuracy`.
+    hints:
+      - "These are codes, not quantities — light condition 4 is not twice light condition 2. Turn them into yes/no columns with `pd.get_dummies(...)` before fitting."
+      - "`y = collisions[\"collision_severity\"].isin([1, 2]).astype(int)` gives you 1 for killed or serious, 0 for slight."
+      - "`train_test_split(X, y, test_size=0.25, random_state=0, stratify=y)` keeps the same share of serious collisions in both halves. Then `LogisticRegression(max_iter=2000).fit(...)` and `.score(X_test, y_test)`."
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.model_selection import train_test_split
+
+      from transport_ai import safety
+
+      collisions = safety.load_collisions()
+
+      FEATURES = ["speed_limit", "light_conditions", "weather_conditions",
+                  "road_surface_conditions", "road_type",
+                  "urban_or_rural_area", "number_of_vehicles"]
+
+      # These columns hold codes, not amounts, so each value becomes its own
+      # yes/no column. Without this the model would believe that weather 8
+      # is twice as much weather as weather 4.
+      X = pd.get_dummies(collisions[FEATURES].astype(str),
+                         drop_first=True).astype(float)
+      y = collisions["collision_severity"].isin([1, 2]).astype(int)
+
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0, stratify=y)
+
+      model = LogisticRegression(max_iter=2000).fit(X_train, y_train)
+      accuracy = model.score(X_test, y_test)
+
+      print(f"rows            : {len(collisions):,}")
+      print(f"serious or worse: {y.mean():.1%}")
+      print(f"accuracy        : {accuracy:.3f}")
+    walkthrough: |
+      About **0.694**, or roughly 69% right.
+
+      That sounds respectable. Hold that thought — the next exercise shows
+      it is worse than doing nothing at all.
+
+      ### Why the dummy columns
+
+      `light_conditions` of 4 means "darkness, lights lit". It is a name that
+      happens to be written as a number. Feed it in raw and the model treats
+      the gap between 1 and 4 as three units of something, which is
+      meaningless.
+
+      `pd.get_dummies` turns each value into its own yes/no column, which is
+      the honest encoding for a label. `drop_first=True` leaves one value out
+      of each group as the reference, because the last column is always
+      implied by the others.
+
+      Speed limit is the interesting exception. It is a genuine quantity —
+      40 really is twice 20 — so you could leave it as a number. Treating it
+      as a label instead lets the model fit a different effect at each limit,
+      without assuming the effect is a straight line. Both are defensible,
+      and saying which you chose and why is the part that matters.
+
+      ### Why stratify
+
+      Only about 30% of collisions are serious. Without `stratify=y` an
+      unlucky split could leave noticeably different proportions in the two
+      halves, and your test score would partly measure the split rather than
+      the model.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert 0.60 < accuracy < 0.75, f"accuracy of {accuracy} looks wrong"
+      assert X.shape[0] == 9018
+      assert set(y.unique()) == {0, 1}
+      assert 0.25 < y.mean() < 0.35, "about 30% should be killed or serious"
+
+  - id: t4-03-why-accuracy-lies
+    title: Compare it with doing nothing
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [evaluation, baselines, classification, confusion-matrix]
+    difficulty: 2
+    time_minutes: 15
+    runtime: notebook
+    brief: |
+      Your classifier is 69% accurate. Before believing that means anything,
+      work out three things:
+
+      1. `baseline` — the accuracy you get by always predicting the most
+         common class, and never looking at the data at all.
+      2. `confusion` — the confusion matrix on the held-back rows.
+      3. `n_predicted_serious` — how many of the held-back collisions the
+         model actually called serious.
+
+      Then write one sentence saying whether this model is any use.
+    starter: |
+      from sklearn.metrics import confusion_matrix, roc_auc_score
+
+      # Carries on from the previous exercise: model, X_test, y_test.
+
+      # Your turn.
+    hints:
+      - "The most common class is 'not serious'. Always predicting it gets you `(y_test == 0).mean()` right. Compare that with the accuracy you were pleased about."
+      - "`confusion_matrix(y_test, model.predict(X_test))` gives a 2x2 table: rows are the truth, columns are the prediction. The bottom-left cell is serious collisions the model called slight."
+      - "`model.predict(X_test).sum()` counts how many it called serious, because the labels are 1 and 0. The answer is going to surprise you."
+    solution: |
+      import pandas as pd
+      from sklearn.linear_model import LogisticRegression
+      from sklearn.metrics import confusion_matrix, roc_auc_score
+      from sklearn.model_selection import train_test_split
+
+      from transport_ai import safety
+
+      # --- rebuilt here so this cell runs on its own ------------------
+      collisions = safety.load_collisions()
+      FEATURES = ["speed_limit", "light_conditions", "weather_conditions",
+                  "road_surface_conditions", "road_type",
+                  "urban_or_rural_area", "number_of_vehicles"]
+      X = pd.get_dummies(collisions[FEATURES].astype(str),
+                         drop_first=True).astype(float)
+      y = collisions["collision_severity"].isin([1, 2]).astype(int)
+      X_train, X_test, y_train, y_test = train_test_split(
+          X, y, test_size=0.25, random_state=0, stratify=y)
+      model = LogisticRegression(max_iter=2000).fit(X_train, y_train)
+      accuracy = model.score(X_test, y_test)
+      # -----------------------------------------------------------------
+
+      predicted = model.predict(X_test)
+
+      baseline = (y_test == 0).mean()
+      confusion = confusion_matrix(y_test, predicted)
+      n_predicted_serious = int(predicted.sum())
+      auc = roc_auc_score(y_test, model.predict_proba(X_test)[:, 1])
+
+      print(f"always predict 'slight' : {baseline:.3f}")
+      print(f"the model               : {accuracy:.3f}")
+      print(f"ROC AUC                 : {auc:.3f}")
+      print()
+      print("confusion matrix (rows = truth, columns = prediction):")
+      print(f"              said slight   said serious")
+      print(f"  was slight  {confusion[0, 0]:>11}   {confusion[0, 1]:>12}")
+      print(f"  was serious {confusion[1, 0]:>11}   {confusion[1, 1]:>12}")
+      print()
+      print(f"called serious: {n_predicted_serious} of {len(y_test)} collisions")
+    walkthrough: |
+      | | |
+      |---|---|
+      | Always predict "slight" | **0.698** |
+      | The model | **0.694** |
+
+      **The model is worse than not having a model.**
+
+      It called 22 of 2,255 collisions serious, out of about 681 that
+      actually were. It has learned, sensibly enough, that saying "slight"
+      almost every time is the way to be right most often.
+
+      ### Why accuracy did this
+
+      Roughly 30% of collisions are serious. A model that never predicts the
+      rarer class is 70% accurate by arithmetic alone. Accuracy on an
+      unbalanced problem measures the imbalance, not the model.
+
+      This is not a small technicality. Published work gets this wrong, and
+      a figure like "69% accurate" survives review precisely because it
+      sounds reasonable.
+
+      ### What to look at instead
+
+      **The confusion matrix**, every time. It shows the model missing
+      almost every serious collision, which no single number does.
+
+      **ROC AUC**, about **0.565**. That is the probability the model gives a
+      randomly chosen serious collision a higher score than a randomly
+      chosen slight one. 0.5 is a coin toss; 1.0 is perfect. So there is a
+      little signal here — but very little.
+
+      **Precision and recall**, if the cost of the two mistakes differs,
+      which for injuries it does.
+
+      ### The honest conclusion
+
+      You cannot usefully predict, from the weather, the light and the road
+      type, which collisions will be serious. That is a finding, not a
+      failure, and reporting it is better work than tuning until something
+      looks publishable.
+
+      It is also not surprising. What makes a collision serious is mostly
+      speed, mass and angle at the moment of impact — none of which is in
+      this table.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert 0.65 < baseline < 0.75
+      assert confusion.shape == (2, 2)
+      assert confusion.sum() == len(y_test)
+      # The finding the exercise exists for.
+      assert accuracy <= baseline + 0.01, (
+          "the model should not meaningfully beat the majority-class baseline")
+      assert n_predicted_serious < len(y_test) * 0.05, (
+          "the model should almost never predict the rare class")
+    discussion: |
+      If you cannot predict which collisions will be serious, is the model
+      useless? What could you do with a model that is slightly better than
+      chance at ranking, even though it cannot label individual cases?
+
+  - id: t4-04-cluster-the-roads
+    title: Let the data suggest the groups
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [clustering, scikit-learn, unsupervised]
+    difficulty: 2
+    time_minutes: 14
+    runtime: notebook
+    brief: |
+      Nobody has labelled the roads in Leeds and Sheffield by what they are
+      for. So ask the data.
+
+      `traffic.vehicle_mix(2024)` gives you, for each of 369 count points,
+      the share of its traffic made up of cycles, motorcycles, cars, buses,
+      vans and lorries.
+
+      Standardise those shares, fit k-means with **two** clusters, and store
+      the labels in `labels`. Then print the average mix of each cluster and
+      say in a sentence what each one seems to be.
+    starter: |
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      from transport_ai import traffic
+
+      mix = traffic.vehicle_mix(2024)
+      print(mix.shape)
+      mix.head()
+
+      # Your turn: scale, fit k-means with 2 clusters, get `labels`.
+    hints:
+      - "`StandardScaler().fit_transform(mix.values)` puts every share on the same footing. Without it, cars dominate every distance, because cars are most of the traffic everywhere."
+      - "`KMeans(n_clusters=2, n_init=10, random_state=0).fit(scaled)` and then `.labels_` gives you one label per count point. Set `random_state` or you get different answers each run."
+      - "To see what the clusters are: `mix.groupby(labels).mean()` — the average share of each vehicle type in each group."
+    solution: |
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.preprocessing import StandardScaler
+
+      from transport_ai import traffic
+
+      mix = traffic.vehicle_mix(2024)
+
+      # Shares, not counts — otherwise this just separates busy roads from
+      # quiet ones. And scaled, or cars drown out everything else.
+      scaled = StandardScaler().fit_transform(mix.values)
+
+      model = KMeans(n_clusters=2, n_init=10, random_state=0).fit(scaled)
+      labels = model.labels_
+
+      print("count points in each cluster:")
+      print(pd.Series(labels).value_counts().sort_index().to_string())
+      print()
+      print("average share of traffic (%):")
+      print((mix.groupby(labels).mean() * 100).round(1).to_string())
+    walkthrough: |
+      Two clusters, of roughly **314** and **55** count points.
+
+      The big one is around 80% cars with a tail of vans — ordinary urban
+      streets. The small one carries a much higher share of lorries and
+      vans and almost no cycles: freight routes, mostly trunk roads and
+      motorway junctions.
+
+      Nobody labelled those. The model proposed them from the traffic mix
+      alone, and they correspond to something a transport planner would
+      recognise. That is what clustering is for.
+
+      ### The two decisions that did the work
+
+      **Shares, not counts.** Cluster the raw vehicle numbers and you get
+      "busy roads" and "quiet roads", which you knew already. Dividing by the
+      total changes the question from *how much* to *what kind*.
+
+      **Scaling.** Cars are 70–85% of traffic nearly everywhere, cycles
+      rarely more than a few per cent. k-means measures straight-line
+      distance, so without scaling the car share would decide everything and
+      the cycle share would count for nothing. Standardising gives each
+      vehicle type an equal say.
+
+      Both of those are choices you made, not facts about the data. A
+      different pair of choices gives different clusters — and none of them
+      is *wrong*, which is the uncomfortable part of unsupervised work.
+
+      ### No score to check
+
+      There is no held-back answer here, because there was never an answer.
+      You cannot ask whether the clustering is correct. You can only ask
+      whether it is stable, whether the groups are big enough to mean
+      anything, and whether they line up with something you did not use.
+      That is the next exercise.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      import numpy as np
+      assert len(labels) == 369, f"expected 369 count points, got {len(labels)}"
+      assert set(np.unique(labels)) == {0, 1}
+      sizes = sorted(np.bincount(labels).tolist())
+      assert sizes[0] > 30, f"cluster sizes {sizes} — neither should be tiny"
+      # The clusters must separate freight from ordinary streets.
+      means = mix.groupby(labels).mean()
+      assert means["all_HGVs"].max() > means["all_HGVs"].min() * 2
+
+  - id: t4-05-choose-k
+    title: How many groups are there really?
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [clustering, evaluation, judgement]
+    difficulty: 3
+    time_minutes: 18
+    runtime: notebook
+    brief: |
+      You chose two clusters because the exercise told you to. That is not a
+      reason.
+
+      For k from 2 to 6, record three things in `report`, a DataFrame
+      indexed by k:
+
+      - `inertia` — how tightly packed the clusters are
+      - `silhouette` — how well separated they are, from -1 to 1
+      - `smallest` — the number of points in the smallest cluster
+
+      Then pick a k and justify it. The highest silhouette is **not**
+      automatically the answer, and this data will show you why.
+    starter: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.metrics import silhouette_score
+      from sklearn.preprocessing import StandardScaler
+
+      from transport_ai import traffic
+
+      mix = traffic.vehicle_mix(2024)
+      scaled = StandardScaler().fit_transform(mix.values)
+
+      # Your turn: build `report`.
+    hints:
+      - "Loop over `range(2, 7)`, fit a KMeans for each, and collect the numbers into a list of dictionaries. Turn that into a DataFrame at the end and set k as the index."
+      - "`model.inertia_` is the tightness. `silhouette_score(scaled, model.labels_)` is the separation. `np.bincount(model.labels_).min()` is the size of the smallest cluster."
+      - "Look hard at the `smallest` column before you choose. A high silhouette with a cluster of one point is not a good clustering — it is one outlier being given a cluster of its own."
+    solution: |
+      import numpy as np
+      import pandas as pd
+      from sklearn.cluster import KMeans
+      from sklearn.metrics import silhouette_score
+      from sklearn.preprocessing import StandardScaler
+
+      from transport_ai import traffic
+
+      mix = traffic.vehicle_mix(2024)
+      scaled = StandardScaler().fit_transform(mix.values)
+
+      rows = []
+      for k in range(2, 7):
+          model = KMeans(n_clusters=k, n_init=10, random_state=0).fit(scaled)
+          rows.append({
+              "k": k,
+              "inertia": round(model.inertia_, 1),
+              "silhouette": round(silhouette_score(scaled, model.labels_), 3),
+              "smallest": int(np.bincount(model.labels_).min()),
+          })
+
+      report = pd.DataFrame(rows).set_index("k")
+      print(report.to_string())
+
+      # Which count point is being given a cluster of its own?
+      three = KMeans(n_clusters=3, n_init=10, random_state=0).fit(scaled)
+      sizes = np.bincount(three.labels_)
+      lonely = int(np.argmin(sizes))
+      print()
+      print("the single-point cluster at k=3:")
+      print((mix[three.labels_ == lonely] * 100).round(1).to_string())
+    walkthrough: |
+      | k | inertia | silhouette | smallest |
+      |---|---|---|---|
+      | 2 | 1589.6 | 0.494 | 55 |
+      | 3 | 1032.8 | **0.505** | **1** |
+      | 4 | 827.0 | 0.492 | 1 |
+      | 5 | 672.8 | 0.276 | 1 |
+      | 6 | 589.1 | 0.286 | 1 |
+
+      **The best silhouette is at k = 3, and k = 3 is the wrong answer.**
+
+      Its third cluster contains exactly one count point: a Leeds street that
+      is about 40% bicycles and 28% buses. Cars are presumably not allowed
+      on it. Nowhere else in either city looks remotely like it, so k-means
+      does the mathematically sensible thing and gives it a cluster to
+      itself — and silhouette *rewards* that, because a cluster of one is
+      perfectly compact and far from everything else.
+
+      A cluster of one is not a type of road. It is an outlier.
+
+      **k = 2 is the defensible choice**: clusters of 314 and 55, a
+      silhouette barely below the best, and both groups large enough to
+      describe.
+
+      ### What the two numbers actually tell you
+
+      **Inertia** always falls as k rises — with one cluster per point it
+      reaches zero. So it can never pick k on its own. You look for the
+      elbow, the point after which it stops falling steeply, and here it is
+      not sharp.
+
+      **Silhouette** does have a maximum, which makes it feel like an answer.
+      It is not one. It measures geometry, and geometry does not know that a
+      cluster needs more than one member to be worth naming.
+
+      ### So how do you choose?
+
+      Four things, and only the first two are numbers:
+
+      1. the elbow in inertia
+      2. the silhouette
+      3. **the size of the smallest cluster** — can you describe it?
+      4. **can you name the groups?** If you cannot say what cluster 3 *is*,
+         you do not have three types of road.
+
+      This is the honest difference between supervised and unsupervised work.
+      A classifier can be scored against held-back answers. A clustering has
+      to be argued for.
+
+      ### Try it
+
+      Drop that one count point and run the whole thing again. The silhouette
+      curve changes shape completely. One row out of 369.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert list(report.index) == [2, 3, 4, 5, 6]
+      assert {"inertia", "silhouette", "smallest"} <= set(report.columns)
+      # Inertia must fall as k rises — if it does not, the fit is broken.
+      assert report["inertia"].is_monotonic_decreasing
+      # The trap this exercise is built on.
+      assert report["silhouette"].idxmax() == 3
+      assert report.loc[3, "smallest"] == 1, (
+          "k=3 should put a single outlier in its own cluster")
+      assert report.loc[2, "smallest"] > 30
+
+  - id: t4-06-the-denominator
+    title: The number that reverses the answer
+    session: self-study
+    notebook: 08_choosing_a_model.ipynb
+    skills: [evaluation, road-safety, judgement, reporting]
+    difficulty: 3
+    time_minutes: 16
+    runtime: notebook
+    brief: |
+      Leeds recorded 5,903 collisions between 2021 and 2024. Sheffield
+      recorded 3,115. Leeds looks almost twice as dangerous.
+
+      It is not. Work out the rate instead.
+
+      Build `rates`, a DataFrame indexed by city with:
+
+      - `collisions` — from the STATS19 extract
+      - `billion_vehicle_km` — daily flow times link length times 365,
+        summed, divided by a billion
+      - `per_billion_vehicle_km` — collisions divided by that
+
+      Then write the sentence you would put in a report, including the thing
+      you must say about which roads this covers.
+    starter: |
+      import pandas as pd
+
+      from transport_ai import safety, traffic
+
+      counts = traffic.load_counts()
+      collisions = safety.load_collisions()
+
+      # Your turn: build `rates`.
+    hints:
+      - "Vehicle kilometres for one row is `all_motor_vehicles * link_length_km * 365`. Add that column, then group by city and sum it."
+      - "`link_length_km` is missing for every minor road, so drop those rows first with `.dropna(subset=[\"link_length_km\"])`. That is also the limitation you have to state."
+      - "Collisions per city is `collisions.groupby(\"city\").size()`. Put the two Series into a DataFrame and divide one by the other after scaling to billions."
+    solution: |
+      import pandas as pd
+
+      from transport_ai import safety, traffic
+
+      counts = traffic.load_counts()
+      collisions = safety.load_collisions()
+
+      # Minor roads carry no link length, so they cannot contribute.
+      major = counts.dropna(subset=["link_length_km"]).copy()
+      major["vehicle_km"] = (major["all_motor_vehicles"]
+                             * major["link_length_km"] * 365)
+
+      rates = pd.DataFrame({
+          "collisions": collisions.groupby("city").size(),
+          "billion_vehicle_km": (major.groupby("city")["vehicle_km"].sum()
+                                 / 1e9).round(2),
+      })
+      rates["per_billion_vehicle_km"] = (
+          rates["collisions"] / rates["billion_vehicle_km"]).round(1)
+
+      print(rates.to_string())
+      print()
+      ratio_count = rates.loc["Leeds", "collisions"] / rates.loc["Sheffield", "collisions"]
+      ratio_rate = (rates.loc["Leeds", "per_billion_vehicle_km"]
+                    / rates.loc["Sheffield", "per_billion_vehicle_km"])
+      print(f"by count, Leeds is {ratio_count:.2f} times Sheffield")
+      print(f"by rate,  Leeds is {ratio_rate:.2f} times Sheffield")
+    walkthrough: |
+      | | Leeds | Sheffield |
+      |---|---|---|
+      | Collisions | 5,903 | 3,115 |
+      | Billion vehicle-km | 18.25 | 5.88 |
+      | **Per billion vehicle-km** | **323** | **530** |
+
+      By count, Leeds is **1.9 times** Sheffield. By rate, Leeds is **0.61
+      times** Sheffield.
+
+      **The answer reverses.** Sheffield's major roads are considerably more
+      dangerous to travel on; Leeds simply has far more travel on them.
+
+      Both numbers are correct. They answer different questions:
+
+      - *Where do more collisions happen?* — Leeds. Useful for deciding where
+        to send ambulances.
+      - *Where is a journey more likely to end badly?* — Sheffield. Useful
+        for deciding where to spend a safety budget.
+
+      Quoting the first while sounding like you answered the second is one
+      of the most common errors in transport reporting, and it is usually
+      honest rather than deliberate.
+
+      ### The sentence to write
+
+      > Between 2021 and 2024, Sheffield recorded about 530 reported
+      > collisions per billion vehicle-kilometres on major roads, against
+      > about 323 in Leeds — roughly 1.6 times the rate, despite Leeds
+      > recording nearly twice as many collisions in total. **These figures
+      > cover major roads only**, because minor count points carry no link
+      > length, and most of the traffic figures are modelled estimates rather
+      > than counts.
+
+      Everything after the bold text is what separates an analyst from
+      somebody who can run pandas.
+
+      ### Three more limits worth knowing
+
+      **Major roads only.** About 20% of count points have no link length.
+      The collisions in the numerator, though, happened on *all* roads — so
+      the numerator and denominator do not cover quite the same network. The
+      rate is therefore an overestimate for both cities, and not necessarily
+      by the same amount.
+
+      **Most flows are estimated.** `traffic.counted_share()` shows about 44%
+      of Leeds rows and 35% of Sheffield rows were actually counted that
+      year. The rest are modelled.
+
+      **Reported collisions only.** STATS19 misses collisions that never
+      reached a police report, which is the warning the course has carried
+      since Tutorial 2.
+
+      None of those stops you using the number. All of them belong next to
+      it.
+    check: |
+      import sys
+      sys.path.insert(0, "src")
+      assert set(rates.index) == {"Leeds", "Sheffield"}
+      assert {"collisions", "billion_vehicle_km",
+              "per_billion_vehicle_km"} <= set(rates.columns)
+      assert rates.loc["Leeds", "collisions"] == 5903
+      assert rates.loc["Sheffield", "collisions"] == 3115
+      # The reversal is the whole point of the exercise.
+      assert (rates.loc["Leeds", "collisions"]
+              > rates.loc["Sheffield", "collisions"] * 1.5)
+      assert (rates.loc["Sheffield", "per_billion_vehicle_km"]
+              > rates.loc["Leeds", "per_billion_vehicle_km"] * 1.3)
+    discussion: |
+      You now have a defensible rate for each city. Does it tell you where
+      to spend a safety budget? What would you want to know about *who* is
+      being hurt, and on which roads, before recommending anything?

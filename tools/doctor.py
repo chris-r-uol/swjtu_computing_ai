@@ -165,7 +165,7 @@ def check_course_module() -> None:
         return
 
     for name in ["data", "clean", "metrics", "plots", "vision", "geo",
-                 "safety", "coursekit"]:
+                 "safety", "traffic", "coursekit"]:
         try:
             importlib.import_module(f"transport_ai.{name}")
             ok(f"transport_ai.{name}")
@@ -231,6 +231,13 @@ def check_data() -> None:
         else:
             fail(f"data/stats19/{filename} is missing",
                  "these files are committed — try: git checkout data/stats19/")
+
+    path = ROOT / "data" / "traffic" / "counts.csv"
+    if path.exists():
+        ok("traffic/counts.csv")
+    else:
+        fail("data/traffic/counts.csv is missing",
+             "this file is committed — try: git checkout data/traffic/")
 
 
 def check_exercise_bank() -> None:

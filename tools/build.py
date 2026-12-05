@@ -50,7 +50,7 @@ REQUIRED_FIELDS = ["id", "title", "session", "notebook", "skills",
                    "hints", "solution", "walkthrough"]
 
 VALID_SESSIONS = {"tutorial-1", "tutorial-2", "tutorial-3",
-                  "studio-a", "studio-b"}
+                  "self-study", "studio-a", "studio-b"}
 VALID_RUNTIMES = {"browser", "notebook"}
 
 ID_PATTERN = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
@@ -216,7 +216,10 @@ def check_notebook_references(exercises: list[dict[str, Any]]) -> list[str]:
     if not NOTEBOOK_DIR.exists():
         return problems
 
-    pattern = re.compile(r"exercise:\s*([a-z0-9][a-z0-9-]*)")
+    # Match the shape of a real exercise id, not any word after the word
+    # "exercise". The looser pattern used to flag ordinary prose such as
+    # "carries on from the previous exercise: model, X_test, y_test".
+    pattern = re.compile(r"exercise:\s*((?:t\d|s[ab])-\d{2}-[a-z0-9-]+)")
     for notebook in sorted(NOTEBOOK_DIR.glob("*.ipynb")):
         text = notebook.read_text(encoding="utf-8")
         for identifier in set(pattern.findall(text)):
@@ -423,7 +426,7 @@ def build_map(exercises: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
 # Short references like `t2-03` in the prose, which are not full ids and so
 # survive a rename without complaint. This caught a stale timetable in the
 # tutor notes the first time it ran.
-SHORT_REFERENCE = re.compile(r"`((?:t[123]|s[ab])-\d{2})`")
+SHORT_REFERENCE = re.compile(r"`((?:t[1234]|s[ab])-\d{2})`")
 PROSE_FILES = ["README.md", "teaching/README.md", "content/README.md"]
 
 

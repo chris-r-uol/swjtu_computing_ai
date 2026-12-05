@@ -6,7 +6,7 @@ choice: students on this module work in Chengdu and in Leeds, and access to
 servers outside China is not reliable. A teaching exercise that fails because
 a data portal is unreachable is a bad teaching exercise.
 
-There are three kinds of data here.
+There are four kinds of data here.
 
 ---
 
@@ -121,11 +121,63 @@ use.
 
 ---
 
+## 4. `traffic/` — real traffic counts, and a denominator
+
+| File | Rows | What it is |
+|---|---|---|
+| `counts.csv` | 1,477 | Annual average daily flow at 408 count points, Leeds and Sheffield, 2021–2024 |
+
+Deliberately the same two cities and the same four years as the STATS19
+extract, so the two can be put side by side.
+
+Each row says how many vehicles pass a point on an average day, split into
+cycles, motorcycles, cars, buses, vans and lorries. Multiply the flow by
+`link_length_km` and by 365 and you get **vehicle kilometres** — the
+exposure measure road safety is actually reported against.
+
+### Why it is here
+
+The course says from Tutorial 1 onwards that a count is not a rate, and that
+comparing places needs a denominator. This is the denominator, and it
+changes the answer:
+
+| | Leeds | Sheffield |
+|---|---|---|
+| Collisions, 2021–2024 | 5,903 | 3,115 |
+| Billion vehicle-km | 18.25 | 5.88 |
+| **Collisions per billion vehicle-km** | **323** | **530** |
+
+By count, Leeds looks almost twice as bad. Per unit of travel, Sheffield is
+worse by a half. Both numbers are correct. Only one of them answers "which
+city's roads are more dangerous to use".
+
+### Two things that will catch you out
+
+**Most of these numbers are estimates.** `estimation_method` is `Counted` or
+`Estimated`; 872 of the 1,477 rows are estimated — modelled from nearby
+points and earlier years rather than measured. That is normal for a national
+statistic, and it means the figures are less precise than their decimal
+places suggest.
+
+**Link length is missing on minor roads.** Only major roads carry a
+`link_length_km`, so vehicle kilometres can only be worked out for those.
+Every total above is major roads only, and you should say so too.
+
+**Licence.** Open Government Licence v3.0. Acknowledge it as:
+
+> Contains public sector information licensed under the Open Government
+> Licence v3.0. Source: Department for Transport, road traffic statistics.
+
+See `traffic/LICENCE.md`.
+
+---
+
 ## Rebuilding the data
 
 ```bash
 python tools/make_data.py       # the synthetic Chengdu files — safe to run any time
 python tools/fetch_stats19.py   # maintainers only; needs internet; ~240 MB download
+python tools/fetch_aadf.py      # maintainers only; needs internet; ~19 MB download
 ```
 
 The OpenStreetMap extracts were prepared outside this repository and are

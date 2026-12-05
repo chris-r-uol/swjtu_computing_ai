@@ -5,7 +5,7 @@ exercises:
   - id: sa-01-scope-your-project
     title: Scope it so it can be finished
     session: studio-a
-    notebook: 08_studio_a.ipynb
+    notebook: 09_studio_a.ipynb
     skills: [scoping, planning, judgement]
     difficulty: 2
     time_minutes: 25
@@ -131,7 +131,7 @@ exercises:
   - id: sa-02-look-before-you-model
     title: Look at the data before you model it
     session: studio-a
-    notebook: 08_studio_a.ipynb
+    notebook: 09_studio_a.ipynb
     skills: [data-quality, pandas, reusable-code]
     difficulty: 2
     time_minutes: 20
@@ -139,6 +139,12 @@ exercises:
     brief: |
       Every project in this room will use a table of data. Before any of you
       model anything, write a function that checks it.
+
+      Start by answering the question that governs everything else:
+      **what is one row?** Defining the observation — a collision, a person,
+      a count point, a count point in a year — decides what you may average,
+      what a join will do to your totals, and what the model is even
+      predicting.
 
       Write `first_look(frame)` which returns a dictionary with:
 
@@ -264,7 +270,7 @@ exercises:
   - id: sb-01-where-is-it-wrong
     title: Find out where your model is wrong
     session: studio-b
-    notebook: 09_studio_b.ipynb
+    notebook: 10_studio_b.ipynb
     skills: [evaluation, error-analysis, judgement]
     difficulty: 3
     time_minutes: 25
@@ -386,7 +392,7 @@ exercises:
   - id: sb-02-say-what-it-cannot-do
     title: Write down what your work cannot tell anyone
     session: studio-b
-    notebook: 09_studio_b.ipynb
+    notebook: 10_studio_b.ipynb
     skills: [communication, limitations, ethics]
     difficulty: 2
     time_minutes: 20

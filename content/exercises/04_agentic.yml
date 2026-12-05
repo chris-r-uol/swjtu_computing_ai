@@ -680,7 +680,8 @@ exercises:
 
       The join is correct. The filter is correct. `.mean()` is correct. There
       is no bug to find in any single line. The mistake is that the **unit of
-      analysis changed** halfway through — from collisions to people — and
+      analysis** — the observation, what one row stands for — **changed**
+      halfway through, from collisions to people, and
       the final line was written as though it had not.
 
       The giveaway is always a row count. `collisions` has 9,018 rows,

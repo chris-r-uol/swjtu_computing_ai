@@ -196,7 +196,7 @@ anybody who wants to go on to vision safety work.
 
 ## Studio A — Build something (3 hours)
 
-**Notebook:** `08_studio_a`
+**Notebook:** `09_studio_a`
 
 ### The rule that decides whether anybody finishes
 
@@ -236,7 +236,7 @@ scope. Do not let them start coding.
 
 ## Studio B — Make it good (3 hours)
 
-**Notebook:** `09_studio_b`
+**Notebook:** `10_studio_b`
 
 ### Keep them off the model
 
@@ -271,6 +271,45 @@ A student who can answer those four clearly has finished the module, whatever
 their accuracy.
 
 ---
+
+## How this maps to the module learning outcomes
+
+This resource is not the whole module — the guided readings and videos carry
+the concepts, and this carries the practice. The table says where each
+outcome is actually met here, so a gap is visible rather than assumed.
+
+| Outcome | Where it is met | Notes |
+|---|---|---|
+| **1.** Familiar with the common ML and DL models in transport | `08` section 1 (regression / classification / clustering, and where neural networks fit); linear regression `06`; MLP `06`; CNN `07`; logistic regression `08`; k-means `08` | Breadth is deliberately a map plus four worked families, not a survey of everything |
+| **2.** Prepare a transport dataset: define the observation, select variables, check missing and repeated records | `02` (cleaning, duplicates); `t2-10` (the observation changing under a join); `sa-02` (`first_look`: shape, missing, constant, duplicated, ranges); `08` section 4 (estimated flows, missing link lengths) | The phrase "define the observation" is used explicitly in `sa-02` and `t2-10` |
+| **3.** Choose and fit a classification / clustering or neural network model for a stated transport question | `t4-01` (which shape of question); `t4-02` (logistic regression on collision severity); `t4-04` (k-means on traffic mix); `06`/`07` (neural networks) | Before `08` existed students had only one family and nothing to choose between |
+| **4.** Justify a train/test split or cluster check, and compare with a reference | `t3-08` (split, with why to shuffle and why to scale on training statistics only); `t3-09` and `t4-03` (compare with a baseline); `t4-05` (elbow, silhouette, cluster sizes); `08` section 5 (clusters against road category, which was not clustered on) | `t4-05` is the cluster-check outcome, and it deliberately shows the best silhouette being the wrong answer |
+| **5.** Interpret outcomes and identify a limit on their operational use | `t3-13` (confusion matrix, robustness curve, "what you would say about putting this in a vehicle"); `sb-01` (error and bias by group); `sb-02` (limitations, including what the work must not be used for); `t4-06` (major roads only, estimated flows, reported collisions only) | The strongest-covered outcome |
+
+### On the objectives
+
+**"Open-source transport datasets."** Three of the four data families are
+genuinely open and vendored with their licences: OpenStreetMap networks
+(ODbL), STATS19 collisions and DfT traffic counts (both OGL v3.0). The
+Chengdu files are synthetic on purpose — generated from a fixed seed so that
+every student gets identical numbers and a hint can say "you should get
+86.9%" and be right. `data/README.md` states which is which and why.
+
+**"Implement codes on open-source transport datasets."** Tutorials 2 and 3
+and notebook `08` all work on the real open data; Tutorial 1 starts on the
+synthetic files because reproducible numbers matter most while people are
+learning the syntax.
+
+### Known gaps, stated rather than hidden
+
+* **Tree-based models** (decision trees, random forests, gradient boosting)
+  are named in `08` as the usual alternative on tabular data but are not
+  fitted anywhere. If a reading covers them, a student could add one to a
+  project without help; if not, this is the most likely next addition.
+* **Time series forecasting** is not covered. Several project ideas invite
+  it, and students attempting one will need support.
+* **Spatial methods** beyond plotting are not covered; `11` points at
+  geopandas for anybody whose project needs them.
 
 ## Assessment notes
 

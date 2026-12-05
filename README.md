@@ -40,9 +40,14 @@ It checks everything and tells you the command that fixes each problem.
 | Tutorial 1 — Python foundations | 2 h | `01`, `02` |
 | Tutorial 2 — Working with AI | 2 h | `03`, `04` |
 | Tutorial 3 — Neural networks | 2 h | `05`, `06`, `07` |
-| Studio A — Build something | 3 h | `08` |
-| Studio B — Make it good | 3 h | `09` |
-| After the module | — | `10` |
+| Choosing a model | self-study, ~45 min | `08` |
+| Studio A — Build something | 3 h | `09` |
+| Studio B — Make it good | 3 h | `10` |
+| After the module | — | `11` |
+
+Notebook `08` is not taught in a session. It covers classification and
+clustering — the methods the studios ask students to choose between — and is
+meant to be worked through before Studio A.
 
 **Nothing is staged.** Everything is available from day one. Students who
 already know Python move ahead; students who do not have a resource they can
@@ -187,6 +192,7 @@ exercise.
 | `data/synthetic/` | Invented Chengdu transport data, generated from a fixed seed | course material |
 | `data/osm/` | Real road networks for Chengdu and Leeds | ODbL, © OpenStreetMap contributors |
 | `data/stats19/` | Real road collisions, Leeds and Sheffield 2021–2024 | OGL v3.0, © Department for Transport |
+| `data/traffic/` | Real traffic counts for the same two cities and years — the denominator | OGL v3.0, © Department for Transport |
 
 Full provenance, including the known gaps and the traps we left in on
 purpose, is in [`data/README.md`](data/README.md).
