@@ -141,48 +141,13 @@
   <p class="lede" style="font-size:1rem">
     The explainers above follow the notebooks. These follow the
     <em>models</em>: what each kind of model actually computes, step by step,
-    and what it cannot do however long you train it. Read them whenever a
-    model stops making sense, in any order, at any point in the module.
+    and what it cannot do however long you train it. The section each card
+    names is where the page fits best, not a prerequisite &mdash; read them
+    whenever a model stops making sense, in any order, at any point in the
+    module.
   </p>
 
-  <!-- auto-fill, not auto-fit, so a single card keeps the same width as the
-       explainer cards above rather than stretching across the page. -->
-  <div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(240px,1fr))">
-    <a class="card" href="pages/perceptron.html">
-      <div class="meta">The simplest model there is</div>
-      <h3>How a perceptron learns</h3>
-      <p>Step forwards <em>and</em> backwards through the learning rule, one
-         road at a time, with the arithmetic and the data beside the figure.
-         Then watch it fail to stop when no line can do the job.</p>
-    </a>
-    <a class="card" href="pages/mlp.html">
-      <div class="meta">Why depth exists</div>
-      <h3>What a second layer buys you</h3>
-      <p>One neuron can only draw one line. Set the weights yourself and
-         find the ceiling &mdash; then add a hidden layer and watch two
-         lines and an AND clear it.</p>
-    </a>
-    <a class="card" href="pages/logistic.html">
-      <div class="meta">Verdicts and probabilities</div>
-      <h3>From a verdict to a probability</h3>
-      <p>Logistic regression gives you a number between 0 and 1, not an
-         answer. Move the threshold and watch the confusion matrix, the
-         recall and the precision all trade against each other.</p>
-    </a>
-    <a class="card" href="pages/decision-tree.html">
-      <div class="meta">Greedy, one question at a time</div>
-      <h3>How a tree picks a question</h3>
-      <p>Watch the Gini impurity of every candidate split, see which one
-         wins, and keep going until the tree is memorising the training set
-         and the held-out accuracy starts falling.</p>
-    </a>
-    <a class="card" href="pages/kmeans.html">
-      <div class="meta">Learning with no answers at all</div>
-      <h3>k-means, one move at a time</h3>
-      <p>Assign, average, repeat. Step through both halves, then start it
-         somewhere else and watch the same data settle on a worse answer.</p>
-    </a>
-  </div>
+  <div class="grid" data-model-grid></div>
 
   <h2>The thread running through all of it</h2>
   <div class="prose">

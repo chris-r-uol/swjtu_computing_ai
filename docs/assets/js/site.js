@@ -322,9 +322,11 @@ async function mountExplainerContext(host) {
     </p>`;
 }
 
-/** The grid of explainer pages on the home page, built from the map so a
-    new page appears here the moment it is declared. */
-async function mountExplainerGrid(host) {
+/** The grids of pages on the home page, built from the map so a new page
+    appears the moment it is declared. `kind` decides which grid it lands
+    in: the explainers follow the notebooks section by section, the model
+    pages follow a model from end to end. */
+async function mountExplainerGrid(host, kind) {
   let data;
   try {
     data = await loadExercises();
@@ -333,17 +335,20 @@ async function mountExplainerGrid(host) {
     return;
   }
 
+  const wanted = kind || "explainer";
   const cards = [];
   for (const notebook of data.notebooks || []) {
     for (const section of notebook.sections || []) {
-      if (!section.explainer) continue;
+      const page = section.explainer;
+      if (!page) continue;
+      if ((page.kind || "explainer") !== wanted) continue;
       const number = notebookNumber(notebook.notebook);
       cards.push(`
-        <a class="card" href="${section.explainer.page}">
+        <a class="card" href="${page.page}">
           <div class="meta">Notebook ${number} &middot; section ${
             section.number}</div>
-          <h3>${escapeHtml(section.explainer.title)}</h3>
-          <p>${escapeHtml(section.explainer.does || "")}</p>
+          <h3>${escapeHtml(page.title)}</h3>
+          <p>${escapeHtml(page.does || "")}</p>
         </a>`);
     }
   }
@@ -367,5 +372,7 @@ document.addEventListener("DOMContentLoaded", () => {
   document.querySelectorAll("[data-explainer]")
     .forEach((host) => mountExplainerContext(host));
   const grid = document.querySelector("[data-explainer-grid]");
-  if (grid) mountExplainerGrid(grid);
+  if (grid) mountExplainerGrid(grid, "explainer");
+  const models = document.querySelector("[data-model-grid]");
+  if (models) mountExplainerGrid(models, "model");
 });

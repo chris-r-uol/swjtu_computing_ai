@@ -415,6 +415,10 @@ def build_map(exercises: list[dict[str, Any]]) -> tuple[dict[str, Any], list[str
 
         match["explainer"] = {
             "id": explainer["id"],
+            # "explainer" follows one notebook section; "model" follows a
+            # model from end to end and is listed under its own heading on
+            # the home page. Both reach the site the same way.
+            "kind": explainer.get("kind", "explainer"),
             "page": explainer["page"],
             "title": explainer["title"],
             "does": " ".join(str(explainer.get("does", "")).split()),

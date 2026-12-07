@@ -110,3 +110,66 @@ explainers:
     does: |
       Drag a sign around the frame and watch a flat model collapse while a
       sliding filter keeps finding it.
+
+# The pages under "Inside the models" on the home page. They are explainers
+# like the ones above and reach the site the same way, but `kind: model`
+# keeps them in their own grid: these follow a MODEL from end to end rather
+# than one notebook section, so each is listed where it fits best and is
+# worth reading at any point in the module.
+
+  - id: perceptron
+    kind: model
+    page: pages/perceptron.html
+    title: How a perceptron learns
+    notebook: 06_training_a_model.ipynb
+    section: 2
+    heading: "The training loop, with PyTorch's tools"
+    does: |
+      Step forwards and backwards through the learning rule itself, one road
+      at a time, before the framework hides it. Then watch it never stop,
+      because no line can separate the data.
+
+  - id: mlp
+    kind: model
+    page: pages/mlp.html
+    title: What a second layer buys you
+    notebook: 06_training_a_model.ipynb
+    section: 1
+    heading: Models out of layers
+    does: |
+      Set the weights yourself and find the ceiling one neuron cannot pass,
+      then add a hidden layer and watch two lines and an AND clear it.
+
+  - id: logistic
+    kind: model
+    page: pages/logistic.html
+    title: From a verdict to a probability
+    notebook: 08_choosing_a_model.ipynb
+    section: 2
+    heading: "Classification: will this collision be serious?"
+    does: |
+      Move the threshold and watch the confusion matrix, the recall and the
+      precision trade against each other, with the majority-class baseline
+      beside them.
+
+  - id: decision-tree
+    kind: model
+    page: pages/decision-tree.html
+    title: How a tree picks a question
+    notebook: 08_choosing_a_model.ipynb
+    section: 3
+    heading: Why accuracy lies
+    does: |
+      Grow a tree one split at a time and watch training accuracy climb to
+      92% while accuracy on data it never saw falls away.
+
+  - id: kmeans
+    kind: model
+    page: pages/kmeans.html
+    title: k-means, one move at a time
+    notebook: 08_choosing_a_model.ipynb
+    section: 4
+    heading: "Clustering: what is this road for?"
+    does: |
+      Step through assigning and averaging separately, then start it
+      somewhere else and watch the same roads settle on a worse answer.
