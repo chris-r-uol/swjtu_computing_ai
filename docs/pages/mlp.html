@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What a second layer buys you — Computing with AI</title>
+<meta name="description" content="A junction-type question no straight line can answer, and the two-neuron network that answers it. Step through the forward pass one junction at a time.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/widgets.css">
+<style>
+  svg.net { width: 100%; height: auto; display: block; font-family: var(--font); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose mw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>What a second layer buys you</h1>
+    <p class="lede">
+      One perceptron draws one straight line. Plenty of real questions
+      cannot be answered with one straight line &mdash; and the fix is not a
+      cleverer learning rule. It is a second layer.
+    </p>
+
+    <p>
+      Here is a question junction designers actually ask: <strong>should
+      this junction have traffic signals?</strong> The honest answer depends
+      on how much traffic there is, but not in the way a straight line can
+      express:
+    </p>
+    <ul>
+      <li><strong>Very little traffic</strong> &mdash; signals are a waste.
+          Give the major road priority and let the minor road wait for a
+          gap.</li>
+      <li><strong>A moderate amount</strong> &mdash; signals. Gaps have
+          stopped appearing on their own, so somebody has to make them.</li>
+      <li><strong>A great deal</strong> &mdash; signals seize up. You need a
+          roundabout, or to put one road over the other.</li>
+    </ul>
+    <p>
+      So the answer is <em>yes</em> in the middle and <em>no</em> at both
+      ends. There is no cut-off: no number you can pick where "more than
+      this means signals" is true. A single perceptron cannot do better than
+      <strong>10 of these 14 junctions</strong>, and that is not a training
+      failure &mdash; it is the best any straight line can do. You can check
+      it below by trying.
+    </p>
+  </div>
+
+  <h2 id="stepper">Step through the forward pass</h2>
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Start in <b>one layer</b> and move the cut-off anywhere you like. Watch
+    the score refuse to go above 10. Then switch to <b>two layers</b>: a
+    second neuron appears, and with it a second edge, and the score goes to
+    14. Step through the junctions to see what each neuron computes.
+  </p>
+
+  <div class="widget mw" id="mp" tabindex="0"
+       aria-label="Two-layer network forward pass. Use the left and right arrow keys to step through the junctions.">
+
+    <div class="mw-bar">
+      <button id="mp-start" title="Back to the first junction">&#9198; Start</button>
+      <button id="mp-back">&#9664; Back</button>
+      <button id="mp-step" class="primary">Step &#9654;</button>
+      <button id="mp-play">Play</button>
+      <button id="mp-end">Last one &#9197;</button>
+      <span class="spacer"></span>
+      <span class="mw-count" id="mp-count"></span>
+    </div>
+
+    <div class="mw-opts">
+      <label for="mp-mode">Network
+        <select id="mp-mode">
+          <option value="1">one layer &mdash; a single perceptron</option>
+          <option value="2" selected>two layers &mdash; two neurons, then one</option>
+        </select>
+      </label>
+      <label for="mp-lo">Lower edge
+        <input type="range" id="mp-lo" min="4" max="18" step="0.5" value="9.5">
+        <output id="mp-lo-out"></output>
+      </label>
+      <label for="mp-hi" id="mp-hi-label">Upper edge
+        <input type="range" id="mp-hi" min="12" max="28" step="0.5" value="20.5">
+        <output id="mp-hi-out"></output>
+      </label>
+      <label for="mp-tilt">How much the minor road counts
+        <input type="range" id="mp-tilt" min="0.2" max="2" step="0.1" value="1">
+        <output id="mp-tilt-out"></output>
+      </label>
+    </div>
+
+    <div class="mw-strip" id="mp-strip"></div>
+
+    <div class="mw-main">
+
+      <div>
+        <div class="mw-fig">
+          <svg class="mw-chart" id="mp-chart" viewBox="0 0 560 448" role="img"
+               aria-labelledby="mp-chart-title"></svg>
+        </div>
+        <div class="mw-key" id="mp-key"></div>
+        <div class="mw-stats" id="mp-stats"></div>
+      </div>
+
+      <div>
+        <div class="mw-panel">
+          <h4 id="mp-eq-head">The forward pass for this junction</h4>
+          <svg class="net" id="mp-net" viewBox="0 0 420 150" role="img"
+               aria-labelledby="mp-net-title"></svg>
+          <div id="mp-eq"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>Every junction, with the network as it is set now</h4>
+          <div id="mp-table"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="mw-story" id="mp-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose mw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>The wall at 10 out of 14</h3>
+    <p>
+      In one-layer mode, drag the cut-off from one end to the other and drag
+      the tilt as well. The score moves around, but it never passes 10. That
+      is not the slider being coarse: a brute-force search over every
+      direction and every offset finds the same ceiling.
+    </p>
+    <p>
+      The reason is visible in the figure. The junctions that need signals
+      sit <em>between</em> two groups that do not, and a straight line has
+      only two sides. Whichever side you put the middle group on, one of the
+      outer groups goes with it.
+    </p>
+
+    <h3>Each hidden neuron is one line, and the output neuron is a vote</h3>
+    <p>
+      Switch to two layers. Nothing got cleverer &mdash; there are simply two
+      lines now, one per hidden neuron:
+    </p>
+    <ul>
+      <li><code>h&#8321;</code> answers <em>is there enough traffic to bother?</em></li>
+      <li><code>h&#8322;</code> answers <em>is there few enough to cope?</em></li>
+    </ul>
+    <p>
+      The output neuron computes <code>sign(h&#8321; + h&#8322; &minus; 1)</code>,
+      which is <code>+1</code> only when both are <code>+1</code> &mdash; an
+      <strong>AND</strong>. Two half-planes and an AND make a slab, and a
+      slab is exactly the shape this question needs.
+    </p>
+    <div class="note">
+      <strong>That is the whole trick, repeated.</strong>
+      A hidden layer is a set of simple questions; the next layer combines
+      their answers. Two neurons give you a slab. More give you a polygon.
+      Many layers of them give you the shapes that read handwriting. Nothing
+      in there is harder than the line you have already seen.
+    </div>
+
+    <h3>What this widget is not showing you</h3>
+    <p>
+      The weights here are yours, set with sliders. In a real network nobody
+      sets them &mdash; they are found by gradient descent, which needs the
+      activation to be smooth so it has a slope to follow. The hard
+      <code>sign()</code> used here has a slope of zero everywhere and a
+      cliff in the middle, so there is nothing for the gradient to hold on
+      to.
+    </p>
+    <p>
+      That is the one real complication in going from this page to
+      <code>nn.Sequential</code> in notebook 06: swap <code>sign</code> for
+      <code>ReLU</code> or a sigmoid, and the same architecture becomes
+      trainable. <a href="gradient-descent.html">Learning rate</a> is the
+      next page if you want to see what that training looks like.
+    </p>
+
+    <h2>The same three ideas, three pages</h2>
+    <table>
+      <thead>
+        <tr><th>Page</th><th>What it can draw</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><a href="perceptron.html">How a perceptron learns</a></td>
+          <td>One straight line, found by a rule that only reacts to
+              mistakes.</td>
+        </tr>
+        <tr>
+          <td>This page</td>
+          <td>Several straight lines, combined. Anything a polygon can
+              enclose.</td>
+        </tr>
+        <tr>
+          <td><a href="decision-tree.html">How a tree picks a question</a></td>
+          <td>Lines too, but only ones parallel to an axis &mdash; and it
+              chooses them itself.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
+<script src="../assets/js/mlp.js"></script>
+</body>
+</html>

@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a perceptron learns — Computing with AI</title>
+<meta name="description" content="Step forwards and backwards through the perceptron learning rule, one road at a time, with the arithmetic and the data side by side.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/widgets.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose mw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>How a perceptron learns</h1>
+    <p class="lede">
+      A perceptron is the smallest thing worth calling a model: it multiplies
+      each number by a weight, adds them up, and answers yes or no depending
+      on the sign. What makes it interesting is not the sum &mdash; it is how
+      it fixes the weights when the sum comes out wrong.
+    </p>
+
+    <p>
+      Here is the whole model. Two numbers about a road go in, one answer
+      comes out:
+    </p>
+    <pre><code>z  = w&#8321;x&#8321; + w&#8322;x&#8322; + b
+&#375;  = +1 if z &ge; 0, otherwise &minus;1</code></pre>
+    <p>
+      <code>x&#8321;</code> is the road&rsquo;s average speed and
+      <code>x&#8322;</code> is how many junctions it has per kilometre.
+      <code>+1</code> means <em>motorway</em> and <code>&minus;1</code> means
+      <em>city street</em>. The weights <code>w&#8321;</code>,
+      <code>w&#8322;</code> and the bias <code>b</code> start as a guess
+      &mdash; here, deliberately a bad one.
+    </p>
+    <p>
+      Then the learning rule. Take one road. If the answer is already right,
+      change nothing. If it is wrong, nudge every weight towards the right
+      answer:
+    </p>
+    <pre><code>w&#8321; &larr; w&#8321; + &eta;&middot;y&middot;x&#8321;
+w&#8322; &larr; w&#8322; + &eta;&middot;y&middot;x&#8322;
+b  &larr; b  + &eta;&middot;y</code></pre>
+    <p>
+      That is it. Four lines, no calculus, published in 1958. The widget
+      below runs exactly those four lines, one road at a time, and lets you
+      walk back to any step you want to see again.
+    </p>
+  </div>
+
+  <h2 id="stepper">Step through the learning rule</h2>
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Every step is one road. Use <b>Step</b> and <b>Back</b>, or the left and
+    right arrow keys once the widget has focus. The strip of ticks is the
+    whole run: orange ticks are the steps where the model was wrong and moved
+    the line. Click any tick to jump there.
+  </p>
+
+  <div class="widget mw" id="pw" tabindex="0"
+       aria-label="Perceptron learning rule stepper. Use the left and right arrow keys to step.">
+
+    <div class="mw-bar">
+      <button id="pw-start" title="Back to the beginning">&#9198; Start</button>
+      <button id="pw-back">&#9664; Back</button>
+      <button id="pw-step" class="primary">Step &#9654;</button>
+      <button id="pw-play">Play</button>
+      <button id="pw-end">Run to end &#9197;</button>
+      <span class="spacer"></span>
+      <span class="mw-count" id="pw-count"></span>
+    </div>
+
+    <div class="mw-opts">
+      <label for="pw-eta">Learning rate &eta;
+        <select id="pw-eta">
+          <option value="0.02">0.02 &mdash; tiny</option>
+          <option value="0.05">0.05 &mdash; small</option>
+          <option value="0.1" selected>0.1 &mdash; the one used here</option>
+          <option value="0.2">0.2 &mdash; big</option>
+        </select>
+      </label>
+      <label for="pw-odd">
+        <input type="checkbox" id="pw-odd">
+        Add one road these two numbers cannot explain
+      </label>
+    </div>
+
+    <div class="mw-strip" id="pw-strip"></div>
+
+    <div class="mw-main">
+
+      <div>
+        <div class="mw-fig">
+          <svg class="mw-chart" id="pw-chart" viewBox="0 0 560 448" role="img"
+               aria-labelledby="pw-chart-title"></svg>
+        </div>
+        <div class="mw-key" id="pw-key"></div>
+      </div>
+
+      <div>
+        <div class="mw-panel">
+          <h4 id="pw-eq-head">The arithmetic for this step</h4>
+          <div id="pw-eq"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>Every road, scored with the weights as they stand now</h4>
+          <div id="pw-table"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="mw-story" id="pw-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose mw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>It only ever argues about the roads in the middle</h3>
+    <p>
+      Run it to the end at the default settings. The first pass is noisy: the
+      guess has the sign of the speed weight backwards, so the fast roads and
+      the busy streets are both wrong and the line swings hard. By the second
+      pass only two roads are still being argued about &mdash; Tianfu Avenue
+      and Jinxiu Road, the pair whose numbers are nearly the same. The eight
+      obvious roads stopped mattering the moment the line got roughly right.
+    </p>
+    <p>
+      That is a general property, not a quirk of this data. A perceptron is
+      only ever moved by its mistakes, so the examples that shape the final
+      answer are the ones closest to the boundary. Everything comfortably
+      inside its own region is, to the model, irrelevant.
+    </p>
+
+    <h3>A bigger step is not a faster answer</h3>
+    <p>
+      At the default &eta; of 0.1 it is done in three passes and six
+      corrections. Set &eta; to 0.2 and it needs <em>eleven</em> passes and
+      twenty-one corrections: each one overshoots, and the line spends its
+      time swinging past the answer from one side to the other. Set it to
+      0.02 and it creeps &mdash; five passes, fifteen corrections. Bigger is
+      not faster and smaller is not safer, which is the same trade-off as in
+      <a href="gradient-descent.html">Learning rate</a>, worth reading next
+      if the shape of that is new.
+    </p>
+    <div class="note">
+      <strong>Why the starting guess here is deliberately wrong.</strong>
+      If this model started from <code>w = 0</code> and <code>b = 0</code>,
+      the learning rate would change <em>nothing at all</em>: scaling every
+      update by the same number scales the weights too, and never changes
+      which side of the line a road falls on. &eta; only means anything
+      relative to where you started &mdash; so the widget starts somewhere,
+      and starts there badly.
+    </div>
+
+    <h3>It stops when it is right, not when it is good</h3>
+    <p>
+      The run ends the moment one full pass goes by with no mistakes. Nothing
+      in the rule asks for a <em>comfortable</em> line &mdash; the final
+      boundary in the widget passes within a whisker of Tianfu Avenue, and a
+      ninth road arriving slightly to its left would be called a street.
+      Support vector machines exist because of exactly this: they look for
+      the line with the most room on either side, rather than the first line
+      that happens to work.
+    </p>
+
+    <h3>And when a line cannot do it, it never stops</h3>
+    <p>
+      Tick <b>Add one road these two numbers cannot explain</b>. Chenglong
+      Road has almost the same speed and junction density as the ring road
+      but is labelled a street &mdash; because the thing that actually
+      separates them is not in the data. Now run it to the end.
+    </p>
+    <p>
+      It does not converge. It cannot: no straight line puts those two roads
+      on opposite sides, so one of them is always wrong, and a wrong road
+      always moves the weights. The widget gives up after fourteen passes;
+      the real algorithm would run forever. Watch the count under the table
+      as you go &mdash; it drops to two and then bounces between two and
+      four, because every correction that fixes Chenglong Road breaks the
+      ring road again, and the correction for that breaks Chenglong Road.
+      Nothing is converging. It is just taking turns.
+    </p>
+    <div class="note warn">
+      <strong>This is the failure that nearly killed neural networks.</strong>
+      In 1969 Minsky and Papert showed that a single perceptron cannot learn
+      even <code>XOR</code>, and funding for the whole field dried up for
+      over a decade. The fix was not a cleverer learning rule. It was
+      <em>stacking</em> them: a layer of perceptrons feeding another layer
+      can bend the boundary, which is what every network in Tutorial 3 is
+      doing. The rule you have just stepped through is one neuron of one
+      layer.
+    </div>
+
+    <h2>How this connects to the rest of the module</h2>
+    <table>
+      <thead>
+        <tr><th>Here</th><th>In the notebooks</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>z = w&#8321;x&#8321; + w&#8322;x&#8322; + b</code></td>
+          <td><code>nn.Linear(2, 1)</code> &mdash; notebook 06, section 1.
+              One layer of these <em>is</em> a stack of perceptrons.</td>
+        </tr>
+        <tr>
+          <td>The sign of <code>z</code> as the answer</td>
+          <td>A sigmoid or softmax instead, so the output is a probability
+              you can be unsure about &mdash; notebook 08, section 3.</td>
+        </tr>
+        <tr>
+          <td><code>w &larr; w + &eta;&middot;y&middot;x</code>, only on a
+              mistake</td>
+          <td><code>loss.backward()</code> and <code>opt.step()</code> &mdash;
+              a gradient instead of a hand-written rule, so it also moves on
+              the examples it already gets right, by how nearly it got them
+              wrong.</td>
+        </tr>
+        <tr>
+          <td>Stops when every example is right</td>
+          <td>Stops after a fixed number of epochs, and you measure on data
+              it has never seen &mdash; notebook 06, section 3.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Where to go next.</strong>
+      <a href="gradient-descent.html">Learning rate</a> shows what replaces
+      this rule once there is a loss function to differentiate, and
+      <a href="convolution.html">Why convolutions exist</a> shows what
+      happens when the inputs are pixels rather than two tidy numbers.
+    </div>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
+<script src="../assets/js/perceptron.js"></script>
+</body>
+</html>
