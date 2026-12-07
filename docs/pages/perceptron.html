@@ -1,0 +1,442 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a perceptron learns — Computing with AI</title>
+<meta name="description" content="Step forwards and backwards through the perceptron learning rule, one road at a time, with the arithmetic and the data side by side.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<style>
+  /* ---- layout: the widget uses the full 68rem wrap, the prose does not ---- */
+  .pw-prose { max-width: 48rem; }
+
+  .pw { padding: 1.1rem 1.1rem 1.2rem; }
+
+  .pw-main {
+    display: grid;
+    gap: 1.1rem;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+  }
+  @media (min-width: 62rem) {
+    /* figure on the left, the arithmetic and the table beside it */
+    .pw-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); }
+  }
+
+  .pw-panel {
+    background: var(--page);
+    border: 1px solid var(--panel-edge);
+    border-radius: var(--radius);
+    padding: 0.75rem 0.85rem 0.85rem;
+  }
+  .pw-panel + .pw-panel { margin-top: 0.9rem; }
+
+  .pw-panel h4 {
+    margin: 0 0 0.55rem;
+    font-size: 0.78rem;
+    text-transform: uppercase;
+    letter-spacing: 0.055em;
+    color: var(--ink-faint);
+    font-weight: 600;
+  }
+
+  /* ---- controls ---- */
+  .pw-bar {
+    display: flex; flex-wrap: wrap; gap: 0.45rem;
+    align-items: center; margin-bottom: 0.7rem;
+  }
+  .pw-bar .spacer { flex: 1 1 auto; }
+  .pw .pw-bar button { padding: 0.36rem 0.7rem; }
+  .pw .pw-bar button.primary {
+    background: var(--brand); color: var(--page); border-color: var(--brand);
+  }
+  :root[data-theme="dark"] .pw .pw-bar button.primary,
+  .pw .pw-bar button.primary { color: var(--page); }
+  .pw .pw-bar button.primary:hover { filter: brightness(1.12); }
+
+  .pw-count {
+    font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft);
+    white-space: nowrap;
+  }
+  .pw-count b { color: var(--ink); }
+
+  .pw-opts {
+    display: flex; flex-wrap: wrap; gap: 1rem 1.3rem; align-items: center;
+    font-size: 0.82rem; color: var(--ink-soft);
+    margin: 0 0 0.85rem;
+  }
+  .pw-opts label { display: flex; align-items: center; gap: 0.4rem; }
+  .pw-opts select {
+    font: inherit; font-size: 0.82rem; padding: 0.2rem 0.35rem;
+    border: 1px solid var(--panel-edge); border-radius: 5px;
+    background: var(--page); color: var(--ink);
+  }
+  .pw-opts input[type="checkbox"] { accent-color: var(--accent); }
+
+  /* ---- the step strip: one tick per step, grouped into passes ---- */
+  .pw-strip {
+    display: flex; flex-wrap: wrap; gap: 2px;
+    align-items: stretch; margin: 0 0 0.9rem;
+  }
+  .pw-strip .pass { display: flex; gap: 2px; margin-right: 0.5rem; }
+  .pw-strip .pass > span:first-child {
+    font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint);
+    align-self: center; margin-right: 0.25rem;
+  }
+  .pw button.pw-tick {
+    flex: 0 0 13px; width: 13px; height: 18px;
+    border: 0; padding: 0; border-radius: 3px; cursor: pointer;
+    background: var(--panel-edge);
+  }
+  .pw button.pw-tick:hover { background: var(--ink-faint); }
+  .pw button.pw-tick.update { background: var(--accent); opacity: 0.6; }
+  .pw button.pw-tick.future { opacity: 0.35; }
+  .pw button.pw-tick.now {
+    outline: 2px solid var(--ink); outline-offset: 1.5px; opacity: 1;
+  }
+
+  /* ---- the figure ---- */
+  .pw-fig { background: var(--page); border: 1px solid var(--panel-edge);
+            border-radius: var(--radius); padding: 0.5rem 0.6rem 0.3rem; }
+  svg.pw-chart { width: 100%; height: auto; display: block;
+                 font-family: var(--font); }
+  .pw-halo { animation: pw-pulse 1.9s ease-in-out infinite; }
+  @keyframes pw-pulse {
+    0%, 100% { opacity: 0.85; r: 13; }
+    50%      { opacity: 0.25; r: 17; }
+  }
+  @media (prefers-reduced-motion: reduce) {
+    .pw-halo { animation: none; opacity: 0.6; }
+  }
+
+  /* ---- the arithmetic ---- */
+  .pw-scroll { overflow-x: auto; }
+  table.pw-eq { border-collapse: collapse; width: auto; margin: 0;
+                font-family: var(--mono); font-size: 0.8rem; }
+  table.pw-eq td { border: 0; padding: 0.09rem 0.3rem; white-space: nowrap;
+                   text-align: right; vertical-align: baseline; }
+  table.pw-eq td.op  { text-align: center; color: var(--ink-faint);
+                       padding-left: 0.1rem; padding-right: 0.1rem; }
+  table.pw-eq td.lhs { text-align: left; padding-left: 0; }
+  table.pw-eq tr.sym td { color: var(--ink-faint); font-size: 0.78rem;
+                          padding-bottom: 0.2rem; text-align: center; }
+  table.pw-eq tr.sym td.lhs { text-align: left; }
+  table.pw-eq td.out { font-weight: 700; color: var(--ink); }
+  table.pw-eq tr.quiet td { color: var(--ink-faint); }
+  table.pw-eq td.moved { color: var(--accent); font-weight: 700; }
+
+  .pw-verdict {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline;
+    margin: 0.7rem 0 0; font-size: 0.86rem;
+  }
+  .pw-chip {
+    font-size: 0.76rem; font-weight: 650; letter-spacing: 0.02em;
+    padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap;
+  }
+  .pw-chip.ok  { background: var(--good-soft);   color: var(--good); }
+  .pw-chip.bad { background: var(--accent-soft); color: var(--accent); }
+  .pw-verdict .said { color: var(--ink-soft); font-family: var(--mono);
+                      font-size: 0.82rem; }
+
+  .pw-sub { font-size: 0.8rem; color: var(--ink-faint); margin: 0.55rem 0 0; }
+  .pw-rule { border: 0; border-top: 1px solid var(--rule); margin: 0.8rem 0; }
+
+  /* ---- the data table ---- */
+  table.pw-data { border-collapse: collapse; width: 100%; margin: 0;
+                  font-size: 0.78rem; table-layout: fixed; }
+  table.pw-data th {
+    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
+    color: var(--ink-faint); font-weight: 600;
+    padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--rule);
+    white-space: nowrap;
+  }
+  table.pw-data td {
+    padding: 0.24rem 0.25rem; border-bottom: 1px solid var(--rule);
+    white-space: nowrap; vertical-align: middle;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  table.pw-data .n   { font-family: var(--mono); text-align: right; }
+  table.pw-data .idx { font-family: var(--mono); color: var(--ink-faint);
+                       text-align: right; }
+  table.pw-data .mark { text-align: center; font-weight: 700; }
+  table.pw-data .mark.wrong { color: var(--accent); }
+  table.pw-data .mark.right { color: var(--good); }
+  table.pw-data tr.now td { background: var(--brand-soft); }
+  table.pw-data tr.now td:first-child {
+    box-shadow: inset 3px 0 0 var(--accent);
+  }
+  table.pw-data tr.odd-row .road { font-style: italic; }
+  table.pw-data tfoot td {
+    border-bottom: 0; padding-top: 0.45rem; font-size: 0.77rem;
+    color: var(--ink-soft); white-space: normal; overflow: visible;
+    line-height: 1.5;
+  }
+
+  .pw-story {
+    margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-soft);
+    min-height: 2.6em;
+  }
+  .pw-story b { color: var(--ink); }
+
+  .pw-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem;
+            font-size: 0.78rem; color: var(--ink-faint); margin: 0.4rem 0 0; }
+
+  /* On a phone the arithmetic is the thing most likely to spill, so it
+     shrinks first; anything still too wide scrolls inside its own panel
+     rather than dragging the whole page sideways. */
+  @media (max-width: 48rem) {
+    .pw { padding: 0.85rem 0.8rem 1rem; }
+    table.pw-eq { font-size: 0.72rem; }
+    table.pw-eq td { padding: 0.08rem 0.2rem; }
+    /* The symbolic form of the rule is on the page above, so on a phone
+       drop it here and keep the numbers and the result visible instead. */
+    table.pw-upd td:nth-child(3), table.pw-upd td:nth-child(4) {
+      display: none;
+    }
+    table.pw-data { font-size: 0.74rem; }
+    table.pw-data td, table.pw-data th { padding: 0.22rem 0.18rem; }
+    .pw-opts { gap: 0.6rem 1rem; }
+  }
+  .pw-key span { display: flex; align-items: center; gap: 0.3rem; }
+  .pw-key svg { display: block; }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose pw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>How a perceptron learns</h1>
+    <p class="lede">
+      A perceptron is the smallest thing worth calling a model: it multiplies
+      each number by a weight, adds them up, and answers yes or no depending
+      on the sign. What makes it interesting is not the sum &mdash; it is how
+      it fixes the weights when the sum comes out wrong.
+    </p>
+
+    <p>
+      Here is the whole model. Two numbers about a road go in, one answer
+      comes out:
+    </p>
+    <pre><code>z  = w&#8321;x&#8321; + w&#8322;x&#8322; + b
+&#375;  = +1 if z &ge; 0, otherwise &minus;1</code></pre>
+    <p>
+      <code>x&#8321;</code> is the road&rsquo;s average speed and
+      <code>x&#8322;</code> is how many junctions it has per kilometre.
+      <code>+1</code> means <em>motorway</em> and <code>&minus;1</code> means
+      <em>city street</em>. The weights <code>w&#8321;</code>,
+      <code>w&#8322;</code> and the bias <code>b</code> start as a guess
+      &mdash; here, deliberately a bad one.
+    </p>
+    <p>
+      Then the learning rule. Take one road. If the answer is already right,
+      change nothing. If it is wrong, nudge every weight towards the right
+      answer:
+    </p>
+    <pre><code>w&#8321; &larr; w&#8321; + &eta;&middot;y&middot;x&#8321;
+w&#8322; &larr; w&#8322; + &eta;&middot;y&middot;x&#8322;
+b  &larr; b  + &eta;&middot;y</code></pre>
+    <p>
+      That is it. Four lines, no calculus, published in 1958. The widget
+      below runs exactly those four lines, one road at a time, and lets you
+      walk back to any step you want to see again.
+    </p>
+  </div>
+
+  <h2 id="stepper">Step through the learning rule</h2>
+  <p class="pw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Every step is one road. Use <b>Step</b> and <b>Back</b>, or the left and
+    right arrow keys once the widget has focus. The strip of ticks is the
+    whole run: orange ticks are the steps where the model was wrong and moved
+    the line. Click any tick to jump there.
+  </p>
+
+  <div class="widget pw" id="pw" tabindex="0"
+       aria-label="Perceptron learning rule stepper. Use the left and right arrow keys to step.">
+
+    <div class="pw-bar">
+      <button id="pw-start" title="Back to the beginning">&#9198; Start</button>
+      <button id="pw-back">&#9664; Back</button>
+      <button id="pw-step" class="primary">Step &#9654;</button>
+      <button id="pw-play">Play</button>
+      <button id="pw-end">Run to end &#9197;</button>
+      <span class="spacer"></span>
+      <span class="pw-count" id="pw-count"></span>
+    </div>
+
+    <div class="pw-opts">
+      <label for="pw-eta">Learning rate &eta;
+        <select id="pw-eta">
+          <option value="0.02">0.02 &mdash; tiny</option>
+          <option value="0.05">0.05 &mdash; small</option>
+          <option value="0.1" selected>0.1 &mdash; the one used here</option>
+          <option value="0.2">0.2 &mdash; big</option>
+        </select>
+      </label>
+      <label for="pw-odd">
+        <input type="checkbox" id="pw-odd">
+        Add one road these two numbers cannot explain
+      </label>
+    </div>
+
+    <div class="pw-strip" id="pw-strip"></div>
+
+    <div class="pw-main">
+
+      <div>
+        <div class="pw-fig">
+          <svg class="pw-chart" id="pw-chart" viewBox="0 0 560 448" role="img"
+               aria-labelledby="pw-chart-title"></svg>
+        </div>
+        <div class="pw-key" id="pw-key"></div>
+      </div>
+
+      <div>
+        <div class="pw-panel">
+          <h4 id="pw-eq-head">The arithmetic for this step</h4>
+          <div id="pw-eq"></div>
+        </div>
+
+        <div class="pw-panel">
+          <h4>Every road, scored with the weights as they stand now</h4>
+          <div id="pw-table"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="pw-story" id="pw-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose pw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>It only ever argues about the roads in the middle</h3>
+    <p>
+      Run it to the end at the default settings. The first pass is noisy: the
+      guess has the sign of the speed weight backwards, so the fast roads and
+      the busy streets are both wrong and the line swings hard. By the second
+      pass only two roads are still being argued about &mdash; Tianfu Avenue
+      and Jinxiu Road, the pair whose numbers are nearly the same. The eight
+      obvious roads stopped mattering the moment the line got roughly right.
+    </p>
+    <p>
+      That is a general property, not a quirk of this data. A perceptron is
+      only ever moved by its mistakes, so the examples that shape the final
+      answer are the ones closest to the boundary. Everything comfortably
+      inside its own region is, to the model, irrelevant.
+    </p>
+
+    <h3>A bigger step is not a faster answer</h3>
+    <p>
+      At the default &eta; of 0.1 it is done in three passes and six
+      corrections. Set &eta; to 0.2 and it needs <em>eleven</em> passes and
+      twenty-one corrections: each one overshoots, and the line spends its
+      time swinging past the answer from one side to the other. Set it to
+      0.02 and it creeps &mdash; five passes, fifteen corrections. Bigger is
+      not faster and smaller is not safer, which is the same trade-off as in
+      <a href="gradient-descent.html">Learning rate</a>, worth reading next
+      if the shape of that is new.
+    </p>
+    <div class="note">
+      <strong>Why the starting guess here is deliberately wrong.</strong>
+      If this model started from <code>w = 0</code> and <code>b = 0</code>,
+      the learning rate would change <em>nothing at all</em>: scaling every
+      update by the same number scales the weights too, and never changes
+      which side of the line a road falls on. &eta; only means anything
+      relative to where you started &mdash; so the widget starts somewhere,
+      and starts there badly.
+    </div>
+
+    <h3>It stops when it is right, not when it is good</h3>
+    <p>
+      The run ends the moment one full pass goes by with no mistakes. Nothing
+      in the rule asks for a <em>comfortable</em> line &mdash; the final
+      boundary in the widget passes within a whisker of Tianfu Avenue, and a
+      ninth road arriving slightly to its left would be called a street.
+      Support vector machines exist because of exactly this: they look for
+      the line with the most room on either side, rather than the first line
+      that happens to work.
+    </p>
+
+    <h3>And when a line cannot do it, it never stops</h3>
+    <p>
+      Tick <b>Add one road these two numbers cannot explain</b>. Chenglong
+      Road has almost the same speed and junction density as the ring road
+      but is labelled a street &mdash; because the thing that actually
+      separates them is not in the data. Now run it to the end.
+    </p>
+    <p>
+      It does not converge. It cannot: no straight line puts those two roads
+      on opposite sides, so one of them is always wrong, and a wrong road
+      always moves the weights. The widget gives up after fourteen passes;
+      the real algorithm would run forever. Watch the count under the table
+      as you go &mdash; it drops to two and then bounces between two and
+      four, because every correction that fixes Chenglong Road breaks the
+      ring road again, and the correction for that breaks Chenglong Road.
+      Nothing is converging. It is just taking turns.
+    </p>
+    <div class="note warn">
+      <strong>This is the failure that nearly killed neural networks.</strong>
+      In 1969 Minsky and Papert showed that a single perceptron cannot learn
+      even <code>XOR</code>, and funding for the whole field dried up for
+      over a decade. The fix was not a cleverer learning rule. It was
+      <em>stacking</em> them: a layer of perceptrons feeding another layer
+      can bend the boundary, which is what every network in Tutorial 3 is
+      doing. The rule you have just stepped through is one neuron of one
+      layer.
+    </div>
+
+    <h2>How this connects to the rest of the module</h2>
+    <table>
+      <thead>
+        <tr><th>Here</th><th>In the notebooks</th></tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>z = w&#8321;x&#8321; + w&#8322;x&#8322; + b</code></td>
+          <td><code>nn.Linear(2, 1)</code> &mdash; notebook 06, section 1.
+              One layer of these <em>is</em> a stack of perceptrons.</td>
+        </tr>
+        <tr>
+          <td>The sign of <code>z</code> as the answer</td>
+          <td>A sigmoid or softmax instead, so the output is a probability
+              you can be unsure about &mdash; notebook 08, section 3.</td>
+        </tr>
+        <tr>
+          <td><code>w &larr; w + &eta;&middot;y&middot;x</code>, only on a
+              mistake</td>
+          <td><code>loss.backward()</code> and <code>opt.step()</code> &mdash;
+              a gradient instead of a hand-written rule, so it also moves on
+              the examples it already gets right, by how nearly it got them
+              wrong.</td>
+        </tr>
+        <tr>
+          <td>Stops when every example is right</td>
+          <td>Stops after a fixed number of epochs, and you measure on data
+              it has never seen &mdash; notebook 06, section 3.</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="note">
+      <strong>Where to go next.</strong>
+      <a href="gradient-descent.html">Learning rate</a> shows what replaces
+      this rule once there is a loss function to differentiate, and
+      <a href="convolution.html">Why convolutions exist</a> shows what
+      happens when the inputs are pixels rather than two tidy numbers.
+    </div>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/perceptron.js"></script>
+</body>
+</html>
