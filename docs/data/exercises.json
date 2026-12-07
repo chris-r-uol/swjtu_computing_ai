@@ -1756,6 +1756,7 @@
           ],
           "explainer": {
             "id": "indexing",
+            "kind": "explainer",
             "page": "pages/indexing.html",
             "title": "Where things are in a list",
             "does": "Move an index or a slice along a row of values and watch what you get, including why a slice stops before the number you give it."
@@ -1780,6 +1781,7 @@
           ],
           "explainer": {
             "id": "loops",
+            "kind": "explainer",
             "page": "pages/loops.html",
             "title": "Watch a loop run",
             "does": "Steps through the loop one line at a time, showing the counter change and which lines run on each pass."
@@ -1828,6 +1830,7 @@
           ],
           "explainer": {
             "id": "grouping",
+            "kind": "explainer",
             "page": "pages/grouping.html",
             "title": "Why the metro looks slow",
             "does": "Switch between comparing modes by time, distance and speed, and watch the ranking flip."
@@ -1865,6 +1868,7 @@
           ],
           "explainer": {
             "id": "traceback",
+            "kind": "explainer",
             "page": "pages/traceback.html",
             "title": "Read the error",
             "does": "Click any line of a real traceback to see what it tells you, and in what order to read them."
@@ -1895,6 +1899,7 @@
           ],
           "explainer": {
             "id": "failing-tests",
+            "kind": "explainer",
             "page": "pages/failing-tests.html",
             "title": "A test that cannot fail",
             "does": "Put bugs into a function and watch which tests notice. Most of them do not."
@@ -1974,6 +1979,7 @@
           ],
           "explainer": {
             "id": "averages",
+            "kind": "explainer",
             "page": "pages/averages.html",
             "title": "Which average?",
             "does": "Lets you drag the traffic up and down and watch the gap open between the average of the readings and the average a driver experiences."
@@ -2066,6 +2072,7 @@
           ],
           "explainer": {
             "id": "joins",
+            "kind": "explainer",
             "page": "pages/joins.html",
             "title": "The join that counts twice",
             "does": "Shows four collisions becoming six rows, and the average quietly becoming an average of something else."
@@ -2113,6 +2120,7 @@
           ],
           "explainer": {
             "id": "shapes",
+            "kind": "explainer",
             "page": "pages/shapes.html",
             "title": "Shapes and broadcasting",
             "does": "Pick two shapes and see what PyTorch does with them, including the silent case that gives you a number instead of an error."
@@ -2145,6 +2153,7 @@
           ],
           "explainer": {
             "id": "gradient-descent",
+            "kind": "explainer",
             "page": "pages/gradient-descent.html",
             "title": "Learning rate",
             "does": "Move the learning rate and watch both failures happen: too small and nothing moves, too large and it explodes."
@@ -2168,7 +2177,16 @@
           "exercises": [
             "t3-06-build-a-model"
           ],
-          "see_also": []
+          "see_also": [
+            "mlp"
+          ],
+          "explainer": {
+            "id": "mlp",
+            "kind": "model",
+            "page": "pages/mlp.html",
+            "title": "What a second layer buys you",
+            "does": "Set the weights yourself and find the ceiling one neuron cannot pass, then add a hidden layer and watch two lines and an AND clear it."
+          }
         },
         {
           "number": 2,
@@ -2176,7 +2194,16 @@
           "exercises": [
             "t3-07-write-the-training-loop"
           ],
-          "see_also": []
+          "see_also": [
+            "perceptron"
+          ],
+          "explainer": {
+            "id": "perceptron",
+            "kind": "model",
+            "page": "pages/perceptron.html",
+            "title": "How a perceptron learns",
+            "does": "Step forwards and backwards through the learning rule itself, one road at a time, before the framework hides it. Then watch it never stop, because no line can separate the data."
+          }
         },
         {
           "number": 3,
@@ -2232,6 +2259,7 @@
           ],
           "explainer": {
             "id": "convolution",
+            "kind": "explainer",
             "page": "pages/convolution.html",
             "title": "Why convolutions exist",
             "does": "Drag a sign around the frame and watch a flat model collapse while a sliding filter keeps finding it."
@@ -2285,7 +2313,16 @@
           "exercises": [
             "t4-02-fit-a-classifier"
           ],
-          "see_also": []
+          "see_also": [
+            "logistic"
+          ],
+          "explainer": {
+            "id": "logistic",
+            "kind": "model",
+            "page": "pages/logistic.html",
+            "title": "From a verdict to a probability",
+            "does": "Move the threshold and watch the confusion matrix, the recall and the precision trade against each other, with the majority-class baseline beside them."
+          }
         },
         {
           "number": 3,
@@ -2293,7 +2330,16 @@
           "exercises": [
             "t4-03-why-accuracy-lies"
           ],
-          "see_also": []
+          "see_also": [
+            "decision-tree"
+          ],
+          "explainer": {
+            "id": "decision-tree",
+            "kind": "model",
+            "page": "pages/decision-tree.html",
+            "title": "How a tree picks a question",
+            "does": "Grow a tree one split at a time and watch training accuracy climb to 92% while accuracy on data it never saw falls away."
+          }
         },
         {
           "number": 4,
@@ -2301,7 +2347,16 @@
           "exercises": [
             "t4-04-cluster-the-roads"
           ],
-          "see_also": []
+          "see_also": [
+            "kmeans"
+          ],
+          "explainer": {
+            "id": "kmeans",
+            "kind": "model",
+            "page": "pages/kmeans.html",
+            "title": "k-means, one move at a time",
+            "does": "Step through assigning and averaging separately, then start it somewhere else and watch the same roads settle on a worse answer."
+          }
         },
         {
           "number": 5,

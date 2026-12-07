@@ -13,7 +13,7 @@ import torch
 from torch import nn
 
 from transport_ai import data
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 torch.manual_seed(0)
 
@@ -22,6 +22,9 @@ torch.manual_seed(0)
 #
 # `nn.Sequential` stacks layers. Data goes in the top and comes out the
 # bottom.
+
+# %%
+see_also("mlp")
 
 # %%
 example = nn.Sequential(
@@ -100,6 +103,9 @@ check("t3-06-build-a-model", globals())
 # | `loss.backward()` | `loss.backward()` |
 # | `w -= lr * w.grad` | `optimiser.step()` |
 # | `w.grad.zero_()` | `optimiser.zero_grad()` |
+
+# %%
+see_also("perceptron")
 
 # %%
 exercise("t3-07-write-the-training-loop")

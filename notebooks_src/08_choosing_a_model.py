@@ -19,7 +19,7 @@
 # * know why a count is not a rate — with the numbers to prove it
 
 # %%
-from transport_ai.coursekit import check, exercise, hint, solution
+from transport_ai.coursekit import check, exercise, hint, see_also, solution
 
 # %% [markdown]
 # ## 1. What kind of question is this?
@@ -78,6 +78,9 @@ check("t4-01-what-kind-of-question", globals())
 # clever.
 
 # %%
+see_also("logistic")
+
+# %%
 exercise("t4-02-fit-a-classifier")
 
 # %%
@@ -109,6 +112,9 @@ solution("t4-02-fit-a-classifier")
 #
 # It is worse than useless, and finding out why is the most valuable thing
 # in this notebook.
+
+# %%
+see_also("decision-tree")
 
 # %%
 exercise("t4-03-why-accuracy-lies")
@@ -158,6 +164,9 @@ solution("t4-03-why-accuracy-lies")
 # **k-means** is the usual first attempt. You tell it how many groups to
 # find; it puts each point in the group whose centre is nearest, moves the
 # centres, and repeats until nothing changes.
+
+# %%
+see_also("kmeans")
 
 # %%
 from transport_ai import traffic
