@@ -6,200 +6,7 @@
 <title>How a perceptron learns — Computing with AI</title>
 <meta name="description" content="Step forwards and backwards through the perceptron learning rule, one road at a time, with the arithmetic and the data side by side.">
 <link rel="stylesheet" href="../assets/css/style.css">
-<style>
-  /* ---- layout: the widget uses the full 68rem wrap, the prose does not ---- */
-  .pw-prose { max-width: 48rem; }
-
-  .pw { padding: 1.1rem 1.1rem 1.2rem; }
-
-  .pw-main {
-    display: grid;
-    gap: 1.1rem;
-    grid-template-columns: minmax(0, 1fr);
-    align-items: start;
-  }
-  @media (min-width: 62rem) {
-    /* figure on the left, the arithmetic and the table beside it */
-    .pw-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); }
-  }
-
-  .pw-panel {
-    background: var(--page);
-    border: 1px solid var(--panel-edge);
-    border-radius: var(--radius);
-    padding: 0.75rem 0.85rem 0.85rem;
-  }
-  .pw-panel + .pw-panel { margin-top: 0.9rem; }
-
-  .pw-panel h4 {
-    margin: 0 0 0.55rem;
-    font-size: 0.78rem;
-    text-transform: uppercase;
-    letter-spacing: 0.055em;
-    color: var(--ink-faint);
-    font-weight: 600;
-  }
-
-  /* ---- controls ---- */
-  .pw-bar {
-    display: flex; flex-wrap: wrap; gap: 0.45rem;
-    align-items: center; margin-bottom: 0.7rem;
-  }
-  .pw-bar .spacer { flex: 1 1 auto; }
-  .pw .pw-bar button { padding: 0.36rem 0.7rem; }
-  .pw .pw-bar button.primary {
-    background: var(--brand); color: var(--page); border-color: var(--brand);
-  }
-  :root[data-theme="dark"] .pw .pw-bar button.primary,
-  .pw .pw-bar button.primary { color: var(--page); }
-  .pw .pw-bar button.primary:hover { filter: brightness(1.12); }
-
-  .pw-count {
-    font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft);
-    white-space: nowrap;
-  }
-  .pw-count b { color: var(--ink); }
-
-  .pw-opts {
-    display: flex; flex-wrap: wrap; gap: 1rem 1.3rem; align-items: center;
-    font-size: 0.82rem; color: var(--ink-soft);
-    margin: 0 0 0.85rem;
-  }
-  .pw-opts label { display: flex; align-items: center; gap: 0.4rem; }
-  .pw-opts select {
-    font: inherit; font-size: 0.82rem; padding: 0.2rem 0.35rem;
-    border: 1px solid var(--panel-edge); border-radius: 5px;
-    background: var(--page); color: var(--ink);
-  }
-  .pw-opts input[type="checkbox"] { accent-color: var(--accent); }
-
-  /* ---- the step strip: one tick per step, grouped into passes ---- */
-  .pw-strip {
-    display: flex; flex-wrap: wrap; gap: 2px;
-    align-items: stretch; margin: 0 0 0.9rem;
-  }
-  .pw-strip .pass { display: flex; gap: 2px; margin-right: 0.5rem; }
-  .pw-strip .pass > span:first-child {
-    font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint);
-    align-self: center; margin-right: 0.25rem;
-  }
-  .pw button.pw-tick {
-    flex: 0 0 13px; width: 13px; height: 18px;
-    border: 0; padding: 0; border-radius: 3px; cursor: pointer;
-    background: var(--panel-edge);
-  }
-  .pw button.pw-tick:hover { background: var(--ink-faint); }
-  .pw button.pw-tick.update { background: var(--accent); opacity: 0.6; }
-  .pw button.pw-tick.future { opacity: 0.35; }
-  .pw button.pw-tick.now {
-    outline: 2px solid var(--ink); outline-offset: 1.5px; opacity: 1;
-  }
-
-  /* ---- the figure ---- */
-  .pw-fig { background: var(--page); border: 1px solid var(--panel-edge);
-            border-radius: var(--radius); padding: 0.5rem 0.6rem 0.3rem; }
-  svg.pw-chart { width: 100%; height: auto; display: block;
-                 font-family: var(--font); }
-  .pw-halo { animation: pw-pulse 1.9s ease-in-out infinite; }
-  @keyframes pw-pulse {
-    0%, 100% { opacity: 0.85; r: 13; }
-    50%      { opacity: 0.25; r: 17; }
-  }
-  @media (prefers-reduced-motion: reduce) {
-    .pw-halo { animation: none; opacity: 0.6; }
-  }
-
-  /* ---- the arithmetic ---- */
-  .pw-scroll { overflow-x: auto; }
-  table.pw-eq { border-collapse: collapse; width: auto; margin: 0;
-                font-family: var(--mono); font-size: 0.8rem; }
-  table.pw-eq td { border: 0; padding: 0.09rem 0.3rem; white-space: nowrap;
-                   text-align: right; vertical-align: baseline; }
-  table.pw-eq td.op  { text-align: center; color: var(--ink-faint);
-                       padding-left: 0.1rem; padding-right: 0.1rem; }
-  table.pw-eq td.lhs { text-align: left; padding-left: 0; }
-  table.pw-eq tr.sym td { color: var(--ink-faint); font-size: 0.78rem;
-                          padding-bottom: 0.2rem; text-align: center; }
-  table.pw-eq tr.sym td.lhs { text-align: left; }
-  table.pw-eq td.out { font-weight: 700; color: var(--ink); }
-  table.pw-eq tr.quiet td { color: var(--ink-faint); }
-  table.pw-eq td.moved { color: var(--accent); font-weight: 700; }
-
-  .pw-verdict {
-    display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline;
-    margin: 0.7rem 0 0; font-size: 0.86rem;
-  }
-  .pw-chip {
-    font-size: 0.76rem; font-weight: 650; letter-spacing: 0.02em;
-    padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap;
-  }
-  .pw-chip.ok  { background: var(--good-soft);   color: var(--good); }
-  .pw-chip.bad { background: var(--accent-soft); color: var(--accent); }
-  .pw-verdict .said { color: var(--ink-soft); font-family: var(--mono);
-                      font-size: 0.82rem; }
-
-  .pw-sub { font-size: 0.8rem; color: var(--ink-faint); margin: 0.55rem 0 0; }
-  .pw-rule { border: 0; border-top: 1px solid var(--rule); margin: 0.8rem 0; }
-
-  /* ---- the data table ---- */
-  table.pw-data { border-collapse: collapse; width: 100%; margin: 0;
-                  font-size: 0.78rem; table-layout: fixed; }
-  table.pw-data th {
-    font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
-    color: var(--ink-faint); font-weight: 600;
-    padding: 0.2rem 0.3rem; border-bottom: 1px solid var(--rule);
-    white-space: nowrap;
-  }
-  table.pw-data td {
-    padding: 0.24rem 0.25rem; border-bottom: 1px solid var(--rule);
-    white-space: nowrap; vertical-align: middle;
-    overflow: hidden; text-overflow: ellipsis;
-  }
-  table.pw-data .n   { font-family: var(--mono); text-align: right; }
-  table.pw-data .idx { font-family: var(--mono); color: var(--ink-faint);
-                       text-align: right; }
-  table.pw-data .mark { text-align: center; font-weight: 700; }
-  table.pw-data .mark.wrong { color: var(--accent); }
-  table.pw-data .mark.right { color: var(--good); }
-  table.pw-data tr.now td { background: var(--brand-soft); }
-  table.pw-data tr.now td:first-child {
-    box-shadow: inset 3px 0 0 var(--accent);
-  }
-  table.pw-data tr.odd-row .road { font-style: italic; }
-  table.pw-data tfoot td {
-    border-bottom: 0; padding-top: 0.45rem; font-size: 0.77rem;
-    color: var(--ink-soft); white-space: normal; overflow: visible;
-    line-height: 1.5;
-  }
-
-  .pw-story {
-    margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-soft);
-    min-height: 2.6em;
-  }
-  .pw-story b { color: var(--ink); }
-
-  .pw-key { display: flex; flex-wrap: wrap; gap: 0.3rem 1rem;
-            font-size: 0.78rem; color: var(--ink-faint); margin: 0.4rem 0 0; }
-
-  /* On a phone the arithmetic is the thing most likely to spill, so it
-     shrinks first; anything still too wide scrolls inside its own panel
-     rather than dragging the whole page sideways. */
-  @media (max-width: 48rem) {
-    .pw { padding: 0.85rem 0.8rem 1rem; }
-    table.pw-eq { font-size: 0.72rem; }
-    table.pw-eq td { padding: 0.08rem 0.2rem; }
-    /* The symbolic form of the rule is on the page above, so on a phone
-       drop it here and keep the numbers and the result visible instead. */
-    table.pw-upd td:nth-child(3), table.pw-upd td:nth-child(4) {
-      display: none;
-    }
-    table.pw-data { font-size: 0.74rem; }
-    table.pw-data td, table.pw-data th { padding: 0.22rem 0.18rem; }
-    .pw-opts { gap: 0.6rem 1rem; }
-  }
-  .pw-key span { display: flex; align-items: center; gap: 0.3rem; }
-  .pw-key svg { display: block; }
-</style>
+<link rel="stylesheet" href="../assets/css/widgets.css">
 </head>
 <body>
 <a class="skip" href="#main">Skip to content</a>
@@ -207,7 +14,7 @@
 
 <main id="main"><div class="wrap">
 
-  <div class="prose pw-prose">
+  <div class="prose mw-prose">
     <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
     <h1>How a perceptron learns</h1>
     <p class="lede">
@@ -247,27 +54,27 @@ b  &larr; b  + &eta;&middot;y</code></pre>
   </div>
 
   <h2 id="stepper">Step through the learning rule</h2>
-  <p class="pw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
     Every step is one road. Use <b>Step</b> and <b>Back</b>, or the left and
     right arrow keys once the widget has focus. The strip of ticks is the
     whole run: orange ticks are the steps where the model was wrong and moved
     the line. Click any tick to jump there.
   </p>
 
-  <div class="widget pw" id="pw" tabindex="0"
+  <div class="widget mw" id="pw" tabindex="0"
        aria-label="Perceptron learning rule stepper. Use the left and right arrow keys to step.">
 
-    <div class="pw-bar">
+    <div class="mw-bar">
       <button id="pw-start" title="Back to the beginning">&#9198; Start</button>
       <button id="pw-back">&#9664; Back</button>
       <button id="pw-step" class="primary">Step &#9654;</button>
       <button id="pw-play">Play</button>
       <button id="pw-end">Run to end &#9197;</button>
       <span class="spacer"></span>
-      <span class="pw-count" id="pw-count"></span>
+      <span class="mw-count" id="pw-count"></span>
     </div>
 
-    <div class="pw-opts">
+    <div class="mw-opts">
       <label for="pw-eta">Learning rate &eta;
         <select id="pw-eta">
           <option value="0.02">0.02 &mdash; tiny</option>
@@ -282,25 +89,25 @@ b  &larr; b  + &eta;&middot;y</code></pre>
       </label>
     </div>
 
-    <div class="pw-strip" id="pw-strip"></div>
+    <div class="mw-strip" id="pw-strip"></div>
 
-    <div class="pw-main">
+    <div class="mw-main">
 
       <div>
-        <div class="pw-fig">
-          <svg class="pw-chart" id="pw-chart" viewBox="0 0 560 448" role="img"
+        <div class="mw-fig">
+          <svg class="mw-chart" id="pw-chart" viewBox="0 0 560 448" role="img"
                aria-labelledby="pw-chart-title"></svg>
         </div>
-        <div class="pw-key" id="pw-key"></div>
+        <div class="mw-key" id="pw-key"></div>
       </div>
 
       <div>
-        <div class="pw-panel">
+        <div class="mw-panel">
           <h4 id="pw-eq-head">The arithmetic for this step</h4>
           <div id="pw-eq"></div>
         </div>
 
-        <div class="pw-panel">
+        <div class="mw-panel">
           <h4>Every road, scored with the weights as they stand now</h4>
           <div id="pw-table"></div>
         </div>
@@ -308,10 +115,10 @@ b  &larr; b  + &eta;&middot;y</code></pre>
 
     </div>
 
-    <p class="pw-story" id="pw-story" role="status" aria-live="polite"></p>
+    <p class="mw-story" id="pw-story" role="status" aria-live="polite"></p>
   </div>
 
-  <div class="prose pw-prose">
+  <div class="prose mw-prose">
 
     <h2>What to look for</h2>
 
@@ -437,6 +244,7 @@ b  &larr; b  + &eta;&middot;y</code></pre>
 
 <footer class="site-foot" data-site-foot></footer>
 <script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
 <script src="../assets/js/perceptron.js"></script>
 </body>
 </html>

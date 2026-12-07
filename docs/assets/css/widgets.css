@@ -1,0 +1,324 @@
+/* Shared chrome for the model widgets in docs/pages/.
+
+   Every widget on those pages is the same shape: a row of controls, a strip
+   of steps you can walk in both directions, a figure on the left, and the
+   arithmetic and a data table on the right. That shape lives here once so
+   the five pages cannot drift apart, and so a new one is mostly a model and
+   a drawing rather than a layout.
+
+   The prefix is mw- for "model widget". Page-specific styling stays in the
+   page's own <style> block.
+
+   SWJTU x ITS Leeds — Computing with AI
+*/
+
+/* Categorical colours, for widgets where a colour means "group 3" and
+   nothing else. The site's own palette is semantic — accent means "look
+   here", warn means "careful" — so it cannot be reused for this. */
+
+:root {
+  --c1: #1f3a5f; --c2: #c2410c; --c3: #15803d; --c4: #6d28d9; --c5: #0e7490;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --c1: #93b4d8; --c2: #fb923c; --c3: #4ade80; --c4: #c4b5fd; --c5: #67e8f9;
+  }
+}
+:root[data-theme="dark"] {
+  --c1: #93b4d8; --c2: #fb923c; --c3: #4ade80; --c4: #c4b5fd; --c5: #67e8f9;
+}
+
+/* ----------------------------------------------------------------- layout */
+
+/* Prose stays narrow and readable; the widget uses the whole 68rem wrap. */
+.mw-prose { max-width: 48rem; }
+
+.mw { padding: 1.1rem 1.1rem 1.2rem; }
+
+.mw-main {
+  display: grid;
+  gap: 1.1rem;
+  grid-template-columns: minmax(0, 1fr);
+  align-items: start;
+}
+@media (min-width: 62rem) {
+  .mw-main { grid-template-columns: minmax(0, 1fr) minmax(0, 1.04fr); }
+  /* Some widgets want the figure to have the larger share instead. */
+  .mw-main.wide-figure {
+    grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr);
+  }
+}
+
+.mw-panel {
+  background: var(--page);
+  border: 1px solid var(--panel-edge);
+  border-radius: var(--radius);
+  padding: 0.75rem 0.85rem 0.85rem;
+}
+.mw-panel + .mw-panel { margin-top: 0.9rem; }
+
+.mw-panel h4,
+.mw h4.mw-head {
+  margin: 0 0 0.55rem;
+  font-size: 0.78rem;
+  text-transform: uppercase;
+  letter-spacing: 0.055em;
+  color: var(--ink-faint);
+  font-weight: 600;
+}
+
+/* --------------------------------------------------------------- controls */
+
+.mw-bar {
+  display: flex; flex-wrap: wrap; gap: 0.45rem;
+  align-items: center; margin-bottom: 0.7rem;
+}
+.mw-bar .spacer { flex: 1 1 auto; }
+.mw .mw-bar button { padding: 0.36rem 0.7rem; }
+.mw .mw-bar button.primary {
+  background: var(--brand); color: var(--page); border-color: var(--brand);
+}
+.mw .mw-bar button.primary:hover { filter: brightness(1.12); }
+
+.mw-count {
+  font-family: var(--mono); font-size: 0.82rem; color: var(--ink-soft);
+  white-space: nowrap;
+}
+.mw-count b { color: var(--ink); }
+
+.mw-opts {
+  display: flex; flex-wrap: wrap; gap: 1rem 1.3rem; align-items: center;
+  font-size: 0.82rem; color: var(--ink-soft);
+  margin: 0 0 0.85rem;
+}
+.mw-opts label { display: flex; align-items: center; gap: 0.4rem; }
+.mw-opts select {
+  font: inherit; font-size: 0.82rem; padding: 0.2rem 0.35rem;
+  border: 1px solid var(--panel-edge); border-radius: 5px;
+  background: var(--page); color: var(--ink);
+}
+.mw-opts input[type="checkbox"] { accent-color: var(--accent); }
+.mw-opts input[type="range"] { width: 9rem; accent-color: var(--accent); }
+.mw-opts output {
+  font-family: var(--mono); color: var(--accent); font-weight: 600;
+  min-width: 2.6rem;
+}
+
+/* ------------------------------------------------------------- step strip */
+
+/* One tick per step, grouped into passes. It is a scrubber and a summary of
+   the whole run at the same time: the marked ticks are the steps where
+   something actually happened. */
+.mw-strip {
+  display: flex; flex-wrap: wrap; gap: 2px;
+  align-items: stretch; margin: 0 0 0.9rem;
+}
+.mw-strip .pass { display: flex; gap: 2px; margin-right: 0.5rem; }
+.mw-strip .pass > span:first-child {
+  font-family: var(--mono); font-size: 0.68rem; color: var(--ink-faint);
+  align-self: center; margin-right: 0.25rem;
+}
+/* Named twice over, because `.widget button` in style.css would otherwise
+   win on specificity and give every tick a border and a lot of padding. */
+.mw button.mw-tick {
+  flex: 0 0 13px; width: 13px; height: 18px;
+  border: 0; padding: 0; border-radius: 3px; cursor: pointer;
+  background: var(--panel-edge);
+}
+.mw button.mw-tick:hover { background: var(--ink-faint); }
+.mw button.mw-tick.update { background: var(--accent); opacity: 0.6; }
+.mw button.mw-tick.future { opacity: 0.35; }
+.mw button.mw-tick.now {
+  outline: 2px solid var(--ink); outline-offset: 1.5px; opacity: 1;
+}
+
+/* ----------------------------------------------------------------- figure */
+
+.mw-fig {
+  background: var(--page); border: 1px solid var(--panel-edge);
+  border-radius: var(--radius); padding: 0.5rem 0.6rem 0.3rem;
+}
+.mw-fig + .mw-fig { margin-top: 0.7rem; }
+svg.mw-chart {
+  width: 100%; height: auto; display: block; font-family: var(--font);
+}
+
+.mw-halo { animation: mw-pulse 1.9s ease-in-out infinite; }
+@keyframes mw-pulse {
+  0%, 100% { opacity: 0.85; r: 13; }
+  50%      { opacity: 0.25; r: 17; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .mw-halo { animation: none; opacity: 0.6; }
+}
+
+.mw-key {
+  display: flex; flex-wrap: wrap; gap: 0.3rem 1rem;
+  font-size: 0.78rem; color: var(--ink-faint); margin: 0.4rem 0 0;
+}
+.mw-key span { display: flex; align-items: center; gap: 0.3rem; }
+.mw-key svg { display: block; }
+
+/* ------------------------------------------------------------ arithmetic */
+
+/* Symbols sit in the row above their numbers, in the same table, so the
+   columns line up without anyone counting spaces. */
+.mw-scroll { overflow-x: auto; }
+
+table.mw-eq {
+  border-collapse: collapse; width: auto; margin: 0;
+  font-family: var(--mono); font-size: 0.8rem;
+}
+table.mw-eq td {
+  border: 0; padding: 0.09rem 0.3rem; white-space: nowrap;
+  text-align: right; vertical-align: baseline;
+}
+table.mw-eq td.op {
+  text-align: center; color: var(--ink-faint);
+  padding-left: 0.1rem; padding-right: 0.1rem;
+}
+table.mw-eq td.lhs { text-align: left; padding-left: 0; }
+table.mw-eq tr.sym td {
+  color: var(--ink-faint); font-size: 0.78rem;
+  padding-bottom: 0.2rem; text-align: center;
+}
+table.mw-eq tr.sym td.lhs { text-align: left; }
+table.mw-eq td.out { font-weight: 700; color: var(--ink); }
+table.mw-eq tr.quiet td { color: var(--ink-faint); }
+table.mw-eq td.moved { color: var(--accent); font-weight: 700; }
+table.mw-eq td.good { color: var(--good); font-weight: 700; }
+
+.mw-verdict {
+  display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: baseline;
+  margin: 0.7rem 0 0; font-size: 0.86rem;
+}
+.mw-chip {
+  font-size: 0.76rem; font-weight: 650; letter-spacing: 0.02em;
+  padding: 0.12rem 0.5rem; border-radius: 999px; white-space: nowrap;
+}
+.mw-chip.ok   { background: var(--good-soft);   color: var(--good); }
+.mw-chip.bad  { background: var(--accent-soft); color: var(--accent); }
+.mw-chip.warn { background: var(--warn-soft);   color: var(--warn); }
+.mw-chip.flat { background: var(--panel);       color: var(--ink-faint); }
+.mw-verdict .said {
+  color: var(--ink-soft); font-family: var(--mono); font-size: 0.82rem;
+}
+
+.mw-sub { font-size: 0.8rem; color: var(--ink-faint); margin: 0.55rem 0 0; }
+.mw-rule { border: 0; border-top: 1px solid var(--rule); margin: 0.8rem 0; }
+
+/* ------------------------------------------------------------ data table */
+
+table.mw-data {
+  border-collapse: collapse; width: 100%; margin: 0;
+  font-size: 0.78rem; table-layout: fixed;
+}
+table.mw-data th {
+  font-size: 0.7rem; text-transform: uppercase; letter-spacing: 0.04em;
+  color: var(--ink-faint); font-weight: 600;
+  padding: 0.2rem 0.25rem; border-bottom: 1px solid var(--rule);
+  white-space: nowrap;
+}
+table.mw-data td {
+  padding: 0.24rem 0.25rem; border-bottom: 1px solid var(--rule);
+  white-space: nowrap; vertical-align: middle;
+  overflow: hidden; text-overflow: ellipsis;
+}
+table.mw-data .n {
+  font-family: var(--mono); text-align: right;
+}
+table.mw-data .idx {
+  font-family: var(--mono); color: var(--ink-faint); text-align: right;
+}
+table.mw-data .mark { text-align: center; font-weight: 700; }
+table.mw-data .mark.wrong { color: var(--accent); }
+table.mw-data .mark.right { color: var(--good); }
+table.mw-data tr.now td { background: var(--brand-soft); }
+table.mw-data tr.now td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+table.mw-data tr.odd-row .road { font-style: italic; }
+table.mw-data tr.moved td { background: var(--accent-soft); }
+table.mw-data tfoot td {
+  border-bottom: 0; padding-top: 0.45rem; font-size: 0.77rem;
+  color: var(--ink-soft); white-space: normal; overflow: visible;
+  line-height: 1.5;
+}
+table.mw-data td.swatch { padding-left: 0.3rem; }
+table.mw-data td.swatch i {
+  display: inline-block; width: 10px; height: 10px; border-radius: 2px;
+}
+
+/* ------------------------------------------------------- small readouts */
+
+.mw-stats {
+  display: flex; flex-wrap: wrap; gap: 0.5rem 1.4rem; margin: 0.65rem 0 0;
+}
+.mw-stat { font-size: 0.76rem; color: var(--ink-faint); }
+.mw-stat b {
+  display: block; font-family: var(--mono); font-size: 1.02rem;
+  color: var(--ink); font-weight: 700; line-height: 1.25;
+}
+.mw-stat.good b   { color: var(--good); }
+.mw-stat.warn b   { color: var(--warn); }
+.mw-stat.accent b { color: var(--accent); }
+
+.mw-bars { display: grid; gap: 0.3rem; }
+.mw-barrow {
+  display: grid; grid-template-columns: 7rem 1fr 3.4rem; gap: 0.5rem;
+  align-items: center; font-size: 0.78rem;
+}
+/* Named mw-meter, not mw-bar: mw-bar is already the control bar at the top
+   of every widget, and a second rule of that name silently collapsed it. */
+.mw-meter {
+  height: 14px; border-radius: 3px; background: var(--panel-edge);
+  overflow: hidden;
+}
+.mw-meter > span {
+  display: block; height: 100%; background: var(--brand);
+  transition: width 0.15s ease;
+}
+.mw-meter.accent > span { background: var(--accent); }
+.mw-meter.good > span   { background: var(--good); }
+.mw-barrow .v { font-family: var(--mono); text-align: right; }
+
+table.mw-matrix {
+  border-collapse: collapse; font-size: 0.8rem; margin: 0; width: auto;
+}
+table.mw-matrix th, table.mw-matrix td {
+  border: 1px solid var(--panel-edge); padding: 0.3rem 0.65rem;
+  text-align: center;
+}
+table.mw-matrix th {
+  font-weight: 600; color: var(--ink-faint); font-size: 0.7rem;
+  text-transform: uppercase; letter-spacing: 0.04em;
+}
+table.mw-matrix td.cell {
+  font-family: var(--mono); font-size: 1rem; font-weight: 700;
+}
+table.mw-matrix td.hit  { background: var(--good-soft);   color: var(--good); }
+table.mw-matrix td.miss { background: var(--accent-soft); color: var(--accent); }
+
+/* -------------------------------------------------------------- narration */
+
+.mw-story {
+  margin: 0.9rem 0 0; font-size: 0.9rem; color: var(--ink-soft);
+  min-height: 2.6em;
+}
+.mw-story b { color: var(--ink); }
+
+/* ----------------------------------------------------------------- phones */
+
+/* The arithmetic is the thing most likely to spill, so it shrinks first;
+   anything still too wide scrolls inside its own panel rather than dragging
+   the whole page sideways. */
+@media (max-width: 48rem) {
+  .mw { padding: 0.85rem 0.8rem 1rem; }
+  table.mw-eq { font-size: 0.72rem; }
+  table.mw-eq td { padding: 0.08rem 0.2rem; }
+  /* The symbolic form of each rule is in the prose above, so drop it here
+     and keep the numbers and the result on screen instead. */
+  table.mw-upd td.drop-small { display: none; }
+  table.mw-data { font-size: 0.74rem; }
+  table.mw-data td, table.mw-data th { padding: 0.22rem 0.18rem; }
+  .mw-opts { gap: 0.6rem 1rem; }
+  .mw-barrow { grid-template-columns: 5.5rem 1fr 3rem; font-size: 0.74rem; }
+}

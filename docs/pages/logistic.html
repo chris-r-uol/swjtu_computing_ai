@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>From a verdict to a probability — Computing with AI</title>
+<meta name="description" content="Logistic regression on real collision severities: where the S-curve comes from, and why moving the threshold changes who you miss without changing the accuracy.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/widgets.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose mw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>From a verdict to a probability</h1>
+    <p class="lede">
+      A perceptron answers yes or no and will not be drawn further. That is
+      a problem when the honest answer is &ldquo;probably not, but I am not
+      sure&rdquo; &mdash; and it hides the most important decision in the
+      whole model, which is not the model at all.
+    </p>
+
+    <p>
+      Logistic regression starts with the same weighted sum, and then does
+      one more thing to it:
+    </p>
+    <pre><code>z = w&#183;x + b                 the same sum as before
+p = 1 / (1 + e<sup>&minus;z</sup>)            squashed into 0 &hellip; 1</code></pre>
+    <p>
+      That second line is the <strong>sigmoid</strong>, or logistic
+      function. It takes any number at all and returns something between 0
+      and 1, with <code>z = 0</code> landing on exactly <code>0.5</code>. It
+      does not change the ordering of anything: a road with a bigger
+      <code>z</code> still gets a bigger answer. It only changes what the
+      answer <em>means</em>, from a side of a line to a probability.
+    </p>
+    <p>
+      Below are 24 real-shaped collision records. The model has one input,
+      the speed limit of the road, and predicts the probability that the
+      collision was <strong>serious</strong> rather than slight.
+    </p>
+  </div>
+
+  <h2 id="stepper">Step through the collisions</h2>
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Step through them one at a time to see each probability worked out.
+    Then leave the stepper alone and drag the <b>threshold</b> instead,
+    watching the confusion matrix rather than the curve. That is where the
+    interesting thing happens.
+  </p>
+
+  <div class="widget mw" id="lg" tabindex="0"
+       aria-label="Logistic regression on collision severity. Use the left and right arrow keys to step through the records.">
+
+    <div class="mw-bar">
+      <button id="lg-start" title="Back to the first record">&#9198; Start</button>
+      <button id="lg-back">&#9664; Back</button>
+      <button id="lg-step" class="primary">Step &#9654;</button>
+      <button id="lg-play">Play</button>
+      <button id="lg-end">Last one &#9197;</button>
+      <span class="spacer"></span>
+      <span class="mw-count" id="lg-count"></span>
+    </div>
+
+    <div class="mw-opts">
+      <label for="lg-thr">Call it serious when p is at least
+        <input type="range" id="lg-thr" min="0.05" max="0.95" step="0.05"
+               value="0.5">
+        <output id="lg-thr-out"></output>
+      </label>
+      <label for="lg-curve">
+        <input type="checkbox" id="lg-curve" checked>
+        Show the curve
+      </label>
+    </div>
+
+    <div class="mw-strip" id="lg-strip"></div>
+
+    <div class="mw-main">
+
+      <div>
+        <div class="mw-fig">
+          <svg class="mw-chart" id="lg-chart" viewBox="0 0 560 448" role="img"
+               aria-labelledby="lg-chart-title"></svg>
+        </div>
+        <div class="mw-key" id="lg-key"></div>
+        <div class="mw-stats" id="lg-stats"></div>
+      </div>
+
+      <div>
+        <div class="mw-panel">
+          <h4 id="lg-eq-head">The probability for this collision</h4>
+          <div id="lg-eq"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>What that threshold does to all 24</h4>
+          <div id="lg-matrix"></div>
+          <hr class="mw-rule">
+          <div id="lg-table"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="mw-story" id="lg-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose mw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>The model and the decision are two different things</h3>
+    <p>
+      The curve never moves. Nothing about the model changes when you drag
+      the threshold &mdash; the weights are fixed, every probability stays
+      exactly what it was. All that changes is <em>where you decide to draw
+      the line</em>, and that decision does not belong to the model. It
+      belongs to whoever has to live with the mistakes.
+    </p>
+    <p>
+      This is why a probability is worth more than a verdict. A perceptron
+      hands you its threshold already applied and gives you no way to argue
+      with it. Logistic regression hands you the number and lets you decide.
+    </p>
+
+    <h3>Accuracy can sit perfectly still while the model gets worse</h3>
+    <p>
+      Set the threshold to <b>0.50</b> and read the numbers: 79.2% accurate,
+      two serious collisions missed. Now move it one notch to <b>0.55</b>.
+    </p>
+    <table>
+      <thead>
+        <tr><th>Threshold</th><th>Accuracy</th><th>Serious ones found</th>
+            <th>Serious ones missed</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>0.50</td><td>79.2%</td><td>7 of 9</td><td>2</td></tr>
+        <tr><td>0.55</td><td>79.2%</td><td>5 of 9</td><td><strong>4</strong></td></tr>
+      </tbody>
+    </table>
+    <p>
+      Accuracy has not moved by a single record, and the number of serious
+      collisions you fail to flag has doubled. If accuracy were the number
+      on your dashboard, nothing would have happened today.
+    </p>
+    <div class="note warn">
+      <strong>And the floor is higher than you think.</strong>
+      Push the threshold to 0.95 and the model never says serious at all. Its
+      accuracy is 62.5% &mdash; because 15 of the 24 collisions really were
+      slight, so refusing to predict anything is right most of the time. Any
+      accuracy figure is meaningless until you know what that floor is.
+      <a href="../exercise.html?id=t3-11-why-convolutions-exist">Why
+      accuracy lies</a> in notebook 08 is the same lesson with more data
+      behind it.
+    </div>
+
+    <h3>Which mistake do you want?</h3>
+    <p>
+      You cannot have both. Lower the threshold and you catch nearly every
+      serious collision, at the price of flagging a lot of slight ones. Raise
+      it and every flag you raise is a real one, but you quietly let four
+      serious collisions through. Drag it from one end to the other and watch
+      <em>recall</em> and <em>precision</em> trade off against each other,
+      one always falling as the other rises.
+    </p>
+    <p>
+      For a safety scheme that misses nothing, you want recall and you accept
+      the false alarms. For a letter sent to a driver accusing them of
+      something, you want precision. The data cannot tell you which; the
+      question tells you.
+    </p>
+
+    <h3>A detail worth noticing in the numbers</h3>
+    <p>
+      Drag the threshold slowly. Most of the time nothing happens, then
+      everything changes at once. That is not the widget being coarse: the
+      model has only one input and it takes six values, so there are only
+      six distinct probabilities in the whole dataset. A threshold between
+      two of them makes no difference to anybody.
+    </p>
+
+    <h2>Where this goes next</h2>
+    <table>
+      <thead><tr><th>This page</th><th>In the module</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>One input, one weight</td>
+          <td><code>LogisticRegression()</code> in notebook 08 section 2,
+              with several inputs at once.</td>
+        </tr>
+        <tr>
+          <td><code>p = 1/(1 + e<sup>&minus;z</sup>)</code></td>
+          <td>The last layer of a classifier network &mdash; a sigmoid for
+              two classes, a softmax for more.</td>
+        </tr>
+        <tr>
+          <td>The threshold slider</td>
+          <td>The thing nobody reports. Notebook 08 section 3 is about
+              exactly this.</td>
+        </tr>
+        <tr>
+          <td>These same collisions</td>
+          <td><a href="decision-tree.html">How a tree picks a question</a>
+              uses the same records, plus a second column this model never
+              sees.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
+<script src="../assets/js/logistic.js"></script>
+</body>
+</html>

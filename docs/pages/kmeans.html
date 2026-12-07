@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>k-means, one move at a time — Computing with AI</title>
+<meta name="description" content="Watch k-means alternate between assigning and averaging until it stops, then watch it land somewhere different from the same data with a different start.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/widgets.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose mw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>k-means, one move at a time</h1>
+    <p class="lede">
+      Everything else on these pages learns from answers you already have.
+      This one has no answers at all. Nobody has labelled these roads; the
+      question is only whether they fall into groups, and k-means is the
+      cheapest way to ask.
+    </p>
+
+    <p>
+      The algorithm is two steps, repeated until nothing changes:
+    </p>
+    <ol>
+      <li><strong>Assign.</strong> Give every road to whichever centre it is
+          closest to.</li>
+      <li><strong>Update.</strong> Move every centre to the average of the
+          roads that just joined it.</li>
+    </ol>
+    <p>
+      That is the entire method. It has no idea what a motorway is, it never
+      sees a label, and it cannot tell you whether the groups it found mean
+      anything. What it does guarantee is that each step makes the total
+      squared distance from roads to their own centre &mdash; the
+      <strong>inertia</strong> &mdash; smaller or leaves it alone. It stops
+      when a whole assignment step changes nobody's mind.
+    </p>
+    <p>
+      Below are 36 road segments, described by two numbers each: average
+      speed and how many junctions they have per kilometre.
+    </p>
+  </div>
+
+  <h2 id="stepper">Step through the assigning and the averaging</h2>
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Each step is one half of one iteration. On an <b>assign</b> step the
+    roads change colour and thin lines show who belongs to whom; on an
+    <b>update</b> step the centres slide to the middle of their new members.
+    Step back and forth across a pair to see one cause the other.
+  </p>
+
+  <div class="widget mw" id="km" tabindex="0"
+       aria-label="k-means clustering. Use the left and right arrow keys to step through the assign and update steps.">
+
+    <div class="mw-bar">
+      <button id="km-start" title="Back to the starting centres">&#9198; Start</button>
+      <button id="km-back">&#9664; Back</button>
+      <button id="km-step" class="primary">Step &#9654;</button>
+      <button id="km-play">Play</button>
+      <button id="km-end">Run to the end &#9197;</button>
+      <span class="spacer"></span>
+      <span class="mw-count" id="km-count"></span>
+    </div>
+
+    <div class="mw-opts">
+      <label for="km-k">Number of groups, k
+        <select id="km-k">
+          <option value="2">2</option>
+          <option value="3" selected>3</option>
+          <option value="4">4</option>
+          <option value="5">5</option>
+        </select>
+      </label>
+      <label for="km-seed">Starting centres
+        <select id="km-seed">
+          <option value="A" selected>A &mdash; one in each group</option>
+          <option value="B">B &mdash; two of them in one group</option>
+          <option value="C">C &mdash; all of them among the fast roads</option>
+        </select>
+      </label>
+      <label for="km-lines">
+        <input type="checkbox" id="km-lines" checked>
+        Show who belongs to whom
+      </label>
+    </div>
+
+    <div class="mw-strip" id="km-strip"></div>
+
+    <div class="mw-main">
+
+      <div>
+        <div class="mw-fig">
+          <svg class="mw-chart" id="km-chart" viewBox="0 0 560 520" role="img"
+               aria-labelledby="km-chart-title"></svg>
+        </div>
+        <div class="mw-key" id="km-key"></div>
+        <div class="mw-stats" id="km-stats"></div>
+      </div>
+
+      <div>
+        <div class="mw-panel">
+          <h4 id="km-eq-head">What this step worked out</h4>
+          <div id="km-eq"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>The groups as they stand</h4>
+          <div id="km-table"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>Inertia at every k, from this start</h4>
+          <div id="km-elbow"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="mw-story" id="km-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose mw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>Each step only does one thing</h3>
+    <p>
+      Step back and forth over a single pair of steps. On the assign step
+      the centres do not move at all &mdash; only the colours change. On the
+      update step no road changes group &mdash; only the centres move. The
+      algorithm never does both at once, and that is why it is guaranteed to
+      settle: each half can only reduce the inertia, and there are finitely
+      many ways to split 36 roads into groups.
+    </p>
+
+    <h3>Settling is not the same as being right</h3>
+    <p>
+      Set k to 5 and run it from <b>start A</b>, then from <b>start C</b>.
+      Both finish. Both are stable &mdash; no road wants to move, no centre
+      wants to move. They are different answers, and one of them is
+      noticeably worse:
+    </p>
+    <table>
+      <thead><tr><th>k</th><th>Start A</th><th>Start B</th><th>Start C</th></tr></thead>
+      <tbody>
+        <tr><td>3</td><td>50.3</td><td>50.3</td><td>50.3</td></tr>
+        <tr><td>4</td><td>43.7</td><td>44.0</td><td>43.7</td></tr>
+        <tr><td>5</td><td>37.8</td><td>37.4</td><td><strong>43.0</strong></td></tr>
+      </tbody>
+    </table>
+    <p>
+      k-means finds a <em>local</em> minimum: a point where no single change
+      improves anything. Whether it is the best one depends on where it
+      started. This is why the real implementation runs itself ten times
+      from different starts and keeps the best &mdash; that is
+      <code>n_init</code> in scikit-learn, and it is not optional.
+    </p>
+    <div class="note">
+      <strong>Notice what k = 3 does, though.</strong>
+      All three starts reach exactly the same answer, even start C, which
+      begins with every centre crowded into the fast roads and needs seven
+      iterations to dig itself out. When the groups are genuinely there,
+      k-means is hard to mislead. When they are not, the starting point
+      decides.
+    </div>
+
+    <h3>k is your decision, and inertia will not make it for you</h3>
+    <p>
+      Look at the inertia bars. Going from k = 2 to k = 3 cuts it from 218
+      to 50. Going from 3 to 4 cuts it from 50 to 44, and from 4 to 5 to
+      about 38. It keeps falling, and it always will: with k = 36 every road
+      is its own group and the inertia is zero.
+    </p>
+    <p>
+      So you cannot pick k by minimising inertia. What you can do is look
+      for the bend &mdash; the point after which you are paying a lot of
+      extra groups for very little &mdash; which here is unmistakably at
+      <strong>k = 3</strong>. That is the method in notebook 08 section 5,
+      and it is a judgement, not a calculation.
+    </p>
+
+    <h3>The groups have no names</h3>
+    <p>
+      The table calls them group 1, 2 and 3, and that is all k-means can
+      tell you. It is <em>you</em> who looks at the one with high speeds and
+      no junctions and says &ldquo;those are the fast roads&rdquo;. Nothing
+      checked that. If you had fed it a column of road widths measured in
+      millimetres alongside speeds in km/h, the width column would have
+      dominated every distance and the groups would have meant something
+      else entirely &mdash; distance treats every column as equally
+      important, so you have to make them comparable before you start.
+    </p>
+
+    <h2>How this differs from everything else here</h2>
+    <table>
+      <thead><tr><th></th><th>The other pages</th><th>This page</th></tr></thead>
+      <tbody>
+        <tr>
+          <td>What it is given</td>
+          <td>Examples with the right answer attached</td>
+          <td>Examples, and nothing else</td>
+        </tr>
+        <tr>
+          <td>What &ldquo;wrong&rdquo; means</td>
+          <td>Disagreeing with a known label</td>
+          <td>There is no such thing. Only tighter or looser groups.</td>
+        </tr>
+        <tr>
+          <td>What you choose</td>
+          <td>The threshold, the depth, the learning rate</td>
+          <td>k, and where to start &mdash; and both change the answer</td>
+        </tr>
+        <tr>
+          <td>In the module</td>
+          <td>Notebook 08 sections 2 and 3</td>
+          <td>Notebook 08 sections 4 and 5</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
+<script src="../assets/js/kmeans.js"></script>
+</body>
+</html>

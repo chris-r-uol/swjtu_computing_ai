@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How a tree picks a question — Computing with AI</title>
+<meta name="description" content="Watch a decision tree choose each split by measuring every candidate, and watch the point where growing it further starts making it worse.">
+<link rel="stylesheet" href="../assets/css/style.css">
+<link rel="stylesheet" href="../assets/css/widgets.css">
+<style>
+  svg.tree { width: 100%; height: auto; display: block;
+             font-family: var(--font); }
+</style>
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-head" data-site-head></header>
+
+<main id="main"><div class="wrap">
+
+  <div class="prose mw-prose">
+    <p class="crumbs"><a href="../index.html">Home</a> &rsaquo; Inside the models</p>
+    <h1>How a tree picks a question</h1>
+    <p class="lede">
+      A decision tree is a list of yes-or-no questions. That part is easy to
+      believe. The interesting part is where the questions come from &mdash;
+      nobody writes them, and the tree has a very narrow idea of what makes
+      one good.
+    </p>
+
+    <p>
+      These are the same 24 collisions as on
+      <a href="logistic.html">the logistic regression page</a>, with the
+      column that model ignored: how many vehicles were involved. There are
+      also <strong>12 more collisions the tree never sees</strong>, held
+      back to check its work.
+    </p>
+    <p>
+      At every node the tree tries <em>every</em> split it could make
+      &mdash; every feature, every cut-off between two observed values
+      &mdash; and scores each one by how mixed the two groups it creates
+      are. The measure is <strong>Gini impurity</strong>:
+    </p>
+    <pre><code>gini = 1 &minus; p&sup2; &minus; (1 &minus; p)&sup2;
+
+p = 0  or  p = 1   &rarr;  gini = 0.00   all one class, perfectly pure
+p = 0.5            &rarr;  gini = 0.50   an even mix, as bad as it gets</code></pre>
+    <p>
+      A split is scored by the Gini of its two groups, weighted by how many
+      records fell into each. The tree takes the split with the biggest drop
+      from the parent, makes it, and then does the same thing again inside
+      each half. It never goes back.
+    </p>
+  </div>
+
+  <h2 id="stepper">Grow it one split at a time</h2>
+  <p class="mw-prose" style="color:var(--ink-soft);font-size:0.95rem">
+    Each step is one node being split. The bars show every candidate the
+    tree considered at that node and what each one scored. Keep an eye on
+    the two accuracy figures as you go &mdash; they stop agreeing.
+  </p>
+
+  <div class="widget mw" id="dt" tabindex="0"
+       aria-label="Decision tree construction. Use the left and right arrow keys to add and remove splits.">
+
+    <div class="mw-bar">
+      <button id="dt-start" title="Back to a single leaf">&#9198; Start</button>
+      <button id="dt-back">&#9664; Back</button>
+      <button id="dt-step" class="primary">Split &#9654;</button>
+      <button id="dt-play">Play</button>
+      <button id="dt-end">Grow it all &#9197;</button>
+      <span class="spacer"></span>
+      <span class="mw-count" id="dt-count"></span>
+    </div>
+
+    <div class="mw-opts">
+      <label for="dt-mins">Smallest group it will try to split
+        <select id="dt-mins">
+          <option value="2" selected>2 records</option>
+          <option value="4">4 records</option>
+          <option value="6">6 records</option>
+        </select>
+      </label>
+      <label for="dt-hold">
+        <input type="checkbox" id="dt-hold" checked>
+        Show the 12 held-out collisions
+      </label>
+    </div>
+
+    <div class="mw-strip" id="dt-strip"></div>
+
+    <div class="mw-main">
+
+      <div>
+        <div class="mw-fig">
+          <svg class="mw-chart" id="dt-chart" viewBox="0 0 560 420" role="img"
+               aria-labelledby="dt-chart-title"></svg>
+        </div>
+        <div class="mw-key" id="dt-key"></div>
+        <div class="mw-stats" id="dt-stats"></div>
+        <div class="mw-fig" style="margin-top:0.8rem">
+          <svg class="tree" id="dt-tree" role="img"
+               aria-labelledby="dt-tree-title"></svg>
+        </div>
+      </div>
+
+      <div>
+        <div class="mw-panel">
+          <h4 id="dt-eq-head">The split this step chose</h4>
+          <div id="dt-eq"></div>
+        </div>
+
+        <div class="mw-panel">
+          <h4>Every leaf the tree has now</h4>
+          <div id="dt-leaves"></div>
+        </div>
+      </div>
+
+    </div>
+
+    <p class="mw-story" id="dt-story" role="status" aria-live="polite"></p>
+  </div>
+
+  <div class="prose mw-prose">
+
+    <h2>What to look for</h2>
+
+    <h3>The first question was very nearly a different question</h3>
+    <p>
+      Press <b>Start</b> and then <b>Split</b> once, and read the bars. The
+      tree chose <code>speed limit &le; 45</code>, which scores a gain of
+      <strong>0.151</strong>. The runner-up, <code>vehicles &le; 1</code>,
+      scores <strong>0.140</strong>.
+    </p>
+    <p>
+      Those two numbers are eleven thousandths apart, on 24 records. Move
+      one collision and they swap, and then <em>every question below the
+      root is different too</em>, because each one is chosen inside the
+      groups the root created. A tree is not a stable description of your
+      data; it is one of several trees that fitted it about equally well.
+    </p>
+    <div class="note">
+      <strong>This is why random forests exist.</strong>
+      If small changes in the data give you a very different tree, then the
+      honest thing to do is build a lot of trees on slightly different
+      samples and let them vote. You lose the one thing a single tree is
+      good for &mdash; being readable &mdash; and you get a much steadier
+      answer.
+    </div>
+
+    <h3>It can only cut straight across one column at a time</h3>
+    <p>
+      Every boundary in the figure is a horizontal or vertical line. That is
+      not a drawing convention; it is what the model is. A split is always
+      &ldquo;this one column, compared with this one number&rdquo;, so it
+      cannot say &ldquo;speed and vehicles together&rdquo; in a single
+      question.
+    </p>
+    <p>
+      <a href="mlp.html">A network</a> draws its lines at any angle it
+      likes, and can draw a diagonal with one neuron. A tree needs a
+      staircase of splits to approximate the same diagonal &mdash; which it
+      will happily build, and which will not generalise.
+    </p>
+
+    <h3>The moment more tree stops being more model</h3>
+    <p>
+      With the smallest group set to 2 records, step all the way through and
+      watch the two accuracy figures:
+    </p>
+    <table>
+      <thead>
+        <tr><th>Step</th><th>Leaves</th><th>On the 24 it trained on</th>
+            <th>On the 12 it has never seen</th></tr>
+      </thead>
+      <tbody>
+        <tr><td>3</td><td>4</td><td>83.3%</td><td>75.0%</td></tr>
+        <tr><td>5</td><td>6</td><td>91.7%</td><td><strong>83.3%</strong></td></tr>
+        <tr><td>6</td><td>7</td><td>91.7%</td><td>75.0%</td></tr>
+        <tr><td>8</td><td>9</td><td>91.7%</td><td>75.0%</td></tr>
+      </tbody>
+    </table>
+    <p>
+      Step 5 is the best this tree ever gets. After it, every split still
+      <em>looks</em> worthwhile &mdash; each one has a positive Gini gain,
+      or the tree would not have made it &mdash; and every one of them is a
+      waste or worse. The training score does not even go up any more. The
+      held-out score falls and stays down.
+    </p>
+    <p>
+      Nothing inside the tree could have told you where to stop. Gini only
+      ever looks at the records in front of it, and those records are
+      exactly the ones the tree is about to memorise. The only thing that
+      knows is the held-out set.
+    </p>
+    <div class="note good">
+      <strong>And the simplest fix works.</strong>
+      Set <b>smallest group</b> to 4 records and grow it all again. The tree
+      now refuses to split a group of three, stops at six leaves, and lands
+      on 83.3% held out &mdash; the best score, reached by being less
+      ambitious. That setting is <code>min_samples_split</code> in
+      scikit-learn, and it is doing the whole job of pruning here.
+    </div>
+
+    <h3>A leaf is not a certainty</h3>
+    <p>
+      Look at the leaf table. Several leaves are not pure: a leaf holding
+      three slight collisions and one serious one still predicts
+      <em>slight</em>, and is wrong a quarter of the time by construction.
+      A tree gives you a crisp answer whatever the evidence underneath it
+      looks like, which is a reason to prefer
+      <a href="logistic.html">a probability</a> when you have the choice.
+    </p>
+
+    <h2>Three models, one dataset</h2>
+    <table>
+      <thead><tr><th>Model</th><th>What it says about this data</th></tr></thead>
+      <tbody>
+        <tr>
+          <td><a href="logistic.html">Logistic regression</a></td>
+          <td>One smooth curve: the faster the road, the likelier it is
+              serious. Gives you a number you can set a threshold on.</td>
+        </tr>
+        <tr>
+          <td>This tree</td>
+          <td>Nested rules you can read out loud. Uses the vehicle count,
+              which the curve above never saw. Memorises if you let it.</td>
+        </tr>
+        <tr>
+          <td><a href="mlp.html">A small network</a></td>
+          <td>Would find the same structure, at any angle, and tell you
+              nothing at all about how.</td>
+        </tr>
+      </tbody>
+    </table>
+
+  </div>
+
+</div></main>
+
+<footer class="site-foot" data-site-foot></footer>
+<script src="../assets/js/site.js"></script>
+<script src="../assets/js/widget-kit.js"></script>
+<script src="../assets/js/decision-tree.js"></script>
+</body>
+</html>
